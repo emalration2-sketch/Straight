@@ -18,10 +18,18 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/devAccounts/$(request.auth.token.email)).data.role == 'dev';
     }
 
+    // 계정 삭제 (설정 > 계정 삭제): the owner removes their own documents, client-side.
+    function isOwner(uid){ return signedIn() && request.auth.uid == uid; }
+    // Challenge boards keep a deleted account's score (so a day can't be replayed) without the name.
+    function isAnonymize(){
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','avatar'])
+        && request.resource.data.name == '탈퇴한 플레이어'
+        && shortStr(request.resource.data.avatar, 32);
+    }
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || devRole());
       allow create, update: if signedIn() && request.auth.uid == uid;
-      allow delete: if false;
+      allow delete: if isOwner(uid);
     }
     // Nicknames are unique: the first account to claim one keeps it for good.
     match /nicknames/{key} {
@@ -83,6 +91,7 @@ service cloud.firestore {
         && request.resource.data.ms >= request.resource.data.turns * 300 && request.resource.data.ms <= 86400000
         && request.resource.data.at == resource.data.at
         && request.resource.data.ms <= request.time.toMillis() - resource.data.at.toMillis() + 5000;
+      allow update: if isOwner(uid) && isAnonymize();
       allow delete: if false;
     }
     // A season write must carry a finished daily result (lastDay) from that month, once per
@@ -130,6 +139,7 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','avatar','bestTurns','bestMs','days','lastDay','updatedAt'])
         && (fillsMissingTime(uid) || nextDayResult(season, uid));
+      allow update: if isOwner(uid) && isAnonymize();
       allow delete: if false;
     }
 
@@ -266,7 +276,7 @@ service cloud.firestore {
           || isFirstStep(request.resource.data, resource.data)))
         || isGrant(request.resource.data, resource.data)
         || isRecall(request.resource.data, resource.data));
-      allow delete: if false;
+      allow delete: if isOwner(uid);
     }
     // Ledger for the developer-run season payout: one doc per season, written once.
     match /seasonRewards/{season} {
@@ -278,7 +288,8 @@ service cloud.firestore {
     // Friends: presence is public to signed-in players; requests and friend lists only to the two.
     match /presence/{uid} {
       allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == uid
+      allow delete: if isOwner(uid);
+      allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['nick','avatar','online','at'])
         && shortStr(request.resource.data.nick, 32) && shortStr(request.resource.data.avatar, 32);
     }
@@ -332,6 +343,11 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/campaigns/$(cid)/entries/$(uid))
         && request.time <= get(/databases/$(database)/documents/campaigns/$(cid)).data.claimUntil
         && request.resource.data.reward == get(/databases/$(database)/documents/campaigns/$(cid)).data.rewardId;
+      // Receipts go only together with the wallet and the user document (account deletion),
+      // so deleting one can't re-open an event reward on the same wallet.
+      allow delete: if isOwner(uid)
+        && !existsAfter(/databases/$(database)/documents/wallets/$(uid))
+        && !existsAfter(/databases/$(database)/documents/users/$(uid));
     }
     // Bans: set by the developer role; a player can read their own to see why.
     match /bans/{uid} {
@@ -383,7 +399,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['lp','at'])
         && request.resource.data.lp is int && request.resource.data.lp >= 0 && request.resource.data.lp <= 1000000
         && (request.method == 'create' || request.resource.data.lp >= resource.data.lp);
-      allow delete: if false;
+      allow delete: if isOwner(uid);
     }
     // 시즌 LP (past Lv.10): one doc per player per season, public — the top 50 are Ace, top 10 PRISM.
     match /ranks/{season}/players/{uid} {
@@ -393,7 +409,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['rp','name','avatar','at'])
         && request.resource.data.rp is int && request.resource.data.rp >= 0 && request.resource.data.rp <= 100000
         && shortStr(request.resource.data.name, 32) && shortStr(request.resource.data.avatar, 32);
-      allow delete: if false;
+      allow delete: if isOwner(uid);
     }
     match /rooms/{code} {
       allow get: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{5}$');

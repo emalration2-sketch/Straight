@@ -932,6 +932,17 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
 .login-nick-err{margin:0;min-height:16px;color:#ff6b7f;font-size:14px;font-weight:700;}
 .settings-nick{font-size:15px;}
 .login-nick .nickname-input{width:100%;text-align:center;font-size:16px;padding:10px;}
+.legal-links{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.6;text-align:center;}
+.legal-links a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.login-consent{display:flex;flex-direction:column;gap:10px;width:100%;font-size:14.5px;color:var(--text);line-height:1.5;text-align:left;}
+.login-consent.hidden{display:none;}
+.consent-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid rgba(var(--line-rgb),.25);cursor:pointer;}
+.consent-row input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--pink);}
+.consent-row a{color:inherit;text-decoration:underline;}
+.settings-legal{display:flex;flex-direction:column;gap:6px;width:100%;padding:8px 2px 2px;}
+.settings-legal .legal-links{margin:0;}
+.btn.danger{color:#ff6b7f;border-color:rgba(255,107,127,.55);}
+.delete-list{margin:6px 0;padding-left:20px;text-align:left;font-size:15px;line-height:1.6;}
 #collection-btn{position:relative;}
 #collection-btn.has-new::after,.coll-tab.has-new::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff4d6d;border:2px solid var(--bg);}
 .coll-tab{position:relative;}
@@ -1424,6 +1435,15 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
       <button class="btn" id="login-copy-link">링크 복사</button>
     </div>
     <button class="btn primary big hidden" id="login-google-btn">Google로 시작하기</button>
+    <p class="legal-links" id="login-legal"><a href="https://pixelroom.co.kr/#legal/straight/terms" target="_blank" rel="noopener">이용약관</a> · <a href="https://pixelroom.co.kr/#legal/straight/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
+    <div class="login-consent hidden" id="login-consent">
+      <p style="margin:0;text-align:center;">시작하기 전에 확인해 주세요</p>
+      <label class="consent-row"><input type="checkbox" id="consent-age"><span>만 14세 이상이에요. <small style="color:var(--muted)">(만 14세 미만은 법정대리인 동의가 필요해요)</small></span></label>
+      <label class="consent-row"><input type="checkbox" id="consent-terms"><span><a href="https://pixelroom.co.kr/#legal/straight/terms" target="_blank" rel="noopener">이용약관</a>에 동의해요. (필수)</span></label>
+      <label class="consent-row"><input type="checkbox" id="consent-privacy"><span><a href="https://pixelroom.co.kr/#legal/straight/privacy" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의해요. (필수)</span></label>
+      <p class="login-nick-err" id="login-consent-err"></p>
+      <button class="btn primary" id="login-consent-btn">동의하고 계속하기</button>
+    </div>
     <div class="login-nick hidden" id="login-nick">
       <p>게임에서 쓸 닉네임을 정해 주세요</p>
       <p class="login-nick-warn">⚠️ 닉네임은 <b>한 번 정하면 바꿀 수 없어요.</b><br>다른 사람과 같은 닉네임은 쓸 수 없으니 신중히 정해 주세요.</p>
@@ -1504,6 +1524,21 @@ function ensureFirebase(){
 
 /* ---------------- account (Google sign-in gate) ---------------- */
 var account = null;
+// Policies live on the company site (the single source); the app only links to them.
+var LEGAL_URLS = {
+  terms: "https://pixelroom.co.kr/#legal/straight/terms",
+  privacy: "https://pixelroom.co.kr/#legal/straight/privacy",
+  deleteAccount: "https://pixelroom.co.kr/#legal/straight/delete-account"
+};
+// The policy version a player agreed to (users/{uid}.consent.version). A new version shows
+// the consent step again.
+var POLICY_VERSION = "2026-12-20";
+function legalLinksHTML(withDelete){
+  var a = function(url, label){ return "<a href=\""+url+"\" target=\"_blank\" rel=\"noopener\">"+label+"</a>"; };
+  return a(LEGAL_URLS.terms, "이용약관")+" · "+a(LEGAL_URLS.privacy, "개인정보처리방침")+(withDelete ? " · "+a(LEGAL_URLS.deleteAccount, "계정 삭제 안내") : "");
+}
+// Set while the account is being deleted: nothing may write the account's documents again.
+var accountDeleting = false;
 // Daily challenge days and seasons run on Korean time; a season is a calendar month.
 function kstDate(){ return new Date(Date.now() + 9*3600*1000); }
 function dailyKey(){ return kstDate().toISOString().slice(0,10); }
@@ -1544,7 +1579,7 @@ function collectProgress(){
   return out;
 }
 function saveProgressNow(){
-  if(!account || !fbDb) return Promise.resolve();
+  if(!account || !fbDb || accountDeleting) return Promise.resolve();
   clearTimeout(progressSaveTimer); progressSaveTimer = null;
   progressDirty = false;
   var F = fbFs;
@@ -1567,6 +1602,8 @@ function showGate(mode, msg){
   gateEl("login-gate").classList.remove("hidden");
   gateEl("login-msg").textContent = msg || "";
   gateEl("login-google-btn").classList.toggle("hidden", mode!=="signin");
+  gateEl("login-legal").classList.toggle("hidden", mode!=="signin" && mode!=="loading");
+  gateEl("login-consent").classList.toggle("hidden", mode!=="consent");
   gateEl("login-inapp").classList.toggle("hidden", mode!=="inapp");
   gateEl("login-nick").classList.toggle("hidden", mode!=="nickname");
   gateEl("login-retry-btn").classList.toggle("hidden", mode!=="error");
@@ -1624,7 +1661,9 @@ function loadAccount(user){
       membershipUntil: toMillis(ent.membershipUntil),
       wallet: readWallet(walletSnap && walletSnap.exists() ? walletSnap.data() : null)
     };
-    hydrateProgress(user.uid, userSnap.exists() ? userSnap.data() : null);
+    var udata = userSnap.exists() ? userSnap.data() : null;
+    account.consent = udata && udata.consent && udata.consent.version===POLICY_VERSION ? udata.consent : null;
+    hydrateProgress(user.uid, udata);
     return loadSeasonMedal(user.uid).then(function(medal){
       account.medal = medal;
       return userSnap.exists();
@@ -1790,9 +1829,9 @@ function askNickname(defaultName, notice){
       });
     }).then(function(){
       try{ localStorage.setItem("straightNickname", nick); }catch(e){}
-      return F.setDoc(F.doc(fbDb,"users",account.uid), {
-        progress: { straightNickname: nick }, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp()
-      }, { merge:true });
+      var doc = { progress: { straightNickname: nick }, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() };
+      if(account.consent) doc.consent = account.consent;
+      return F.setDoc(F.doc(fbDb,"users",account.uid), doc, { merge:true });
     }).then(function(){ enterGame(); }, function(e){
       btn.disabled = false;
       if(e && e.message==="taken"){ err.textContent = "이미 다른 사람이 쓰고 있는 닉네임이에요."; input.focus(); return; }
@@ -1814,6 +1853,38 @@ function reserveExistingNick(){
       else if(snap.data().uid!==account.uid) mine = false;
     });
   }).then(function(){ return mine; }, function(){ return true; });
+}
+// 첫 로그인(또는 방침이 바뀐 뒤): 만 14세 이상 확인 + 이용약관·개인정보 동의. New players
+// save it together with their nickname; existing players save it right away.
+function askConsent(saveNow){
+  return new Promise(function(resolve){
+    showGate("consent", "");
+    var ids = ["consent-age","consent-terms","consent-privacy"];
+    ids.forEach(function(id){ gateEl(id).checked = false; });
+    var err = gateEl("login-consent-err"), btn = gateEl("login-consent-btn");
+    err.textContent = "";
+    btn.disabled = false;
+    btn.onclick = function(){
+      if(!gateEl("consent-age").checked){
+        err.textContent = "만 14세 미만은 법정대리인 동의를 받은 뒤 hello@pixelroom.co.kr로 문의해 주세요.";
+        return;
+      }
+      if(!gateEl("consent-terms").checked || !gateEl("consent-privacy").checked){
+        err.textContent = "필수 항목에 모두 동의해 주세요.";
+        return;
+      }
+      var F = fbFs;
+      account.consent = { version:POLICY_VERSION, terms:true, privacy:true, age14:true, at:Date.now() };
+      if(!saveNow){ resolve(); return; }
+      btn.disabled = true;
+      F.setDoc(F.doc(fbDb,"users",account.uid), { consent:account.consent, updatedAt:F.serverTimestamp() }, { merge:true })
+        .then(resolve, function(e){
+          btn.disabled = false;
+          console.error("동의 저장 실패", e);
+          err.textContent = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+        });
+    };
+  });
 }
 function signInWithGoogle(){
   var provider = new fbAuthApi.GoogleAuthProvider();
@@ -1860,13 +1931,16 @@ function bootAuth(){
         });
       }).then(function(hasDoc){
         if(hasDoc==="banned") return;
-        if(hasDoc){
-          reserveExistingNick().then(function(ok){
-            if(ok) enterGame();
-            else askNickname("", "이 닉네임은 다른 플레이어가 먼저 등록했어요. 새 닉네임을 정해 주세요.");
-          });
-        }
-        else askNickname(user.displayName || "");
+        var consented = account.consent ? Promise.resolve() : askConsent(!!hasDoc);
+        consented.then(function(){
+          if(hasDoc){
+            reserveExistingNick().then(function(ok){
+              if(ok) enterGame();
+              else askNickname("", "이 닉네임은 다른 플레이어가 먼저 등록했어요. 새 닉네임을 정해 주세요.");
+            });
+          }
+          else askNickname(user.displayName || "");
+        });
       }).catch(function(e){
         console.error("계정 불러오기 실패", e);
         showGate("error", "계정을 불러오지 못했어요. 네트워크를 확인해 주세요.");
@@ -5742,7 +5816,8 @@ function openChargeModal(back){
       (p.bonus ? "<span class=\"charge-bonus\">+"+p.bonus+"%</span>" : "<span></span>")+
       "<span class=\"charge-won\">"+p.won.toLocaleString()+"원</span></button>";
   }).join("");
-  coinModal("💳 코인 충전", "<div class=\"charge-list\">"+rows+"</div>",
+  coinModal("💳 코인 충전", "<div class=\"charge-list\">"+rows+"</div>"+
+    "<p class=\"legal-links\">유료 상품의 결제·청약철회·환불은 이용약관을 따라요.<br>"+legalLinksHTML(false)+"</p>",
     [{ label:"← 뒤로", onClick:function(){ if(back) back(); else closeModal(); } }]);
   Array.prototype.forEach.call(document.querySelectorAll(".charge-pack"), function(b){
     b.addEventListener("click", function(){
@@ -5762,7 +5837,8 @@ function openWalletModal(){
     "<div class=\"coin-balance\">"+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b></div>"+
     "<p class=\"coin-note\">👑 "+(member ? "남은 멤버십 기간 <b>"+fmtDate(w.membershipUntil)+"</b>까지" : "멤버십 없음")+"</p>"+
     "<div class=\"wallet-member-row\"><span>멤버십 30일</span><span class=\"wallet-price\">"+COIN_SVG+"<b>"+MEMBERSHIP_COINS+"</b></span><button class=\"btn primary\" id=\"wallet-buy-member\">"+(member ? "연장" : "구입")+"</button></div>"+
-    "<div class=\"wallet-member-row\"><span>닉네임 변경</span><span class=\"wallet-price\">"+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b></span><button class=\"btn\" id=\"wallet-buy-nick\">변경</button></div>",
+    "<div class=\"wallet-member-row\"><span>닉네임 변경</span><span class=\"wallet-price\">"+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b></span><button class=\"btn\" id=\"wallet-buy-nick\">변경</button></div>"+
+    "<p class=\"legal-links\">"+legalLinksHTML(false)+"</p>",
     [{ label:"멤버십 혜택", onClick:function(){ openMembershipModal(openWalletModal); } },
      { label:"💳 코인 충전", onClick:function(){ openChargeModal(openWalletModal); } },
      { label:"닫기" }]);
@@ -5783,7 +5859,8 @@ function openMembershipBuyModal(){
   var until = Math.max(w.membershipUntil, Date.now()) + MEMBERSHIP_MS;
   coinModal("👑 멤버십 "+verb,
     "<p class=\"coin-price\">"+COIN_SVG+"<b>"+MEMBERSHIP_COINS+"</b></p>"+
-    "<p class=\"coin-note\"><b>"+fmtDate(until)+"</b>까지 이용할 수 있어요.<br>남는 코인 "+COIN_SVG+"<b>"+(w.coins-MEMBERSHIP_COINS).toLocaleString()+"</b></p>",
+    "<p class=\"coin-note\"><b>"+fmtDate(until)+"</b>까지 이용할 수 있어요.<br>남는 코인 "+COIN_SVG+"<b>"+(w.coins-MEMBERSHIP_COINS).toLocaleString()+"</b></p>"+
+    "<p class=\"legal-links\">30일 이용권이며 자동으로 갱신되지 않아요.<br>"+legalLinksHTML(false)+"</p>",
     [{ label:verb+"하기", primary:true, onClick:function(btn){ walletAction(btn, buyMembership, function(){ coinToast("👑 멤버십 "+fmtDate(account.wallet.membershipUntil)+"까지"); }); } },
      { label:"← 뒤로", onClick:openWalletModal }]);
 }
@@ -6797,7 +6874,7 @@ function hasMailUnlock(kind, id){ return straightUnlocks.indexOf("mail:"+kind+":
 function myNick(){ try{ return localStorage.getItem("straightNickname") || ""; }catch(e){ return ""; } }
 function tsMillis(t){ return t && t.toMillis ? t.toMillis() : (typeof t==="number" ? t : 0); }
 function setPresence(online){
-  if(!account || !fbDb) return;
+  if(!account || !fbDb || accountDeleting) return;
   var F = fbFs;
   F.setDoc(F.doc(fbDb,"presence",account.uid), { nick:myNick(), avatar:getDefaultAvatarName()||"", online:!!online, at:F.serverTimestamp() }).catch(function(){});
 }
@@ -8382,6 +8459,158 @@ function openTutorialModal(){
   renderSlide();
 }
 
+/* ---------- 계정 삭제 (설정 > 계정 삭제) ----------
+   Everything the account owns goes: users/{uid} (progress, record, consent) with its mail
+   receipts and friend list, the friend entries on the other side, friend requests and
+   invites, wallets, levels, season LP ranks, presence, the nickname, the anomaly self-check.
+   Daily challenge and challenge season boards keep the score (so the day can't be replayed)
+   but lose the name: "탈퇴한 플레이어". Last, the Google sign-in (Firebase Auth user) itself.
+   Reports, sanctions and error logs stay for their retention period (see the privacy policy). */
+var SERVICE_START_DAY = "2026-10-01";   // first daily challenge / season
+var DELETED_NAME = "탈퇴한 플레이어";
+function dayKeysSinceStart(){
+  var out = [], d = new Date(SERVICE_START_DAY+"T00:00:00Z"), end = dailyKey();
+  while(true){
+    var k = d.toISOString().slice(0,10);
+    if(k > end) break;
+    out.push(k);
+    d.setUTCDate(d.getUTCDate()+1);
+  }
+  return out;
+}
+function seasonKeysSinceStart(){
+  var out = [], y = +SERVICE_START_DAY.slice(0,4), m = +SERVICE_START_DAY.slice(5,7), end = seasonKey();
+  while(true){
+    var k = y+"-"+(m<10?"0":"")+m;
+    if(k > end) break;
+    out.push(k);
+    if(++m > 12){ m = 1; y++; }
+  }
+  return out;
+}
+function deleteAccountData(){
+  var F = fbFs, uid = account.uid;
+  var ref = function(){ return F.doc.apply(null, [fbDb].concat([].slice.call(arguments))); };
+  var nick = myNick();
+  var settle = function(p){ return p.then(function(x){ return x; }, function(){ return null; }); };
+  var days = dayKeysSinceStart(), seasons = seasonKeysSinceStart();
+  return Promise.all([
+    settle(F.getDocs(F.collection(fbDb,"users",uid,"friends"))),
+    settle(F.getDocs(F.query(F.collection(fbDb,"friendRequests"), F.where("from","==",uid)))),
+    settle(F.getDocs(F.query(F.collection(fbDb,"friendRequests"), F.where("to","==",uid)))),
+    settle(F.getDocs(F.query(F.collection(fbDb,"invites"), F.where("from","==",uid)))),
+    settle(F.getDocs(F.query(F.collection(fbDb,"invites"), F.where("to","==",uid)))),
+    settle(F.getDocs(F.collection(fbDb,"users",uid,"mail"))),
+    nick ? settle(F.getDoc(ref("nicknames", nickKey(nick)))) : Promise.resolve(null),
+    Promise.all(days.map(function(d){ return settle(F.getDoc(ref("daily", d, "scores", uid))); })),
+    Promise.all(seasons.map(function(m){ return settle(F.getDoc(ref("seasons", m, "players", uid))); }))
+  ]).then(function(r){
+    var ops = [];
+    var del = function(dref){ ops.push(function(b){ b.delete(dref); }); };
+    var docsOf = function(snap){ return snap ? snap.docs : []; };
+    docsOf(r[0]).forEach(function(d){ del(ref("users", d.id, "friends", uid)); del(d.ref); });
+    docsOf(r[1]).concat(docsOf(r[2]), docsOf(r[3]), docsOf(r[4])).forEach(function(d){ del(d.ref); });
+    if(r[6] && r[6].exists() && r[6].data().uid===uid) del(r[6].ref);
+    var anon = { name:DELETED_NAME, avatar:CHARACTERS[0].name };
+    r[7].concat(r[8]).forEach(function(snap){
+      if(snap && snap.exists() && snap.data().name!==DELETED_NAME) ops.push(function(b){ b.update(snap.ref, anon); });
+    });
+    seasons.forEach(function(m){ del(ref("ranks", m, "players", uid)); });
+    del(ref("levels", uid));
+    del(ref("presence", uid));
+    del(ref("suspicious", uid));
+    // Batches of up to 400 writes; the last one removes the wallet, the user document and the
+    // mail receipts together (the rules only let receipts go along with both).
+    var chain = Promise.resolve();
+    for(var i=0; i<ops.length; i+=400){
+      (function(part){
+        chain = chain.then(function(){ var b = F.writeBatch(fbDb); part.forEach(function(op){ op(b); }); return b.commit(); });
+      })(ops.slice(i, i+400));
+    }
+    return chain.then(function(){
+      var b = F.writeBatch(fbDb);
+      docsOf(r[5]).forEach(function(d){ b.delete(d.ref); });
+      b.delete(ref("wallets", uid));
+      b.delete(ref("users", uid));
+      return b.commit();
+    });
+  });
+}
+// Local copies of this account's progress go too; sound settings and the device id stay.
+function clearLocalAccountData(){
+  try{
+    var keep = { straightSound:1, straightClientId:1, straightAppCheckDebug:1, straightBgmMode:1, straightGameBgm:1 };
+    var drop = [];
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if(k && k.indexOf("straight")===0 && !keep[k]) drop.push(k);
+    }
+    drop.forEach(function(k){ localStorage.removeItem(k); });
+  }catch(e){}
+}
+function runAccountDeletion(btn){
+  var user = fbAuth && fbAuth.currentUser;
+  if(!user || !account) return;
+  btn.disabled = true;
+  btn.textContent = "본인 확인 중...";
+  // Deleting a sign-in needs a fresh one, so confirm the Google account first.
+  var provider = new fbAuthApi.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt:"select_account" });
+  fbAuthApi.reauthenticateWithPopup(user, provider).then(function(){
+    btn.textContent = "삭제하는 중...";
+    accountDeleting = true;
+    return deleteAccountData();
+  }).then(function(){
+    return fbAuthApi.deleteUser(fbAuth.currentUser);
+  }).then(function(){
+    clearLocalAccountData();
+    closeModal();
+    gameStarted = false;
+    showGate("error", "계정과 게임 기록을 모두 삭제했어요. 그동안 함께해 주셔서 고마워요.");
+    gateEl("login-retry-btn").textContent = "처음으로";
+  }).catch(function(e){
+    var code = e && e.code || "";
+    btn.disabled = false;
+    btn.textContent = "계정 삭제";
+    if(code==="auth/popup-closed-by-user" || code==="auth/cancelled-popup-request") return;
+    console.error("계정 삭제 실패", e);
+    var msg = code==="auth/user-mismatch" ? "지금 로그인한 구글 계정을 골라 주세요."
+      : code==="auth/popup-blocked" ? "팝업이 막혀 있어요. 팝업을 허용한 뒤 다시 시도해 주세요."
+      : accountDeleting ? "삭제를 끝내지 못했어요. 다시 시도하거나 hello@pixelroom.co.kr로 요청해 주세요."
+      : "본인 확인에 실패했어요. 잠시 후 다시 시도해 주세요.";
+    accountDeleting = false;
+    coinToast(msg);
+  });
+}
+function openDeleteAccountModal(){
+  closeModal();
+  var backdrop = el("div","modal-backdrop");
+  var box = el("div","modal-box");
+  box.innerHTML = "<h2>🗑️ 계정 삭제</h2>"+
+    "<p class=\"coin-note\">계정을 삭제하면 아래 정보가 <b>모두 사라지고 되살릴 수 없어요.</b></p>"+
+    "<ul class=\"delete-list\"><li>닉네임과 게임 진행·전적·업적·레벨</li><li>보유 코인·아이템·멤버십 남은 기간</li><li>친구 목록·친구 요청·초대</li><li>시즌 순위 (챌린지 기록은 이름 없이 남아요)</li></ul>"+
+    "<p class=\"coin-note muted\">구매한 상품은 삭제를 이유로 환불되지 않아요. 신고·이용 제한·오류 기록은 개인정보처리방침에 적힌 기간 동안만 보관한 뒤 지워요.</p>"+
+    "<p class=\"legal-links\">"+legalLinksHTML(true)+"</p>";
+  var check = el("label","consent-row");
+  check.innerHTML = "<input type=\"checkbox\"><span>모든 정보가 사라지는 것을 확인했어요.</span>";
+  box.appendChild(check);
+  var actions = el("div","modal-actions");
+  var cancel = el("button","btn primary","취소");
+  cancel.addEventListener("click", function(){ openSettingsModal(); });
+  var go = el("button","btn danger","계정 삭제");
+  go.addEventListener("click", function(){
+    if(!check.querySelector("input").checked){ coinToast("삭제 내용을 확인했다고 체크해 주세요"); return; }
+    if(!confirm("정말 계정을 삭제할까요?\n구글 계정을 한 번 더 확인한 뒤 바로 삭제돼요.")) return;
+    runAccountDeletion(go);
+  });
+  actions.appendChild(cancel);
+  actions.appendChild(go);
+  box.appendChild(actions);
+  backdrop.appendChild(box);
+  backdrop.addEventListener("click", function(e){ if(e.target===backdrop && !accountDeleting) closeModal(); });
+  tooltipLayer.appendChild(backdrop);
+}
+
 function openSettingsModal(){
   closeModal();
   var backdrop = el("div","modal-backdrop");
@@ -8499,6 +8728,17 @@ function openSettingsModal(){
     box.appendChild(tutBtn);
   }
   if(!inGame && account) box.appendChild(logoutRow);
+  if(!inGame){
+    var legal = el("div","settings-legal");
+    legal.appendChild(el("p","legal-links", legalLinksHTML(true)));
+    if(account){
+      var delBtn = el("button","btn danger","🗑️ 계정 삭제");
+      delBtn.style.width = "100%";
+      delBtn.addEventListener("click", function(){ sfxSelect(); openDeleteAccountModal(); });
+      legal.appendChild(delBtn);
+    }
+    box.appendChild(legal);
+  }
   if(quitRow) box.appendChild(quitRow);
   box.appendChild(actions);
   backdrop.appendChild(box);
