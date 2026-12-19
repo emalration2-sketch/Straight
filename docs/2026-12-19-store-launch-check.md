@@ -121,3 +121,24 @@
 - 스토어 · 토스 결제로 파는 건 이미 받은 통신판매업 신고로 커버. 광고 수익을 붙이면 광고 관련 코드가 따로 필요할 수 있음(지금은 광고 없음).
 
 출처: [upjong.co.kr 722000](https://upjong.co.kr/business-code/upjong-722000/), [upjong.co.kr 722002](https://upjong.co.kr/business-code/upjong-722002/), [KSIC 58212](https://upjong.co.kr/korean-standard-industry-classification/ksic-58212/), [KSIC 58222](https://upjong.co.kr/korean-standard-industry-classification/ksic-58222/), [세무사 상담 사례(findsemusa)](https://www.findsemusa.com/service/consult/consultView.do?qidx=36653)
+
+## 11. 출시 전 할 일 전체 (순서대로, 9절 포함)
+
+정책 말고 남은 작업과 미뤄 둔 일(`docs/next-session.md` 보안 점검 후속 · 확인 대기 포함)을 한 줄로 세운 것.
+
+| # | 할 일 | 누가 | 비고 |
+|---|---|---|---|
+| 1 | 보안 규칙 게시 → `feat/store-launch-prep` main 머지 | Claude(승인 후) | 계정 삭제 · 동의 화면 라이브. 정책 시행일 2026-12-20과 맞춤 |
+| 2 | 실제 계정으로 계정 삭제 한 번 해 보기(테스트용 구글 계정) | 사용자 로그인 + Claude 확인 | 로그인 상태 삭제 흐름은 아직 실사용 확인 전 |
+| 3 | 브라우저 API 키 웹사이트 제한, OAuth 동의 화면 지원 메일 → hello@pixelroom.co.kr | 사용자(콘솔) | 미뤄 둔 일 |
+| 4 | **Firebase Blaze 요금제 전환 + Cloud Functions 켜기** | 사용자 결정 · 카드 등록 | 결제 검증 · 코인 지급 · 멀티 판정 · 챌린지 검증 전부 이게 전제 |
+| 5 | 서버 쪽 보안 보강: 코인 충전은 서버만 지급, 닉네임 유료 변경 강제, `users/{uid}` 필드 제한, 유료 꾸미기 장착 검증, 멀티 게임 상태 서버 판정(최소 승패 · 보상) | Claude | 실결제 전 필수(앞 3개), 뒤 2개는 랭크전 · 정식 LP 전 |
+| 6 | 차단 기능 | Claude | 애플 1.2 |
+| 7 | 포장 결정 → 게임 전용 도메인 연결(GitHub Pages 커스텀 도메인) → Firebase 승인 도메인 · App Check 추가 | 사용자 결정 + Claude | TWA assetlinks |
+| 8 | 네이티브 로그인(Capacitor면) + Sign in with Apple | Claude | iOS 필수 |
+| 9 | 스토어 결제 연동(Play Billing / StoreKit) + 서버 영수증 검증 + 구매 화면 청약철회 안내 + 환불 처리(회수) | Claude | 4 이후 |
+| 10 | 개발자 계정: Google Play Console(25달러), Apple Developer(연 99달러), 조직이면 D-U-N-S | 사용자 | 결제 · 신원 확인은 사용자만 가능 |
+| 11 | 빌드 · 서명(업로드 키 보관), 스토어 등록 정보(아이콘 · 스크린샷 · 설명 · 데이터 보안 · 연령 등급) | Claude 초안 + 사용자 제출 | |
+| 12 | 비공개 테스트(개인 계정이면 12명 · 14일) / TestFlight | 사용자 + 테스터 | 폰 2대 확인 항목(친구 · 초대 · 폭탄 연출 · 턴 시간) 같이 |
+| 13 | 출시 버전 정리: `v0.9.0 BETA` 표기, `RANK_BETA`(Ace · PRISM 정식 적용 여부), 원년 멤버 이벤트 기간, 조커 너프 결정 | 사용자 결정 + Claude | 게임 쪽 미뤄 둔 결정 |
+| 14 | 심사 제출 → 출시 | 사용자 | |
