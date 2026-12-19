@@ -26,10 +26,43 @@ service cloud.firestore {
         && request.resource.data.name == '탈퇴한 플레이어'
         && shortStr(request.resource.data.avatar, 32);
     }
+    // users/{uid}: only the fields the game writes. The shown nickname (progress.straightNickname)
+    // can only become a name this account holds in nicknames/ — names are bought or claimed
+    // there, so editing the document can't skip the paid nickname change or take another's name.
+    function userKeys(){ return ['progress','updatedAt','createdAt','consent','record']; }
+    function nickOf(d){ return d.get('progress', {}).get('straightNickname', ''); }
+    // Same key as nickKey() in index.html: lower case, all whitespace removed.
+    function nickKeyOf(n){ return n.lower().replace('[\\s\\x{0B}\\p{Z}\\x{FEFF}]', ''); }
+    function holdsNick(uid, n){
+      return n == '' || (n is string && n.size() <= 32 && nickKeyOf(n).size() >= 1
+        && get(/databases/$(database)/documents/nicknames/$(nickKeyOf(n))).data.uid == uid);
+    }
+    function userFieldsOk(n){
+      return n.get('progress', {}) is map && n.get('progress', {}).size() <= 30
+        && n.get('consent', {}) is map && n.get('record', {}) is map;
+    }
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || devRole());
-      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(userKeys())
+        && userFieldsOk(request.resource.data)
+        && holdsNick(uid, nickOf(request.resource.data));
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(userKeys())
+        && userFieldsOk(request.resource.data)
+        && (nickOf(request.resource.data) == nickOf(resource.data) || holdsNick(uid, nickOf(request.resource.data)));
       allow delete: if isOwner(uid);
+    }
+    // 🚫 차단 목록: the owner's own list. Friend requests and invites check it below.
+    match /users/{uid}/blocks/{bid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && bid != uid
+        && request.resource.data.keys().hasOnly(['nick','at'])
+        && shortStr(request.resource.data.nick, 32);
+    }
+    function blockedBetween(a, b){
+      return exists(/databases/$(database)/documents/users/$(a)/blocks/$(b))
+        || exists(/databases/$(database)/documents/users/$(b)/blocks/$(a));
     }
     // Nicknames are unique: the first account to claim one keeps it for good.
     match /nicknames/{key} {
@@ -299,7 +332,8 @@ service cloud.firestore {
         && request.resource.data.to is string && request.resource.data.to != request.auth.uid
         && id == request.auth.uid + '_' + request.resource.data.to
         && request.resource.data.keys().hasOnly(['from','to','fromNick','at'])
-        && shortStr(request.resource.data.fromNick, 32);
+        && shortStr(request.resource.data.fromNick, 32)
+        && !blockedBetween(request.auth.uid, request.resource.data.to);
       allow delete: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
     // Both entries are written by whoever accepts a pending request.
@@ -316,6 +350,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.resource.data.from == request.auth.uid
         && id == request.resource.data.to + '_' + request.auth.uid
         && exists(/databases/$(database)/documents/users/$(request.resource.data.to)/friends/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/users/$(request.resource.data.to)/blocks/$(request.auth.uid))
         && request.resource.data.keys().hasOnly(['from','to','fromNick','room','at'])
         && shortStr(request.resource.data.fromNick, 32) && shortStr(request.resource.data.room, 8);
       allow delete: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);

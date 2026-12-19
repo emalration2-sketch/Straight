@@ -76,9 +76,8 @@
 ## 진행 기록
 
 - (2026-10-02) Firestore 보안 규칙 게시 완료(저장소 `firestore.rules`). 확인: `rooms` 목록 403, 정상 코드 조회 200.
-- (2026-10-02) Authentication 시작 + **Google 로그인 사용 설정됨**. 공개 프로젝트 이름 "스트레이트!", 지원 이메일 emalration2@gmail.com.
 - (2026-10-02) 승인 도메인에 `emalration2-sketch.github.io` 추가(기본: localhost, straight-game.firebaseapp.com, straight-game.web.app).
-- (2026-10-02) Firestore `devAccounts/emalration2@gmail.com {role:"dev"}`, `devAccounts/dlatnwls0624@gmail.com {role:"tester"}` 생성. 현재 규칙상 비로그인 읽기 403(로그인 규칙 작성 시 본인 이메일 문서만 읽기 허용하도록 추가할 것).
+- (2026-10-02) Firestore `devAccounts/{이메일}` 문서 2개 생성(개발자 role:"dev" 1개, 테스터 role:"tester" 1개). 현재 규칙상 비로그인 읽기 403(로그인 규칙 작성 시 본인 이메일 문서만 읽기 허용하도록 추가할 것).
 - (2026-10-03) 첫 출시 유료 아이템 확정(스펙 섹션 5).
 - (2026-10-03) 수집품 개편 나머지 + 첫 출시 유료 아이템 정의·가격 표시 구현, AI는 기본 캐릭터만.
 - (2026-10-03) 수집품 개편 확정(스펙 문서), 캐릭터 부분 구현, 온라인 대기실 캐릭터 잠금, 화면 문구에서 "개발자 계정" 표현 제거.
@@ -99,4 +98,6 @@
 
 ## 스토어 출시 준비 (2026-12-19, 브랜치 feat/store-launch-prep)
 - 정책 링크(홈페이지), 첫 로그인 동의(만 14세·약관·개인정보, users.consent), 설정 > 계정 삭제, 규칙 삭제 허용.
-- **배포 순서: 규칙 게시 → main 머지.** 사용자 승인 대기. 점검·결정 목록: `docs/2026-12-19-store-launch-check.md`
+- (12-20) 차단 기능(users/{uid}/blocks, 규칙으로 요청·초대 차단), users 필드 제한 + 닉네임은 nicknames 소유일 때만, Sign in with Apple 코드(APPLE_LOGIN_ENABLED=false), 설정 문의 메일, 충전 화면 청약철회 안내.
+- 결정(12-20, 추천대로): 스토어 결제, Android TWA + iOS Capacitor, straight.pixelroom.co.kr, 조직 개발자 계정. 업종 722000.
+- **배포 순서: 규칙 게시 → main 머지.** 점검·결정 목록: `docs/2026-12-19-store-launch-check.md` (9·12절)

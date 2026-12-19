@@ -1435,6 +1435,7 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
       <button class="btn" id="login-copy-link">링크 복사</button>
     </div>
     <button class="btn primary big hidden" id="login-google-btn">Google로 시작하기</button>
+    <button class="btn big hidden" id="login-apple-btn"> Apple로 시작하기</button>
     <p class="legal-links" id="login-legal"><a href="https://pixelroom.co.kr/#legal/straight/terms" target="_blank" rel="noopener">이용약관</a> · <a href="https://pixelroom.co.kr/#legal/straight/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
     <div class="login-consent hidden" id="login-consent">
       <p style="margin:0;text-align:center;">시작하기 전에 확인해 주세요</p>
@@ -1539,6 +1540,21 @@ function legalLinksHTML(withDelete){
 }
 // Set while the account is being deleted: nothing may write the account's documents again.
 var accountDeleting = false;
+var CONTACT_EMAIL = "hello@pixelroom.co.kr";
+// Sign in with Apple (App Store 4.8). Turn on only after the Apple provider is set up in the
+// Firebase console (Services ID, key, return URL) and the privacy policy lists Apple sign-in.
+var APPLE_LOGIN_ENABLED = false;
+function authProviderFor(user){
+  var apple = user && (user.providerData||[]).some(function(p){ return p && p.providerId==="apple.com"; });
+  if(apple){
+    var a = new fbAuthApi.OAuthProvider("apple.com");
+    a.addScope("email");
+    return a;
+  }
+  var g = new fbAuthApi.GoogleAuthProvider();
+  g.setCustomParameters({ prompt:"select_account" });   // always ask which account
+  return g;
+}
 // Daily challenge days and seasons run on Korean time; a season is a calendar month.
 function kstDate(){ return new Date(Date.now() + 9*3600*1000); }
 function dailyKey(){ return kstDate().toISOString().slice(0,10); }
@@ -1602,6 +1618,7 @@ function showGate(mode, msg){
   gateEl("login-gate").classList.remove("hidden");
   gateEl("login-msg").textContent = msg || "";
   gateEl("login-google-btn").classList.toggle("hidden", mode!=="signin");
+  gateEl("login-apple-btn").classList.toggle("hidden", mode!=="signin" || !APPLE_LOGIN_ENABLED);
   gateEl("login-legal").classList.toggle("hidden", mode!=="signin" && mode!=="loading");
   gateEl("login-consent").classList.toggle("hidden", mode!=="consent");
   gateEl("login-inapp").classList.toggle("hidden", mode!=="inapp");
@@ -1896,6 +1913,16 @@ function signInWithGoogle(){
     showGate("signin", "로그인에 실패했어요. 다시 시도해 주세요.");
   });
 }
+function signInWithApple(){
+  var provider = new fbAuthApi.OAuthProvider("apple.com");
+  provider.addScope("email");
+  fbAuthApi.signInWithPopup(fbAuth, provider).catch(function(e){
+    if(e && e.code==="auth/popup-blocked") return fbAuthApi.signInWithRedirect(fbAuth, provider);
+    if(e && (e.code==="auth/popup-closed-by-user" || e.code==="auth/cancelled-popup-request")) return;
+    console.error("Apple 로그인 실패", e);
+    showGate("signin", "로그인에 실패했어요. 다시 시도해 주세요.");
+  });
+}
 function signOutAndReload(){
   var p = fbAuth ? fbAuthApi.signOut(fbAuth) : Promise.resolve();
   p.then(function(){ location.reload(); }, function(){ location.reload(); });
@@ -1952,6 +1979,7 @@ function bootAuth(){
   });
 }
 gateEl("login-google-btn").addEventListener("click", signInWithGoogle);
+gateEl("login-apple-btn").addEventListener("click", signInWithApple);
 gateEl("login-retry-btn").addEventListener("click", function(){ location.reload(); });
 gateEl("login-open-external").addEventListener("click", openInExternalBrowser);
 gateEl("login-copy-link").addEventListener("click", function(){
@@ -4717,7 +4745,8 @@ function quickMatch(count, cb){
         var open = Array.isArray(r.players) && r.players.length < (r.maxPlayers||4);
         var fresh = (now - (Number(r.updatedAt)||0)) < 60000;
         var mineAlready = (r.players||[]).some(function(p){ return p.clientId===myClientId; });
-        if(!pick && open && fresh && !mineAlready) pick = d.id;
+        var blockedIn = (r.uids||[]).concat((r.players||[]).map(function(p){ return p && p.uid; })).some(isBlocked);
+        if(!pick && open && fresh && !mineAlready && !blockedIn) pick = d.id;
       });
       if(pick) joinRoom(pick, cb);
       else createRoom(count, cb, { public:true });
@@ -4852,6 +4881,15 @@ function startGame(players, order){
 }
 
 /* ---------------- log ---------------- */
+// Quick chat lines are "<name>: <emoji> <text>"; those from blocked players aren't shown.
+function isQuickChatLine(m){
+  return QUICK_CHAT.some(function(q){ var t = q.emo+" "+q.text; return m.slice(-t.length)===t; });
+}
+function blockedChatPrefixes(){
+  if(typeof myBlocks==="undefined" || !state.players) return [];
+  return state.players.filter(function(p){ return p && p.uid && isBlocked(p.uid); })
+    .map(function(p){ return logName(p)+": "; });
+}
 function pushLog(msg){
   state.log.unshift(msg);
   if(state.log.length>30) state.log.pop();
@@ -4861,7 +4899,9 @@ function renderLog(){
   noticeNewLogLines();
   var panel = $("log-panel");
   panel.innerHTML = "";
+  var muted = blockedChatPrefixes();
   state.log.forEach(function(m){
+    if(muted.length && isQuickChatLine(m) && muted.some(function(p){ return m.indexOf(p)===0; })) return;
     var line = el("div");
     line.textContent = m;
     panel.appendChild(line);
@@ -5817,7 +5857,7 @@ function openChargeModal(back){
       "<span class=\"charge-won\">"+p.won.toLocaleString()+"원</span></button>";
   }).join("");
   coinModal("💳 코인 충전", "<div class=\"charge-list\">"+rows+"</div>"+
-    "<p class=\"legal-links\">유료 상품의 결제·청약철회·환불은 이용약관을 따라요.<br>"+legalLinksHTML(false)+"</p>",
+    "<p class=\"legal-links\">구매한 날부터 7일 안에 청약철회할 수 있어요. 다만 코인을 일부라도 쓴 경우 쓴 만큼, 보너스 코인을 쓴 경우 그 상품은 철회가 제한될 수 있어요. 앱 마켓에서 결제한 상품의 환불은 각 앱 마켓 절차를 따라요.<br>"+legalLinksHTML(false)+"</p>",
     [{ label:"← 뒤로", onClick:function(){ if(back) back(); else closeModal(); } }]);
   Array.prototype.forEach.call(document.querySelectorAll(".charge-pack"), function(b){
     b.addEventListener("click", function(){
@@ -6859,6 +6899,11 @@ var PRESENCE_FRESH_MS = 150000;
 var FRIEND_LIMIT = 50;
 var friendFilter = "";
 var socialStarted = false, myFriends = {}, friendPresence = {}, friendUnsubs = {};
+// 🚫 차단: users/{uid}/blocks/{otherUid} {nick, at}. A blocked player can't send friend
+// requests or invites (the rules check it), their quick chat is hidden, and quick match skips
+// rooms they are in.
+var myBlocks = {};
+function isBlocked(id){ return !!(id && myBlocks[id]); }
 var pendingRequests = [], pendingInvites = [], mailItems = [], shownInvites = {};
 // Event rewards: any collection item. rewardId is "<kind>:<id>" and unlocks as "mail:<kind>:<id>".
 var REWARD_KINDS = [["coins","코인"],["membership","멤버십 30일권"],["nickchange","닉네임 변경권"],["title","칭호"],["border","테두리"],["pattern","패턴"],["avatar","캐릭터"]];
@@ -6908,12 +6953,13 @@ function startSocial(){
     refreshSocialUI();
   }, function(e){ console.warn("친구 목록을 불러오지 못했어요", e); });
   F.onSnapshot(F.query(F.collection(fbDb,"friendRequests"), F.where("to","==",uid)), function(snap){
-    pendingRequests = snap.docs.map(function(d){ return { id:d.id, data:d.data() }; });
+    pendingRequests = snap.docs.map(function(d){ return { id:d.id, data:d.data() }; })
+      .filter(function(r){ return !isBlocked(r.data.from); });
     refreshSocialUI();
   }, function(e){ console.warn("친구 요청을 불러오지 못했어요", e); });
   F.onSnapshot(F.query(F.collection(fbDb,"invites"), F.where("to","==",uid)), function(snap){
     pendingInvites = snap.docs.map(function(d){ return { id:d.id, data:d.data() }; })
-      .filter(function(i){ return serverNow() - (Number(i.data.at)||0) < 600000; });
+      .filter(function(i){ return serverNow() - (Number(i.data.at)||0) < 600000 && !isBlocked(i.data.from); });
     pendingInvites.forEach(function(i){
       var key = i.id+":"+i.data.at;
       if(shownInvites[key]) return;
@@ -6922,6 +6968,15 @@ function startSocial(){
     });
     refreshSocialUI();
   }, function(e){ console.warn("초대를 불러오지 못했어요", e); });
+  F.onSnapshot(F.collection(fbDb,"users",uid,"blocks"), function(snap){
+    var next = {};
+    snap.forEach(function(d){ next[d.id] = d.data(); });
+    myBlocks = next;
+    pendingRequests = pendingRequests.filter(function(r){ return !isBlocked(r.data.from); });
+    pendingInvites = pendingInvites.filter(function(i){ return !isBlocked(i.data.from); });
+    refreshSocialUI();
+    if(state.players && state.log) renderLog();
+  }, function(e){ console.warn("차단 목록을 불러오지 못했어요", e); });
   setInterval(refreshSocialUI, 30000);   // online labels age out
   refreshMail();
 }
@@ -6938,6 +6993,7 @@ function refreshSocialUI(){
   if($("friends-box")) renderFriendsBox();
   if($("invite-box")) renderInviteBox();
   if($("mail-box")) renderMailBox();
+  if($("block-box")) renderBlockBox();
 }
 function socialModal(id, title){
   closeModal();
@@ -7021,6 +7077,7 @@ function renderFriendsBox(){
     var bt = el("span","fr-btns");
     bt.appendChild(smallBtn("참가", true, function(){ acceptInvite(i); }));
     bt.appendChild(smallBtn("거절", false, function(){ deleteInvite(i.id); }));
+    bt.appendChild(smallBtn("차단", false, function(){ confirmBlock(i.data.from, i.data.fromNick); }));
     card.appendChild(bt);
     box.appendChild(card);
   });
@@ -7029,6 +7086,7 @@ function renderFriendsBox(){
     var bt = el("span","fr-btns");
     bt.appendChild(smallBtn("수락", true, function(b){ acceptFriendRequest(r, b); }));
     bt.appendChild(smallBtn("거절", false, function(){ fbFs.deleteDoc(fbFs.doc(fbDb,"friendRequests",r.id)).catch(function(){}); }));
+    bt.appendChild(smallBtn("차단", false, function(){ confirmBlock(r.data.from, r.data.fromNick); }));
     card.appendChild(bt);
     box.appendChild(card);
   });
@@ -7052,7 +7110,10 @@ function renderFriendsBox(){
         var x = el("button","fr-x","✕");
         x.title = "친구 삭제";
         x.addEventListener("click", function(){ if(confirm("친구를 삭제할까요?")) removeFriend(id); });
-        var row = friendRowEl(id, [x]);
+        var blk = el("button","fr-x","🚫");
+        blk.title = "차단";
+        blk.addEventListener("click", function(){ confirmBlock(id, (friendPresence[id] && friendPresence[id].nick) || myFriends[id].nick); });
+        var row = friendRowEl(id, [blk, x]);
         row.setAttribute("data-nick", String((friendPresence[id] && friendPresence[id].nick) || myFriends[id].nick || "").toLowerCase());
         list.appendChild(row);
       });
@@ -7110,6 +7171,59 @@ function removeFriend(id){
   batch.delete(F.doc(fbDb,"users",uid,"friends",id));
   batch.delete(F.doc(fbDb,"users",id,"friends",uid));
   batch.commit().catch(function(e){ console.error("친구 삭제 실패", e); });
+}
+// Block: remember them, drop the friendship both ways, and clear what they sent.
+function blockPlayer(id, nick){
+  if(!account || !fbDb || !id || id===account.uid) return Promise.resolve(false);
+  var F = fbFs, uid = account.uid, batch = F.writeBatch(fbDb);
+  batch.set(F.doc(fbDb,"users",uid,"blocks",id), { nick:cleanText(nick||"",16), at:F.serverTimestamp() });
+  batch.delete(F.doc(fbDb,"users",uid,"friends",id));
+  batch.delete(F.doc(fbDb,"users",id,"friends",uid));
+  return batch.commit().then(function(){
+    myBlocks[id] = { nick:nick };
+    var quiet = function(p){ return p.catch(function(){}); };
+    pendingRequests.concat(pendingInvites).forEach(function(x){
+      if(x.data.from===id) quiet(F.deleteDoc(F.doc(fbDb, x.data.room ? "invites" : "friendRequests", x.id)));
+    });
+    quiet(F.deleteDoc(F.doc(fbDb,"friendRequests",uid+"_"+id)));   // my pending request to them
+    refreshSocialUI();
+    if(state.players && state.log) renderLog();
+    return true;
+  }, function(e){ console.error("차단 실패", e); coinToast("차단하지 못했어요. 잠시 후 다시 시도해 주세요."); return false; });
+}
+function confirmBlock(id, nick, after){
+  if(!confirm("'"+cleanText(nick||"",16)+"'님을 차단할까요?\n친구에서 빠지고, 친구 요청·초대·빠른 채팅을 받지 않아요.\n설정 > 차단 목록에서 언제든 풀 수 있어요.")) return;
+  blockPlayer(id, nick).then(function(ok){
+    if(!ok) return;
+    coinToast("🚫 <b>"+cleanText(nick||"",16)+"</b>님을 차단했어요.");
+    if(after) after();
+  });
+}
+function unblockPlayer(id){
+  if(!account || !fbDb) return Promise.resolve();
+  return fbFs.deleteDoc(fbFs.doc(fbDb,"users",account.uid,"blocks",id)).then(function(){
+    delete myBlocks[id];
+    refreshSocialUI();
+  }, function(e){ console.error("차단 해제 실패", e); coinToast("차단을 풀지 못했어요. 잠시 후 다시 시도해 주세요."); });
+}
+// 설정 > 🚫 차단 목록
+function openBlockListModal(){
+  socialModal("block-box", "🚫 차단 목록");
+  renderBlockBox();
+}
+function renderBlockBox(){
+  var box = $("block-box");
+  if(!box) return;
+  var ids = Object.keys(myBlocks);
+  box.innerHTML = "<h2>🚫 차단 목록</h2><p class=\"fr-sub\">차단한 플레이어는 친구 요청·초대를 보낼 수 없고, 빠른 채팅이 보이지 않아요.</p>";
+  if(!ids.length) box.appendChild(el("div","fr-empty","<b>차단한 플레이어가 없어요</b>"));
+  ids.forEach(function(id){
+    box.appendChild(socialRow("<b>"+cleanText(myBlocks[id].nick || "(이름 없음)",16)+"</b>",
+      [smallBtn("차단 해제", false, function(b){ b.disabled = true; unblockPlayer(id).then(renderBlockBox); })]));
+  });
+  var close = el("div","coin-modal-actions");
+  close.appendChild(smallBtn("설정으로", false, function(){ openSettingsModal(); }));
+  box.appendChild(close);
 }
 
 // 📨 Invites: a friend's room code, valid for 10 minutes.
@@ -7357,7 +7471,7 @@ function openReportModal(target){
     .map(function(p){ return { uid:p.uid, nick:bareName(p.name) }; });
   if(!targets.length){ alert("신고할 플레이어가 없어요."); return; }
   var opts = function(list){ return list.map(function(x, i){ return "<option value=\""+i+"\">"+cleanText(typeof x==="string" ? x : x.nick, 20)+"</option>"; }).join(""); };
-  coinModal("🚩 신고하기",
+  coinModal("🚩 신고 · 차단",
     "<div class=\"op-form\"><label>대상<select class=\"nickname-input\" id=\"rep-target\">"+opts(targets)+"</select></label>"+
     "<label>사유<select class=\"nickname-input\" id=\"rep-reason\">"+opts(REPORT_REASONS)+"</select></label>"+
     "<label>내용 (선택)<textarea class=\"nickname-input op-msg\" id=\"rep-memo\" maxlength=\"100\" rows=\"2\" placeholder=\"무슨 일이 있었는지 짧게 적어 주세요\"></textarea></label></div>",
@@ -7368,6 +7482,11 @@ function openReportModal(target){
           reason:REPORT_REASONS[Number($("rep-reason").value)], memo:cleanText($("rep-memo").value,100), room:state.mpRoomCode||"", at:fbFs.serverTimestamp() })
           .then(function(){ closeModal(); coinToast("🚩 신고가 접수됐어요.<br>확인 후 조치할게요."); })
           .catch(function(e){ console.error("신고 실패", e); btn.disabled = false; });
+      } },
+     { label:"🚫 차단", onClick:function(){
+        var t = targets[Number($("rep-target").value)];
+        if(isBlocked(t.uid)){ coinToast("이미 차단한 플레이어예요."); return; }
+        confirmBlock(t.uid, t.nick, closeModal);
       } },
      { label:"취소" }]);
 }
@@ -8503,7 +8622,8 @@ function deleteAccountData(){
     settle(F.getDocs(F.collection(fbDb,"users",uid,"mail"))),
     nick ? settle(F.getDoc(ref("nicknames", nickKey(nick)))) : Promise.resolve(null),
     Promise.all(days.map(function(d){ return settle(F.getDoc(ref("daily", d, "scores", uid))); })),
-    Promise.all(seasons.map(function(m){ return settle(F.getDoc(ref("seasons", m, "players", uid))); }))
+    Promise.all(seasons.map(function(m){ return settle(F.getDoc(ref("seasons", m, "players", uid))); })),
+    settle(F.getDocs(F.collection(fbDb,"users",uid,"blocks")))
   ]).then(function(r){
     var ops = [];
     var del = function(dref){ ops.push(function(b){ b.delete(dref); }); };
@@ -8511,6 +8631,7 @@ function deleteAccountData(){
     docsOf(r[0]).forEach(function(d){ del(ref("users", d.id, "friends", uid)); del(d.ref); });
     docsOf(r[1]).concat(docsOf(r[2]), docsOf(r[3]), docsOf(r[4])).forEach(function(d){ del(d.ref); });
     if(r[6] && r[6].exists() && r[6].data().uid===uid) del(r[6].ref);
+    docsOf(r[9]).forEach(function(d){ del(d.ref); });
     var anon = { name:DELETED_NAME, avatar:CHARACTERS[0].name };
     r[7].concat(r[8]).forEach(function(snap){
       if(snap && snap.exists() && snap.data().name!==DELETED_NAME) ops.push(function(b){ b.update(snap.ref, anon); });
@@ -8553,10 +8674,8 @@ function runAccountDeletion(btn){
   if(!user || !account) return;
   btn.disabled = true;
   btn.textContent = "본인 확인 중...";
-  // Deleting a sign-in needs a fresh one, so confirm the Google account first.
-  var provider = new fbAuthApi.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt:"select_account" });
-  fbAuthApi.reauthenticateWithPopup(user, provider).then(function(){
+  // Deleting a sign-in needs a fresh one, so confirm the account (Google or Apple) first.
+  fbAuthApi.reauthenticateWithPopup(user, authProviderFor(user)).then(function(){
     btn.textContent = "삭제하는 중...";
     accountDeleting = true;
     return deleteAccountData();
@@ -8574,9 +8693,9 @@ function runAccountDeletion(btn){
     btn.textContent = "계정 삭제";
     if(code==="auth/popup-closed-by-user" || code==="auth/cancelled-popup-request") return;
     console.error("계정 삭제 실패", e);
-    var msg = code==="auth/user-mismatch" ? "지금 로그인한 구글 계정을 골라 주세요."
+    var msg = code==="auth/user-mismatch" ? "지금 로그인한 계정을 골라 주세요."
       : code==="auth/popup-blocked" ? "팝업이 막혀 있어요. 팝업을 허용한 뒤 다시 시도해 주세요."
-      : accountDeleting ? "삭제를 끝내지 못했어요. 다시 시도하거나 hello@pixelroom.co.kr로 요청해 주세요."
+      : accountDeleting ? "삭제를 끝내지 못했어요. 다시 시도하거나 "+CONTACT_EMAIL+"로 요청해 주세요."
       : "본인 확인에 실패했어요. 잠시 후 다시 시도해 주세요.";
     accountDeleting = false;
     coinToast(msg);
@@ -8588,7 +8707,7 @@ function openDeleteAccountModal(){
   var box = el("div","modal-box");
   box.innerHTML = "<h2>🗑️ 계정 삭제</h2>"+
     "<p class=\"coin-note\">계정을 삭제하면 아래 정보가 <b>모두 사라지고 되살릴 수 없어요.</b></p>"+
-    "<ul class=\"delete-list\"><li>닉네임과 게임 진행·전적·업적·레벨</li><li>보유 코인·아이템·멤버십 남은 기간</li><li>친구 목록·친구 요청·초대</li><li>시즌 순위 (챌린지 기록은 이름 없이 남아요)</li></ul>"+
+    "<ul class=\"delete-list\"><li>닉네임과 게임 진행·전적·업적·레벨</li><li>보유 코인·아이템·멤버십 남은 기간</li><li>친구 목록·친구 요청·초대·차단 목록</li><li>시즌 순위 (챌린지 기록은 이름 없이 남아요)</li></ul>"+
     "<p class=\"coin-note muted\">구매한 상품은 삭제를 이유로 환불되지 않아요. 신고·이용 제한·오류 기록은 개인정보처리방침에 적힌 기간 동안만 보관한 뒤 지워요.</p>"+
     "<p class=\"legal-links\">"+legalLinksHTML(true)+"</p>";
   var check = el("label","consent-row");
@@ -8600,7 +8719,7 @@ function openDeleteAccountModal(){
   var go = el("button","btn danger","계정 삭제");
   go.addEventListener("click", function(){
     if(!check.querySelector("input").checked){ coinToast("삭제 내용을 확인했다고 체크해 주세요"); return; }
-    if(!confirm("정말 계정을 삭제할까요?\n구글 계정을 한 번 더 확인한 뒤 바로 삭제돼요.")) return;
+    if(!confirm("정말 계정을 삭제할까요?\n로그인한 계정을 한 번 더 확인한 뒤 바로 삭제돼요.")) return;
     runAccountDeletion(go);
   });
   actions.appendChild(cancel);
@@ -8730,8 +8849,12 @@ function openSettingsModal(){
   if(!inGame && account) box.appendChild(logoutRow);
   if(!inGame){
     var legal = el("div","settings-legal");
-    legal.appendChild(el("p","legal-links", legalLinksHTML(true)));
+    legal.appendChild(el("p","legal-links", legalLinksHTML(true)+"<br>문의 <a href=\"mailto:"+CONTACT_EMAIL+"\">"+CONTACT_EMAIL+"</a>"));
     if(account){
+      var blockBtn = el("button","btn","🚫 차단 목록");
+      blockBtn.style.width = "100%";
+      blockBtn.addEventListener("click", function(){ sfxSelect(); openBlockListModal(); });
+      legal.appendChild(blockBtn);
       var delBtn = el("button","btn danger","🗑️ 계정 삭제");
       delBtn.style.width = "100%";
       delBtn.addEventListener("click", function(){ sfxSelect(); openDeleteAccountModal(); });
