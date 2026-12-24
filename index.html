@@ -925,6 +925,11 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
 .login-card{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
 .login-logo{font-family:var(--font-display);font-size:40px;color:var(--text);}
 .login-logo span{color:var(--pink);}
+/* 로딩 중엔 제목 자리에 PIXEL ROOM 로고(pixelroom-logo.js, 색은 color를 따름) */
+.login-loader{display:none;width:min(220px,60vw);aspect-ratio:412/256;color:#F1F0FA;}
+.theme-light .login-loader{color:#0B0D24;}
+.login-gate.loading .login-logo{display:none;}
+.login-gate.loading .login-loader{display:block;}
 .login-msg{font-size:14.5px;color:var(--muted);min-height:1.4em;}
 .login-inapp,.login-nick{display:flex;flex-direction:column;gap:8px;width:100%;font-size:14.5px;color:var(--text);line-height:1.5;}
 .login-inapp.hidden,.login-nick.hidden{display:none;}
@@ -1223,9 +1228,12 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
 <script>
 (function(){
   var el = document.getElementById("intro"), seen = null;
+  // Resolves once the intro is off the screen; the loading logo is born after that.
+  var gone;
+  window.straightIntroGone = new Promise(function(resolve){ gone = resolve; });
   try{ seen = sessionStorage.getItem("straightIntro"); sessionStorage.setItem("straightIntro", "1"); }catch(e){}
-  if(seen || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ el.remove(); return; }
-  function done(){ if(!el.parentNode || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(function(){ el.remove(); }, 400); }
+  if(seen || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ el.remove(); gone(); return; }
+  function done(){ if(!el.parentNode || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(function(){ el.remove(); gone(); }, 400); }
   el.addEventListener("pointerdown", done);
   setTimeout(done, 1900);
 })();
@@ -1425,9 +1433,10 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
   </div>
 
 </div>
-<div class="login-gate" id="login-gate">
+<div class="login-gate loading" id="login-gate">
   <div class="login-card">
     <div class="login-logo">스트레이트<span>!</span></div>
+    <div class="login-loader" id="login-loader"></div>
     <p class="login-msg" id="login-msg">불러오는 중...</p>
     <div class="login-inapp hidden" id="login-inapp">
       <p>카카오톡·인스타그램 등 앱 안의 브라우저에서는 구글 로그인이 막혀 있어요.<br><b>Chrome</b> 또는 <b>Safari</b>로 열어 주세요.</p>
@@ -1457,6 +1466,7 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
 </div>
 <div id="tooltip-layer"></div>
 
+<script src="pixelroom-logo.js"></script>
 <script type="module">
 /* Firebase (app, auth, firestore) loads at startup: Google sign-in is required before
    the game starts, and the account's progress lives in Firestore users/{uid}. */
@@ -1614,8 +1624,40 @@ document.addEventListener("visibilitychange", function(){
 });
 
 function gateEl(id){ return document.getElementById(id); }
+// The loading screen never cuts to the next one: the logo plays its disappear motion
+// (logo.finish) first. While it does, only the latest request is kept.
+var gateLogo = null, gateLeaving = false, gateNext = null;
 function showGate(mode, msg){
+  leaveLoading(mode, function(){ applyGate(mode, msg); });
+}
+function leaveLoading(mode, next){
+  if(gateLeaving){ gateNext = next; return; }
+  if(!gateLogo || mode==="loading"){ next(); return; }
+  gateLeaving = true;
+  gateNext = next;
+  gateLogo.finish().then(function(){
+    gateLogo.destroy();
+    gateLogo = null;
+    gateLeaving = false;
+    gateNext();
+  });
+}
+// Stands in for the logo from the moment loading starts (so leaveLoading waits even if loading
+// ends before the intro does); the real one is mounted when the intro is gone.
+function mountGateLogo(){
+  var logo = null, dropped = false;
+  var mounted = (window.straightIntroGone || Promise.resolve()).then(function(){
+    if(!dropped) logo = window.PixelRoomLogo.mount(gateEl("login-loader"), "load");
+  }).catch(function(e){ console.error("로딩 로고 실패", e); });
+  return {
+    finish: function(){ return mounted.then(function(){ return logo && logo.finish(); }); },
+    destroy: function(){ dropped = true; if(logo) logo.destroy(); }
+  };
+}
+function applyGate(mode, msg){
   gateEl("login-gate").classList.remove("hidden");
+  if(mode==="loading" && !gateLogo && window.PixelRoomLogo) gateLogo = mountGateLogo();
+  gateEl("login-gate").classList.toggle("loading", !!gateLogo);
   gateEl("login-msg").textContent = msg || "";
   gateEl("login-google-btn").classList.toggle("hidden", mode!=="signin");
   gateEl("login-apple-btn").classList.toggle("hidden", mode!=="signin" || !APPLE_LOGIN_ENABLED);
@@ -1803,8 +1845,10 @@ var gameStarted = false;
 function enterGame(){
   if(gameStarted) return;
   gameStarted = true;
-  gateEl("login-gate").classList.add("hidden");
-  startGame();
+  leaveLoading(null, function(){
+    gateEl("login-gate").classList.add("hidden");
+    startGame();
+  });
 }
 // Nicknames are capped by width, not length: about 8 Hangul (Hangul/CJK count 2, other
 // characters 1, up to 16).
