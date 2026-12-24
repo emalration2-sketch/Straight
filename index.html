@@ -933,6 +933,9 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
 .login-msg{font-size:14.5px;color:var(--muted);min-height:1.4em;}
 .login-inapp,.login-nick{display:flex;flex-direction:column;gap:8px;width:100%;font-size:14.5px;color:var(--text);line-height:1.5;}
 .login-inapp.hidden,.login-nick.hidden{display:none;}
+.login-guest{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.login-guest.hidden{display:none;}
+.login-guest p{margin:0;font-size:13px;color:var(--muted);line-height:1.5;word-break:keep-all;}
 .login-nick-warn{margin:0;padding:8px 10px;border-radius:10px;background:rgba(255,190,60,.12);border:1px solid rgba(255,190,60,.45);font-size:14px;}
 .login-nick-err{margin:0;min-height:16px;color:#ff6b7f;font-size:14px;font-weight:700;}
 .settings-nick{font-size:15px;}
@@ -1445,6 +1448,10 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
     </div>
     <button class="btn primary big hidden" id="login-google-btn">Google로 시작하기</button>
     <button class="btn big hidden" id="login-apple-btn"> Apple로 시작하기</button>
+    <div class="login-guest hidden" id="login-guest">
+      <button class="btn big" id="login-guest-btn">로그인 없이 시작</button>
+      <p>혼자하기만 할 수 있고, 기록은 이 기기에만 저장돼요.</p>
+    </div>
     <p class="legal-links" id="login-legal"><a href="https://pixelroom.co.kr/#legal/straight/terms" target="_blank" rel="noopener">이용약관</a> · <a href="https://pixelroom.co.kr/#legal/straight/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p>
     <div class="login-consent hidden" id="login-consent">
       <p style="margin:0;text-align:center;">시작하기 전에 확인해 주세요</p>
@@ -1461,6 +1468,7 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
       <p class="login-nick-err" id="login-nick-err"></p>
       <button class="btn primary" id="login-nick-btn">이 닉네임으로 시작하기</button>
     </div>
+    <button class="btn hidden" id="login-cancel-btn">로그인 취소</button>
     <button class="btn hidden" id="login-retry-btn">다시 시도</button>
   </div>
 </div>
@@ -1468,8 +1476,8 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
 
 <script src="pixelroom-logo.js"></script>
 <script type="module">
-/* Firebase (app, auth, firestore) loads at startup: Google sign-in is required before
-   the game starts, and the account's progress lives in Firestore users/{uid}. */
+/* Firebase (app, auth, firestore) loads at startup. The account's progress lives in Firestore
+   users/{uid}; without signing in, only AI matches are open and progress stays in this browser. */
 const firebaseConfig = {
   apiKey: "AIzaSyBO_HG0CtTRF3NmDUXN1aae8uCm5IFjpAQ",
   authDomain: "straight-game.firebaseapp.com",
@@ -1661,10 +1669,13 @@ function applyGate(mode, msg){
   gateEl("login-msg").textContent = msg || "";
   gateEl("login-google-btn").classList.toggle("hidden", mode!=="signin");
   gateEl("login-apple-btn").classList.toggle("hidden", mode!=="signin" || !APPLE_LOGIN_ENABLED);
+  gateEl("login-guest").classList.toggle("hidden", mode!=="signin");
+  gateEl("login-guest-btn").textContent = gameStarted ? "로그인 없이 계속하기" : "로그인 없이 시작";
   gateEl("login-legal").classList.toggle("hidden", mode!=="signin" && mode!=="loading");
   gateEl("login-consent").classList.toggle("hidden", mode!=="consent");
   gateEl("login-inapp").classList.toggle("hidden", mode!=="inapp");
   gateEl("login-nick").classList.toggle("hidden", mode!=="nickname");
+  gateEl("login-cancel-btn").classList.toggle("hidden", mode!=="consent" && mode!=="nickname");
   gateEl("login-retry-btn").classList.toggle("hidden", mode!=="error");
 }
 function isInAppBrowser(){
@@ -1686,12 +1697,17 @@ function toMillis(v){
   var n = Number(v);
   return isFinite(n) ? n : 0;
 }
-// The account's saved progress replaces whatever another account (or a pre-login
-// session) left in this browser; nothing from before sign-in is carried over.
+// straightAccountUid says whose progress this browser holds: an account's uid, or this value
+// while playing without signing in.
+var GUEST_OWNER = "guest";
+// The account's saved progress replaces whatever another account left in this browser. Only
+// guest progress is carried over, and only into an account that has none yet — it stays the
+// guest's until the account enters the game (enterGame), so cancelling sign-up loses nothing.
 function hydrateProgress(uid, data){
   try{
     var prevUid = localStorage.getItem("straightAccountUid");
     var progress = data && data.progress && typeof data.progress==="object" ? data.progress : null;
+    if(!progress && prevUid===GUEST_OWNER) return;
     if(progress || prevUid!==uid){
       SYNCED_KEYS.forEach(function(k){ localStorage.removeItem(k); });
     }
@@ -1845,10 +1861,29 @@ var gameStarted = false;
 function enterGame(){
   if(gameStarted) return;
   gameStarted = true;
+  if(account){ try{ localStorage.setItem("straightAccountUid", account.uid); }catch(e){} }
   leaveLoading(null, function(){
     gateEl("login-gate").classList.add("hidden");
     startGame();
   });
+}
+// Playing without an account: AI matches only, progress stays in this browser. A signed-out
+// account's leftovers are cleared first (they are safe in the cloud).
+function playAsGuest(){
+  try{
+    if(localStorage.getItem("straightAccountUid")!==GUEST_OWNER){
+      SYNCED_KEYS.forEach(function(k){ localStorage.removeItem(k); });
+      localStorage.setItem("straightAccountUid", GUEST_OWNER);
+    }
+  }catch(e){}
+  enterGame();
+}
+// Features that need an account call this first: guests get the sign-in screen over the game
+// (signing in reloads the page, see bootAuth) and it returns true.
+function needsLogin(msg){
+  if(account) return false;
+  showGate("signin", msg);
+  return true;
 }
 // Nicknames are capped by width, not length: about 8 Hangul (Hangul/CJK count 2, other
 // characters 1, up to 16).
@@ -1890,7 +1925,10 @@ function askNickname(defaultName, notice){
       });
     }).then(function(){
       try{ localStorage.setItem("straightNickname", nick); }catch(e){}
-      var doc = { progress: { straightNickname: nick }, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() };
+      // Progress from playing as a guest goes up with the new account.
+      var progress = collectProgress();
+      progress.straightNickname = nick;
+      var doc = { progress: progress, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() };
       if(account.consent) doc.consent = account.consent;
       return F.setDoc(F.doc(fbDb,"users",account.uid), doc, { merge:true });
     }).then(function(){ enterGame(); }, function(e){
@@ -1987,8 +2025,12 @@ function bootAuth(){
   showGate("loading", "불러오는 중...");
   ensureFirebase().then(function(){
     fbAuthApi.onAuthStateChanged(fbAuth, function(user){
-      if(gameStarted) return;
-      if(!user){ showGate("signin", "구글 계정으로 로그인하면 기록이 저장돼요."); return; }
+      if(gameStarted){
+        // A guest signed in from inside the game: start over with the account.
+        if(user && !account) location.reload();
+        return;
+      }
+      if(!user){ showGate("signin", "로그인하면 기록이 저장되고 온라인 대전도 할 수 있어요."); return; }
       showGate("loading", "계정 불러오는 중...");
       loadAccount(user).then(function(hasDoc){
         return fbFs.getDoc(fbFs.doc(fbDb,"bans",user.uid)).then(function(b){ return b.exists() ? b.data() : null; }, function(){ return null; }).then(function(ban){
@@ -2024,6 +2066,11 @@ function bootAuth(){
 }
 gateEl("login-google-btn").addEventListener("click", signInWithGoogle);
 gateEl("login-apple-btn").addEventListener("click", signInWithApple);
+gateEl("login-cancel-btn").addEventListener("click", signOutAndReload);
+gateEl("login-guest-btn").addEventListener("click", function(){
+  if(gameStarted) gateEl("login-gate").classList.add("hidden");
+  else playAsGuest();
+});
 gateEl("login-retry-btn").addEventListener("click", function(){ location.reload(); });
 gateEl("login-open-external").addEventListener("click", openInExternalBrowser);
 gateEl("login-copy-link").addEventListener("click", function(){
@@ -4378,6 +4425,8 @@ $("start-btn").addEventListener("click", function(){
   sfxSelect();
   startBgm();
   requestFS();
+  // The address keeps ?room=, so the invite still works after signing in.
+  if(urlRoomCode && needsLogin("초대받은 방에 들어가려면 로그인해 주세요.")){ urlRoomCode = null; return; }
   if(urlRoomCode){
     // An invite link is used once: drop ?room= from the address so later visits (or a
     // bookmarked page) don't keep pulling this browser into that room.
@@ -4463,9 +4512,15 @@ $("mode-solo-btn").addEventListener("click", function(){
   pendingVariant = null;
   switchScreen("count");
 });
-$("mode-challenge-btn").addEventListener("click", function(){ sfxSelect(); dailyBoardTab = "season"; openDaily(); });
+$("mode-challenge-btn").addEventListener("click", function(){
+  sfxSelect();
+  if(!localTestFlag("dailytest") && needsLogin("챌린지는 로그인하면 도전할 수 있어요.")) return;
+  dailyBoardTab = "season";
+  openDaily();
+});
 $("mode-online-btn").addEventListener("click", function(){
   sfxSelect();
+  if(needsLogin("멀티플레이는 로그인하면 할 수 있어요.")) return;
   switchScreen("online-choice");
 });
 $("online-back-btn").addEventListener("click", function(){
@@ -4585,8 +4640,8 @@ $("lobby-invite-btn").addEventListener("click", function(){
   }
   copyText(text+"\n"+url, $("lobby-invite-btn"), "✅ 초대 메시지 복사됨!");
 });
-$("friends-btn").addEventListener("click", function(){ sfxSelect(); openFriendsModal(); });
-$("mail-btn").addEventListener("click", function(){ sfxSelect(); refreshMail(); openMailModal(); });
+$("friends-btn").addEventListener("click", function(){ sfxSelect(); if(needsLogin("친구 기능은 로그인하면 쓸 수 있어요.")) return; openFriendsModal(); });
+$("mail-btn").addEventListener("click", function(){ sfxSelect(); if(needsLogin("우편함은 로그인하면 쓸 수 있어요.")) return; refreshMail(); openMailModal(); });
 $("lobby-friends-btn").addEventListener("click", function(){ sfxSelect(); openInviteModal(); });
 $("lobby-code-btn").addEventListener("click", function(){
   sfxSelect();
@@ -5755,7 +5810,7 @@ function missionRowHTML(title, p, n, coins, state, key){
 }
 var missionTab = "day";
 function openMissionModal(){
-  if(!account){ alert("로그인하면 미션을 할 수 있어요."); return; }
+  if(needsLogin("미션은 로그인하면 할 수 있어요.")) return;
   coinModal("📋 미션", "<div class=\"ms-tabs\" id=\"ms-tabs\"></div><div class=\"ms-body\" id=\"ms-body\"></div>", [{ label:"닫기" }]);
   renderMissionBody();
 }
@@ -5845,7 +5900,7 @@ function renderWinProgress(){
 function renderCoinPills(){
   Array.prototype.forEach.call(document.querySelectorAll(".coin-pill"), function(p){
     p.innerHTML = COIN_SVG+"<b>"+coinCount().toLocaleString()+"</b>";
-    p.classList.toggle("hidden", !account);
+    p.classList.remove("hidden");
   });
   refreshMissionBadge();
 }
@@ -6088,11 +6143,11 @@ function renderSeasonPayoutButton(){
   btn.addEventListener("click", function(){ payLastSeasonRewards(btn); });
 }
 Array.prototype.forEach.call(document.querySelectorAll(".coin-pill"), function(p){
-  p.addEventListener("click", function(){ sfxSelect(); openWalletModal(); });
+  p.addEventListener("click", function(){ sfxSelect(); if(needsLogin("코인은 로그인하면 모을 수 있어요.")) return; openWalletModal(); });
 });
 renderCoinPills();
 // Friends, invites and mail start once the account is in (after this script has run).
-setTimeout(function(){ startSocial(); startNoticeBanner(); selfCheckReport(); loadMyRank().then(function(){ if(typeof renderStartMe==="function") renderStartMe(); }); $("start-side").classList.toggle("hidden", !account); $("op-btn").classList.toggle("hidden", !isDevAccount()); }, 0);
+setTimeout(function(){ startSocial(); startNoticeBanner(); selfCheckReport(); loadMyRank().then(function(){ if(typeof renderStartMe==="function") renderStartMe(); }); $("start-side").classList.remove("hidden"); $("op-btn").classList.toggle("hidden", !isDevAccount()); }, 0);
 $("op-btn").addEventListener("click", function(){ sfxSelect(); openOperatorModal(); });
 claimAttendance().then(function(r){
   renderCoinPills();
@@ -7463,7 +7518,7 @@ function liftBan(uid){ return fbFs.deleteDoc(fbFs.doc(fbDb,"bans",uid)); }
 // ---------- 📢 Notice banner (config/notice) on the main screen ----------
 var noticeUnsub = null;
 function startNoticeBanner(){
-  if(noticeUnsub || !fbDb) return;
+  if(noticeUnsub || !account || !fbDb) return;
   var F = fbFs;
   noticeUnsub = F.onSnapshot(F.doc(fbDb,"config","notice"), function(snap){
     var host = $("notice-banner");
@@ -8839,9 +8894,10 @@ function openSettingsModal(){
   var logoutRow = el("div","settings-row");
   logoutRow.style.justifyContent = "center";
   logoutRow.style.borderBottom = "none";
-  var logoutBtn = el("button","btn","↪ 로그아웃");
+  var logoutBtn = el("button","btn", account ? "↪ 로그아웃" : "🔑 로그인");
   logoutBtn.style.width = "100%";
   logoutBtn.addEventListener("click", function(){
+    if(!account){ closeModal(); restoreScreenBgm(); needsLogin("로그인하면 기록이 저장되고 온라인 대전도 할 수 있어요."); return; }
     if(!confirm("로그아웃할까요?")) return;
     saveProgressNow().then(signOutAndReload);
   });
@@ -8890,7 +8946,7 @@ function openSettingsModal(){
     tutBtn.addEventListener("click", function(){ closeModal(); openTutorialFromMenu(); });
     box.appendChild(tutBtn);
   }
-  if(!inGame && account) box.appendChild(logoutRow);
+  if(!inGame) box.appendChild(logoutRow);
   if(!inGame){
     var legal = el("div","settings-legal");
     legal.appendChild(el("p","legal-links", legalLinksHTML(true)+"<br>문의 <a href=\"mailto:"+CONTACT_EMAIL+"\">"+CONTACT_EMAIL+"</a>"));
@@ -8927,7 +8983,7 @@ function openTutorialFromMenu(){
   openTutorialModal();
 }
 // Main name tag → 레벨 (수집품 has its own tile).
-$("start-me").addEventListener("click", function(){ if(!account) return; sfxSelect(); openRankModal(); });
+$("start-me").addEventListener("click", function(){ sfxSelect(); if(needsLogin("레벨은 로그인하면 올릴 수 있어요.")) return; openRankModal(); });
 $("mission-btn").addEventListener("click", function(){ sfxSelect(); openMissionModal(); });
 $("collection-btn").addEventListener("click", function(){
   sfxSelect();
