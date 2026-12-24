@@ -23,7 +23,7 @@
 | 개인정보처리방침 | https://pixelroom.co.kr/#legal/straight/privacy | |
 | 이용약관 | https://pixelroom.co.kr/#legal/straight/terms | 구글은 칸 없음, 설명 끝에 표기. 애플은 약관 제3조 4항(Apple 표준 EULA 함께 적용)이 있어 기본 EULA를 그대로 둔다 |
 | 계정 삭제 | https://pixelroom.co.kr/#legal/straight/delete-account | 구글 데이터 보안 양식의 계정 삭제 URL |
-| 저작권(애플) | 2026 픽셀룸(PIXEL ROOM) | |
+| 저작권(애플) | 2027 픽셀룸(PIXEL ROOM) | |
 | 연락처 전화 | 미정 | **사용자 결정**(아래 5번) |
 | 카테고리 | 구글 게임 > 카드 / 애플 게임(카드 · 보드) | listing-ko.md 2-3 · 3-5 |
 | 포장 · 로그인 | Android TWA(구글 로그인) · iOS Capacitor(구글 + Sign in with Apple) | 점검 문서 9절 |

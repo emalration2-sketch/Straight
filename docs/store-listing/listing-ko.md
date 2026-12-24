@@ -204,7 +204,7 @@
 
 | 칸 | 값 | 메모 |
 |---|---|---|
-| 저작권 | 2026 픽셀룸(PIXEL ROOM) | 애플 형식은 "연도 + 권리자". 개인 계정이라 판매자 칸에는 대표자 실명이 따로 보인다(README) |
+| 저작권 | 2027 픽셀룸(PIXEL ROOM) | 애플 형식은 "연도 + 권리자". 개인 계정이라 판매자 칸에는 대표자 실명이 따로 보인다(README) |
 | 지원 URL | https://pixelroom.co.kr | 애플은 지원 URL이 실제 연락처(주소 · 메일 · 전화 등, 현지 법이 요구하는 것)로 이어져야 한다고 적는다. 홈페이지 사업자 정보에 지금 전화번호가 비어 있음 → **확인 필요** |
 | 마케팅 URL(선택) | https://pixelroom.co.kr/#game-straight | 홈페이지 게임 소개 화면 |
 | 개인정보처리방침 URL | https://pixelroom.co.kr/#legal/straight/privacy | |
