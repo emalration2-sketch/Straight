@@ -1176,7 +1176,7 @@ html.fx-rest .fx-edge,html.fx-rest .fx-glint i{animation-play-state:paused !impo
 .buy-modal .coin-modal-actions{flex-direction:column;align-items:stretch;}
 .buy-modal .coin-modal-actions .btn{width:100%;}
 .coin-modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
-.coin-buy-preview{display:flex;justify-content:center;padding:14px 0;transform:scale(1.35);}
+.coin-buy-preview{display:flex;justify-content:center;width:fit-content;margin:0 auto;padding:14px 0;transform:scale(1.35);}
 .daily-payout{font-size:14px;}
 .price-pill{border:none;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-family:inherit;}
 .price-pill .coin-ico{width:13px;height:13px;}
@@ -5944,6 +5944,13 @@ function walletAction(btn, run, done){
     coinToast(e && e.message==="coins" ? "코인이 부족해요" : "잠시 후 다시 시도해 주세요");
   });
 }
+// The first store release has no paid coins (decided 2026-12-25), so every way into the packs is
+// hidden. Turn this on only together with store billing + server receipt checks.
+var COIN_CHARGE_ENABLED = false;
+var COIN_EARN_NOTE = "코인은 출석, 미션, 챌린지로 모을 수 있어요.";
+function chargeActions(label, back){
+  return COIN_CHARGE_ENABLED ? [{ label:label, primary:true, onClick:function(){ openChargeModal(back); } }] : [];
+}
 var COIN_PACKS = [
   { won:1100, coins:110, bonus:0 }, { won:3300, coins:345, bonus:5 }, { won:5500, coins:605, bonus:10 },
   { won:11000, coins:1265, bonus:15 }, { won:33000, coins:3960, bonus:20 }, { won:55000, coins:6875, bonus:25 }
@@ -5978,9 +5985,8 @@ function openWalletModal(){
     "<div class=\"wallet-member-row\"><span>멤버십 30일</span><span class=\"wallet-price\">"+COIN_SVG+"<b>"+MEMBERSHIP_COINS+"</b></span><button class=\"btn primary\" id=\"wallet-buy-member\">"+(member ? "연장" : "구입")+"</button></div>"+
     "<div class=\"wallet-member-row\"><span>닉네임 변경</span><span class=\"wallet-price\">"+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b></span><button class=\"btn\" id=\"wallet-buy-nick\">변경</button></div>"+
     "<p class=\"legal-links\">"+legalLinksHTML(false)+"</p>",
-    [{ label:"멤버십 혜택", onClick:function(){ openMembershipModal(openWalletModal); } },
-     { label:"💳 코인 충전", onClick:function(){ openChargeModal(openWalletModal); } },
-     { label:"닫기" }]);
+    [{ label:"멤버십 혜택", onClick:function(){ openMembershipModal(openWalletModal); } }]
+      .concat(COIN_CHARGE_ENABLED ? [{ label:"💳 코인 충전", onClick:function(){ openChargeModal(openWalletModal); } }] : [], [{ label:"닫기" }]));
   $("wallet-buy-member").addEventListener("click", function(){ sfxSelect(); openMembershipBuyModal(); });
   $("wallet-buy-nick").addEventListener("click", function(){ sfxSelect(); openNicknameChangeModal(); });
 }
@@ -5990,9 +5996,8 @@ function openMembershipBuyModal(){
   var verb = member ? "연장" : "구입";
   if(w.coins < MEMBERSHIP_COINS){
     coinModal("코인이 부족해요",
-      "<p class=\"coin-note\">멤버십 "+verb+"에 "+COIN_SVG+"<b>"+MEMBERSHIP_COINS+"</b>이 필요해요.<br>지금 "+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b> · <b>"+(MEMBERSHIP_COINS-w.coins)+"</b>코인 더 필요해요.</p>",
-      [{ label:"💳 코인 충전", primary:true, onClick:function(){ openChargeModal(openWalletModal); } },
-       { label:"← 뒤로", onClick:openWalletModal }]);
+      "<p class=\"coin-note\">멤버십 "+verb+"에 "+COIN_SVG+"<b>"+MEMBERSHIP_COINS+"</b>이 필요해요.<br>지금 "+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b> · <b>"+(MEMBERSHIP_COINS-w.coins)+"</b>코인 더 필요해요."+(COIN_CHARGE_ENABLED ? "" : "<br>"+COIN_EARN_NOTE)+"</p>",
+      chargeActions("💳 코인 충전", openWalletModal).concat([{ label:"← 뒤로", onClick:openWalletModal }]));
     return;
   }
   var until = Math.max(w.membershipUntil, Date.now()) + MEMBERSHIP_MS;
@@ -6024,9 +6029,8 @@ function openNicknameChangeModal(ticket){
   var w = account.wallet;
   if(!ticket && w.coins < NICK_CHANGE_COINS){
     coinModal("코인이 부족해요",
-      "<p class=\"coin-note\">닉네임 변경에 "+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b>이 필요해요.<br>지금 "+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b> · <b>"+(NICK_CHANGE_COINS-w.coins)+"</b>코인 더 필요해요.</p>",
-      [{ label:"💳 코인 충전", primary:true, onClick:function(){ openChargeModal(openWalletModal); } },
-       { label:"← 뒤로", onClick:openWalletModal }]);
+      "<p class=\"coin-note\">닉네임 변경에 "+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b>이 필요해요.<br>지금 "+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b> · <b>"+(NICK_CHANGE_COINS-w.coins)+"</b>코인 더 필요해요."+(COIN_CHARGE_ENABLED ? "" : "<br>"+COIN_EARN_NOTE)+"</p>",
+      chargeActions("💳 코인 충전", openWalletModal).concat([{ label:"← 뒤로", onClick:openWalletModal }]));
     return;
   }
   coinModal("✏️ 닉네임 변경",
@@ -6086,14 +6090,14 @@ function openBuyItemModal(kind, it, onDone){
     "<div class=\"coin-buy-preview\">"+it.preview+"</div>"+
     "<div class=\"buy-price\">"+COIN_SVG+price+"<span>(영구)</span></div>"+
     (enough ? "<p class=\"buy-have\">보유 <b>"+w.coins.toLocaleString()+"</b> → 구매 후 <b>"+(w.coins-price).toLocaleString()+"</b></p>"
-            : "<p class=\"buy-have lack\">보유 "+w.coins.toLocaleString()+" · "+(price-w.coins).toLocaleString()+"코인 부족해요</p>"),
-    [{ label: enough ? "🛍️ "+price+"코인으로 구매" : "💳 코인 충전하기", primary:true,
-       onClick:function(btn){ if(!enough){ openChargeModal(function(){ openBuyItemModal(kind, it, onDone); }); return; } walletAction(btn, function(){ return buyItemWithCoins(kind, it.id.replace(/^[a-z]+:/,"")); }, function(){
+            : "<p class=\"buy-have lack\">보유 "+w.coins.toLocaleString()+" · "+(price-w.coins).toLocaleString()+"코인 부족해요</p>"+(COIN_CHARGE_ENABLED ? "" : "<p class=\"buy-have\">"+COIN_EARN_NOTE+"</p>")),
+    (enough ? [{ label:"🛍️ "+price+"코인으로 구매", primary:true,
+       onClick:function(btn){ walletAction(btn, function(){ return buyItemWithCoins(kind, it.id.replace(/^[a-z]+:/,"")); }, function(){
          coinToast("🛍️ <b>"+it.name+"</b> 구매 완료!");
          if(onDone) onDone();
-       }); } },
-     { label:"👑 멤버십이면 무료로 사용", onClick:function(){ openMembershipModal(function(){ openBuyItemModal(kind, it, onDone); }); } },
-     { label:"닫기" }]);
+       }); } }] : chargeActions("💳 코인 충전하기", function(){ openBuyItemModal(kind, it, onDone); }))
+    .concat([{ label:"👑 멤버십이면 무료로 사용", onClick:function(){ openMembershipModal(function(){ openBuyItemModal(kind, it, onDone); }); } },
+     { label:"닫기" }]));
   var box = document.querySelector(".coin-modal");
   if(box) box.classList.add("buy-modal");
 }
