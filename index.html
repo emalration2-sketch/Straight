@@ -2907,11 +2907,23 @@ function switchScreen(name){
 // Title art: a fanned 3-4-5-6-7 straight drawn with the live card renderer, so it
 // always matches the current theme colors and equipped card pattern.
 var APP_PRISM_SVG = "<svg viewBox=\"4 2 36 40\" aria-hidden=\"true\"><path d=\"M8 16 L22 4 L36 16 Z\" fill=\"#7F77DD\"/><path d=\"M15 16 L22 4 L29 16 Z\" fill=\"#CECBF6\"/><path d=\"M19 16 L22 9 L25 16 Z\" fill=\"#5DCAA5\"/><path d=\"M8 16 L36 16 L22 40 Z\" fill=\"#378ADD\"/><path d=\"M15 16 L29 16 L22 40 Z\" fill=\"#534AB7\"/></svg>";
+// The level this account's name tag showed last, kept on this device so the tag has it at once
+// while the server is read. For showing only: never scored, saved to the cloud or sent to a room.
+function seenLevelKey(){ return "straightSeenLevel:"+account.uid; }
+function seenLevel(){
+  if(!account) return null;
+  try{ var l = localStorage.getItem(seenLevelKey()); return /^(Lv\.([1-9]|10)|Ace|PRISM)$/.test(l) ? l : null; }catch(e){ return null; }
+}
+function rememberLevel(label){
+  if(account && label){ try{ localStorage.setItem(seenLevelKey(), label); }catch(e){} }
+}
 // Main screen, top left: my name tag as others see it (equipped avatar, title, border).
 function renderStartMe(){
   var host = $("start-me");
   if(!host || typeof lobbySeatPlayer!=="function") return;
-  host.innerHTML = playerTagHTML(lobbySeatPlayer());
+  var me = lobbySeatPlayer();
+  if(me.lv) rememberLevel(me.lv); else me.lv = seenLevel();
+  host.innerHTML = playerTagHTML(me);
   fitNameTags(host);
 }
 // Adaptive quality: while the game is on screen, sample the frame rate now and then; if
@@ -5581,7 +5593,9 @@ function loadMyRank(){
     var lp = srp;
     myRank = { lp:lp, season:season, srp:Math.max(0, lp - RANK_MAX_LP), ace:false, prism:false, loaded:true };
     return Promise.all([saveLevel(), r[1].exists() ? saveSeason() : null]);
-  }).then(loadSeasonTop).catch(function(e){ console.warn("레벨 불러오기 실패", e); });
+  }).then(loadSeasonTop).catch(function(e){ console.warn("레벨 불러오기 실패", e); myRank.failed = !myRank.loaded; }).then(function(){
+    if(document.querySelector("#rk-body .rk-me")) renderRankHome(); // opened while this was loading
+  });
 }
 function saveLevel(){ return fbFs.setDoc(levelRef(), { lp:myRank.lp, at:fbFs.serverTimestamp() }); }
 function saveSeason(){
@@ -5623,6 +5637,7 @@ function applyRankResult(gain){
     if(toLevel>0) saveLevel().catch(function(e){ console.warn("레벨 저장 실패", e); });
     if(toSeason>0) saveSeason().then(loadSeasonTop).catch(function(e){ console.warn("시즌 LP 저장 실패", e); });
   }
+  renderStartMe();
   return res;
 }
 function rankTagHTML(label){ return label ? "<span class=\"name-tag-lv "+rankBand(label)+"\">"+label+"</span>" : ""; }
@@ -5637,7 +5652,7 @@ function openRankModal(){
 function renderRankHome(){
   var body = $("rk-body");
   if(!body) return;
-  var lp = myRank.lp, i = rankIndex(lp), label = myRankLabel() || "Lv.1", next = RANK_FLOORS[i+1];
+  var known = myRank.loaded || !account, lp = myRank.lp, i = known ? rankIndex(lp) : -1, label = myRankLabel() || seenLevel() || (known ? "Lv.1" : ""), next = RANK_FLOORS[i+1];
   var cell = function(l, sub, me, soon){ return "<div class=\"rk-row"+(me ? " me" : "")+(soon ? " soon" : "")+"\"><span class=\"name-tag-lv "+rankBand(l)+"\">"+l+"</span><small>"+sub+"</small></div>"; };
   var top = !RANK_BETA && (myRank.ace || myRank.prism);
   var rows = RANK_FLOORS.map(function(f, k){ return cell("Lv."+(k+1), f.toLocaleString()+" LP", !top && k===i); }).join("") +
@@ -5646,7 +5661,7 @@ function renderRankHome(){
   var sub = next!==undefined ? "다음 레벨까지 "+(next-lp).toLocaleString()+" LP"
     : RANK_BETA ? "최고 레벨이에요" : "이번 시즌 LP "+myRank.srp.toLocaleString();
   body.innerHTML =
-    "<div class=\"rk-me\"><span class=\"name-tag-lv "+rankBand(label)+"\">"+label+"</span><b>"+lp.toLocaleString()+" LP</b><small>"+sub+"</small></div>"+
+    "<div class=\"rk-me\">"+rankTagHTML(label)+(known ? "<b>"+lp.toLocaleString()+" LP</b><small>"+sub+"</small>" : "<small>"+(myRank.failed ? "LP를 불러오지 못했어요" : "LP를 불러오는 중이에요")+"</small>")+"</div>"+
     "<div class=\"rk-list\">"+rows+"</div>"+
     (RANK_BETA ? "<div class=\"rk-rank-soon\">🏆 시즌 LP 랭킹 <small>정식 버전 적용</small></div>"
       : "<button class=\"btn rk-rank-btn\" id=\"rk-rank-btn\">🏆 시즌 LP 랭킹</button>");
@@ -8575,7 +8590,7 @@ function renderCollectionStage(){
   var borderId = collPartValue("border"), border = "";
   BORDER_PRESETS.forEach(function(b){ if(b.id===borderId) border = b.cls; });
   var mf = myMemberFields();
-  var tag = playerTagHTML({ avatar:avatarIconHTML(ch), name:cleanNick(chosenNickname || ch.name), title:title, border:border, vip:mf.vip, medal:mf.medal, lv:myRankLabel() });
+  var tag = playerTagHTML({ avatar:avatarIconHTML(ch), name:cleanNick(chosenNickname || ch.name), title:title, border:border, vip:mf.vip, medal:mf.medal, lv:myRankLabel() || seenLevel() });
   var cards = "";
   [["PINK",3],["BLUE",4],["YELLOW",5],["GREEN",6]].forEach(function(cv){
     var base = theme.colors[cv[0]];
