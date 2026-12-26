@@ -151,6 +151,19 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .start-me{flex:0 1 auto;min-width:0;padding-top:5px;cursor:pointer;}
 .start-me .name-tag-lv{position:absolute;left:20px;top:calc(100% - 4px);padding:2px 6px 1px;border:2px solid #1A1423;border-radius:3px;background:#fff;color:var(--band,#5F586B);font-size:13px;}
 .top-cluster{flex:none;display:flex;align-items:flex-start;gap:10px;}
+/* room for the nickname: the operator button is one more, and small phones have less */
+.top-cluster:has(#op-btn:not(.hidden)){gap:5px;}
+.top-cluster:has(#op-btn:not(.hidden)) .rd.s{min-width:34px;font-size:11.5px;}
+.top-cluster:has(#op-btn:not(.hidden)) .rd.s > b{width:33px;height:33px;}
+.top-cluster:has(#op-btn:not(.hidden)) .coin-pill{gap:4px;font-size:19px;}
+.top-cluster:has(#op-btn:not(.hidden)) .coin-pill .coin-ico{width:22px;height:22px;}
+@media (max-width:359px){
+  .top-cluster{gap:5px;}
+  .top-cluster .rd.s{min-width:34px;font-size:11.5px;}
+  .top-cluster .rd.s > b{width:33px;height:33px;}
+  .top-cluster .coin-pill{gap:4px;font-size:19px;}
+  .top-cluster .coin-pill .coin-ico{width:22px;height:22px;}
+}
 .start-hero{--hero:min(300px,72vw,37vh);position:relative;flex:none;width:min(390px,100vw);height:calc(var(--hero)*1.12);}
 .hero-av{position:absolute;left:50%;top:0;width:var(--hero);height:var(--hero);margin-left:calc(var(--hero)/-2);}
 .start-fan{position:absolute;left:0;right:0;bottom:0;height:calc(var(--hero)*.4);}
@@ -299,7 +312,7 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .score-body{position:relative;height:calc(100% - 27px);min-height:0;}
 .score-flow{height:100%;display:flex;flex-wrap:wrap;align-content:center;gap:5px;padding:0 3px 3px 0;}
 .score-body.bank-target{cursor:pointer;outline:3px dashed var(--sel);outline-offset:2px;border-radius:3px;}
-.bank-hint{bottom:auto;top:50%;transform:translate(-50%,-50%);}
+.bank-hint{left:auto;right:6px;bottom:auto;top:50%;transform:translateY(-50%);}
 .slot{flex:none;display:grid;place-items:center;width:var(--mine-w);height:calc(var(--mine-w)*1.375);border:2px dashed var(--text);border-radius:5px;opacity:.75;}
 .slot b{font:400 calc(var(--mine-w)*.62)/1 var(--num);color:var(--muted);opacity:.6;}
 .slot.hot{opacity:1;background:#FFE0EC;border-color:#D92E73;}
@@ -334,6 +347,14 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 }
 @media (min-height:780px){.log-panel{height:36px;}}
 @media (max-height:620px){
+  .start-hero{--hero:min(220px,64vw,33vh);}
+  .start-actions .rd > b{width:50px;height:50px;}
+  .start-actions .rd .ic{width:31px;height:31px;}
+  .start-actions .rd{gap:4px;font-size:13px;}
+  .start-actions{gap:9px;}
+  .deck-stack{gap:4px;}
+  .deck-label{font-size:11px;}
+  .deck-label b{font-size:20px;}
   .topbar{min-height:44px;}
   .topbar .rd.s{font-size:11px;gap:2px;}
   .topbar .rd.s > b{width:32px;height:32px;}
@@ -458,6 +479,13 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
   .win-low{gap:8px;}
 }
 @media (max-height:620px){.win-plate.logo-plate{width:min(250px,40vh);}.win-five .card{--card-w:min(52px,15vw);}}
+/* the longer the list below, the smaller the five and the plate, so the hero keeps its head */
+@supports (width:1cqh){
+  .win-stage{container-type:size;padding-top:calc(env(safe-area-inset-top) + 20px);}
+  .win-stage > *{--h:min(260px,31vh,50cqh);}
+  .win-five .card{--card-w:min(68px,16.6vw,9.4vh,15cqh);}
+  .win-plate.logo-plate{width:min(326px,84vw,48vh,66cqh);}
+}
 .win-stage.run .win-five .card{animation:stamp .16s calc(.15s + var(--i)*70ms) ease-in backwards;}
 .win-stage.run .win-hero{animation:heroUp .32s .55s var(--pop) backwards;}
 .win-stage.run .win-plate{animation:plateIn .3s .72s linear backwards;}
@@ -786,6 +814,11 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .hero-av .av{animation:sway 3.2s ease-in-out infinite;transform-origin:50% 90%;}
 @keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
 .fx-rest *,.low-power *{animation-iteration-count:1 !important;}
+@media (max-height:620px){
+  .modal-box{max-height:95vh;max-height:95dvh;padding:14px 14px 12px;}
+  .modal-box h2{margin-bottom:7px;font-size:20px;}
+  .modal-box .legal-links{font-size:12px;}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important;}
   .ready-band{transform:rotate(-6deg);}

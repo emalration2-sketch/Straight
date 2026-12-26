@@ -2615,7 +2615,8 @@ function applyRemoteRoomState(data){
       if(state.animating) return;
       clearInterval(pendingRemoteTimer); pendingRemoteTimer = null;
       var d = pendingRemoteState; pendingRemoteState = null;
-      if(d) applyRemoteRoomState(d);
+      // Held back while a card moved: skip it when this device has played on since.
+      if(d && (state.gameOver || (d.turnSeq||0) >= (state.turnSeq||0))) applyRemoteRoomState(d);
     }, 120);
     return;
   }
@@ -2772,7 +2773,11 @@ function maybeDriveAi(idx, delay){
     delay = !isMultiplayer() ? 900 : (p && p.aiTakeover ? 2400 : 1600);
   }
   delay += Math.max(0, introUntil - Date.now());
-  setTimeout(function(){ aiTakeTurn(idx); }, delay);
+  setTimeout(function(){
+    // Not its turn at this moment (an older room state is showing): let the next one call it again.
+    if(currentPlayerIdx()!==idx){ delete aiDriveGuard[key]; return; }
+    aiTakeTurn(idx);
+  }, delay);
 }
 
 /* ---------------- online: stalled turns, AI stand-ins, forfeits ---------------- */
@@ -2865,6 +2870,7 @@ function claimStalledTurn(cur){
     if(standInForAI){
       // The host is gone: this device takes over driving the AI seats.
       state.hostIndex = state.myIndex;
+      aiDriveGuard = {};
       maybeDriveAi(cur, 0);
     } else {
       drawForStalled(cur);

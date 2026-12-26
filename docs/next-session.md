@@ -7,6 +7,15 @@
 - 로드맵: `docs/roadmap.md`
 - 게임 본체: `index.html` (단일 파일, 빌드 없음, GitHub Pages 배포)
 
+## 그래픽 (2026-12-27 새 단장, 스티커 만화)
+
+- 꾸밈: `ui.css`(화면 · 창 · 버튼) · `art/themes.css`(테마 여덟, 배경은 `art/bg/`) · `art/borders.css`(이름표 스무 개).
+- 그림: `art/kit.js`(카드 · 로고 · 버튼 그림) · `icons.js` · `avatars.js` · `patterns.js`. 화면에서는 `Art.*`로 쓴다.
+- `art/` 안의 파일은 손으로 고치지 말고 `tools/art/<이름>.mjs`를 고쳐 `node tools/art/<이름>.mjs`로 다시 만든다. 앱 아이콘은 `tools/art/icon.js`.
+- 꾸밈이나 그림 파일을 고치면 `index.html`의 `?v=` 숫자를 모두 올린다.
+- 새 유료 아이템은 `firestore.rules`의 `paidItems()`에도 넣는다(자개 테마 = `theme:nacre`, 330코인).
+- 지킬 것: 그림에 글자 없음(카드 숫자 · A만) · 햇살 줄무늬 없음 · 카지노 느낌 없음 · 평소에 움직이는 것은 화면마다 셋 이하.
+
 ## 작업 규칙
 
 - **배포는 Claude가 직접**(2026-10-03 사용자 승인): 검증 후 main 머지 → `git push origin main`, 보안 규칙은 `npx firebase deploy --only firestore:rules --project straight-game` (허용 규칙: holdme/.claude/settings.local.json). 콘솔 "게시" 클릭은 여전히 막혀 있으니 CLI 사용.
