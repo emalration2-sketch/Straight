@@ -183,7 +183,7 @@ service cloud.firestore {
     function paidItems(){
       return ['pattern:onyx','pattern:stained','pattern:harlequin','pattern:neon','pattern:aurora',
               'pattern:tiger','pattern:bone','pattern:bamboo',
-              'theme:neon','theme:ocean','theme:felt',
+              'theme:nacre','theme:neon','theme:ocean','theme:felt',
               'border:owlmoon','border:dragon','border:foxfire','border:bolt','border:wind','border:stars',
               'avatar:tiger','avatar:hawk'];
     }

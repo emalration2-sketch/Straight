@@ -1,0 +1,111 @@
+/* Themes. Made by tools/art/themes.mjs, do not edit by hand.
+   One class = one set of colours, plus rules that paint its pictures. The pictures are written as
+   plain rules, not variables, so every browser resolves url() from this file. Text on the floor
+   uses --text. Each theme has three pictures: menu (start screen, login), play (game table, thumbnails)
+   and calm (every other screen, so words stay readable). On dark themes, words that lie on a picture
+   get an outline in the background colour: unseen on plain ground, a dark edge over a bright piece.
+   html.board-skin-X is there to win over the :root defaults of a later stylesheet; a
+   thumbnail or try-on table carries its own theme class and beats the one on <html>. */
+.board-skin-midnight,html.board-skin-midnight{
+  --on-bg:#1A1423;--on-bg-muted:#494257;
+  --panel:#FFFFFF;--panel2:#FFF1D6;--text:#1A1423;--muted:#6B6475;
+  --line:#1A1423;--shade:#1A1423;
+  --cta:#FFD400;--cta-down:#F2B600;--cta-text:#1A1423;
+  --sel:#FFD400;--hot:#FF3B30;
+  --floor-bg:#BFEFFF;--floor-line:#1A1423;
+}
+html.board-skin-midnight body{background:url("bg/midnight-calm.svg") center/cover no-repeat,#FFF1D6}
+html.board-skin-midnight .login-gate{background:url("bg/midnight-menu.svg") center/cover no-repeat,#FFF1D6}
+html.board-skin-midnight body:has(#screen-start:not(.hidden)){background:url("bg/midnight-menu.svg") center/cover no-repeat,#FFF1D6}
+html.board-skin-midnight #screen-game,html.board-skin-midnight .coll-stage-table,:root .coll-stage-table.board-skin-midnight,.theme-thumb.board-skin-midnight{background:url("bg/midnight-play.svg") center/cover no-repeat,#FFF1D6}
+.board-skin-marble,html.board-skin-marble{
+  --on-bg:#FFFFFF;--on-bg-muted:#CFC8DB;
+  --panel:#F7F5FA;--panel2:#E2DDEA;--text:#1A1423;--muted:#625B6E;
+  --line:#1A1423;--shade:#0B0810;
+  --cta:#FFD400;--cta-down:#F2B600;--cta-text:#1A1423;
+  --sel:#FFD400;--hot:#FF3B30;
+  --floor-bg:linear-gradient(117deg,transparent 0 21%,#B9B1C7 21% 21.7%,transparent 21.7% 70%,#B9B1C7 70% 71%,transparent 71%),linear-gradient(28deg,transparent 0 60%,#C8C1D4 60% 61%,transparent 61%),#D8D3E1;--floor-line:#1A1423;
+}
+html.board-skin-marble body{background:url("bg/marble-calm.svg") center/cover no-repeat,#2B2634}
+html.board-skin-marble .login-gate{background:url("bg/marble-menu.svg") center/cover no-repeat,#2B2634}
+html.board-skin-marble body:has(#screen-start:not(.hidden)){background:url("bg/marble-menu.svg") center/cover no-repeat,#2B2634}
+html.board-skin-marble #screen-game,html.board-skin-marble .coll-stage-table,:root .coll-stage-table.board-skin-marble,.theme-thumb.board-skin-marble{background:url("bg/marble-play.svg") center/cover no-repeat,#2B2634}
+html.board-skin-marble :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html.board-skin-marble #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:2px 0px 0 #2B2634,-2px 0px 0 #2B2634,0px 2px 0 #2B2634,0px -2px 0 #2B2634,1.4px 1.4px 0 #2B2634,-1.4px 1.4px 0 #2B2634,1.4px -1.4px 0 #2B2634,-1.4px -1.4px 0 #2B2634}
+.board-skin-neon,html.board-skin-neon{
+  --on-bg:#FFFFFF;--on-bg-muted:#EDE6FF;
+  --panel:#2A1466;--panel2:#1C0B4A;--text:#FFFFFF;--muted:#C6B6FA;
+  --line:#35E0F0;--shade:#1A1423;
+  --cta:#FF5FB4;--cta-down:#E03C95;--cta-text:#1A1423;
+  --sel:#FFE03A;--hot:#FF4438;
+  --floor-bg:linear-gradient(#452691 2px,transparent 2px) 0 0/26px 26px,linear-gradient(90deg,#452691 2px,transparent 2px) 0 0/26px 26px,#2A1466;--floor-line:#FF5FB4;
+}
+html.board-skin-neon body{background:url("bg/neon-calm.svg") center/cover no-repeat,#5630D9}
+html.board-skin-neon .login-gate{background:url("bg/neon-menu.svg") center/cover no-repeat,#5630D9}
+html.board-skin-neon body:has(#screen-start:not(.hidden)){background:url("bg/neon-menu.svg") center/cover no-repeat,#5630D9}
+html.board-skin-neon #screen-game,html.board-skin-neon .coll-stage-table,:root .coll-stage-table.board-skin-neon,.theme-thumb.board-skin-neon{background:url("bg/neon-play.svg") center/cover no-repeat,#5630D9}
+html.board-skin-neon :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html.board-skin-neon #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:2px 0px 0 #5630D9,-2px 0px 0 #5630D9,0px 2px 0 #5630D9,0px -2px 0 #5630D9,1.4px 1.4px 0 #5630D9,-1.4px 1.4px 0 #5630D9,1.4px -1.4px 0 #5630D9,-1.4px -1.4px 0 #5630D9}
+.board-skin-ocean,html.board-skin-ocean{
+  --on-bg:#FFFFFF;--on-bg-muted:#E2F6FF;
+  --panel:#F4FCFF;--panel2:#CFF2FB;--text:#1A1423;--muted:#4B6378;
+  --line:#1A1423;--shade:#1A1423;
+  --cta:#FF9A3D;--cta-down:#E9771C;--cta-text:#1A1423;
+  --sel:#FFD400;--hot:#FF3B30;
+  --floor-bg:radial-gradient(circle at 50% 100%,transparent 9px,#8ADFF0 9.5px 12px,transparent 12.5px) 0 0/32px 18px,#A5EBF6;--floor-line:#1A1423;
+}
+html.board-skin-ocean body{background:url("bg/ocean-calm.svg") center/cover no-repeat,#0C65A8}
+html.board-skin-ocean .login-gate{background:url("bg/ocean-menu.svg") center/cover no-repeat,#0C65A8}
+html.board-skin-ocean body:has(#screen-start:not(.hidden)){background:url("bg/ocean-menu.svg") center/cover no-repeat,#0C65A8}
+html.board-skin-ocean #screen-game,html.board-skin-ocean .coll-stage-table,:root .coll-stage-table.board-skin-ocean,.theme-thumb.board-skin-ocean{background:url("bg/ocean-play.svg") center/cover no-repeat,#0C65A8}
+html.board-skin-ocean :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html.board-skin-ocean #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:2px 0px 0 #0C65A8,-2px 0px 0 #0C65A8,0px 2px 0 #0C65A8,0px -2px 0 #0C65A8,1.4px 1.4px 0 #0C65A8,-1.4px 1.4px 0 #0C65A8,1.4px -1.4px 0 #0C65A8,-1.4px -1.4px 0 #0C65A8}
+.board-skin-felt,html.board-skin-felt{
+  --on-bg:#1A1423;--on-bg-muted:#2E3F3A;
+  --panel:#FFFAEC;--panel2:#F6E6C3;--text:#1A1423;--muted:#6A5F55;
+  --line:#1A1423;--shade:#1A1423;
+  --cta:#FF7A59;--cta-down:#E4532F;--cta-text:#1A1423;
+  --sel:#FFD400;--hot:#E3242B;
+  --floor-bg:linear-gradient(#F1D9A8 50%,transparent 50%) 0 0/22px 22px,linear-gradient(90deg,#F6E4BC 50%,#FCF1D8 50%) 0 0/22px 22px;--floor-line:#1A1423;
+}
+html.board-skin-felt body{background:url("bg/felt-calm.svg") center/cover no-repeat,#7CCB93}
+html.board-skin-felt .login-gate{background:url("bg/felt-menu.svg") center/cover no-repeat,#7CCB93}
+html.board-skin-felt body:has(#screen-start:not(.hidden)){background:url("bg/felt-menu.svg") center/cover no-repeat,#7CCB93}
+html.board-skin-felt #screen-game,html.board-skin-felt .coll-stage-table,:root .coll-stage-table.board-skin-felt,.theme-thumb.board-skin-felt{background:url("bg/felt-play.svg") center/cover no-repeat,#7CCB93}
+.board-skin-nacre,html.board-skin-nacre{
+  --on-bg:#F6EEDF;--on-bg-muted:#C2B4A0;
+  --panel:#211815;--panel2:#0E0B0A;--text:#F6EEDF;--muted:#B9AA95;
+  --line:#D4AF6A;--shade:#050302;
+  --cta:#A3262B;--cta-down:#7E1B20;--cta-text:#FFF8EC;
+  --sel:#FFE9A8;--hot:#E5484D;
+  --floor-bg:#0E0B0A;--floor-line:#D4AF6A;
+}
+html.board-skin-nacre body{background:url("bg/nacre-calm.svg") center/cover no-repeat,#14100E}
+html.board-skin-nacre .login-gate{background:url("bg/nacre-menu.svg") center/cover no-repeat,#14100E}
+html.board-skin-nacre body:has(#screen-start:not(.hidden)){background:url("bg/nacre-menu.svg") center/cover no-repeat,#14100E}
+html.board-skin-nacre #screen-game,html.board-skin-nacre .coll-stage-table,:root .coll-stage-table.board-skin-nacre,.theme-thumb.board-skin-nacre{background:url("bg/nacre-play.svg") center/cover no-repeat,#14100E}
+html.board-skin-nacre :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html.board-skin-nacre #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:2px 0px 0 #14100E,-2px 0px 0 #14100E,0px 2px 0 #14100E,0px -2px 0 #14100E,1.4px 1.4px 0 #14100E,-1.4px 1.4px 0 #14100E,1.4px -1.4px 0 #14100E,-1.4px -1.4px 0 #14100E}
+html.board-skin-nacre .start-hero::before{content:"";position:absolute;z-index:-1;left:50%;top:calc(var(--hero)*.52);width:calc(var(--hero)*1.387);aspect-ratio:1;transform:translate(-50%,-50%);background:url("bg/nacre-moon.svg") center/contain no-repeat;pointer-events:none}
+html.board-skin-nacre .board-row,.theme-thumb.board-skin-nacre .tt-floor{background:url("bg/nacre-floor.svg") 0 0/240px 9px repeat-x,url("bg/nacre-floor.svg") 0 100%/240px 9px repeat-x,#0E0B0A}
+.board-skin-gold,html.board-skin-gold{
+  --on-bg:#1A1423;--on-bg-muted:#4A3A33;
+  --panel:#FFFBF0;--panel2:#FBEBC0;--text:#1A1423;--muted:#6E5D4A;
+  --line:#1A1423;--shade:#1A1423;
+  --cta:#B8142F;--cta-down:#8C0C22;--cta-text:#FFF6D6;
+  --sel:#7A3BE0;--hot:#E3242B;
+  --floor-bg:repeating-linear-gradient(120deg,#FFF1C2 0 18px,#FFE9A6 18px 36px);--floor-line:#1A1423;
+}
+html.board-skin-gold body{background:url("bg/gold-calm.svg") center/cover no-repeat,#FFD968}
+html.board-skin-gold .login-gate{background:url("bg/gold-menu.svg") center/cover no-repeat,#FFD968}
+html.board-skin-gold body:has(#screen-start:not(.hidden)){background:url("bg/gold-menu.svg") center/cover no-repeat,#FFD968}
+html.board-skin-gold #screen-game,html.board-skin-gold .coll-stage-table,:root .coll-stage-table.board-skin-gold,.theme-thumb.board-skin-gold{background:url("bg/gold-play.svg") center/cover no-repeat,#FFD968}
+.board-skin-galaxy,html.board-skin-galaxy{
+  --on-bg:#FFFFFF;--on-bg-muted:#DCD3FF;
+  --panel:#1D1557;--panel2:#130D3D;--text:#FFFFFF;--muted:#BDB0EC;
+  --line:#EDE6FF;--shade:#1A1423;
+  --cta:#FFD84A;--cta-down:#F2B21A;--cta-text:#1A1423;
+  --sel:#FF8FD8;--hot:#FF4438;
+  --floor-bg:radial-gradient(circle at 25% 30%,#3F3192 1.6px,transparent 2px) 0 0/34px 34px,radial-gradient(circle at 75% 80%,#4F40A8 1.2px,transparent 1.6px) 0 0/34px 34px,#1D1557;--floor-line:#EDE6FF;
+}
+html.board-skin-galaxy body{background:url("bg/galaxy-calm.svg") center/cover no-repeat,#30248A}
+html.board-skin-galaxy .login-gate{background:url("bg/galaxy-menu.svg") center/cover no-repeat,#30248A}
+html.board-skin-galaxy body:has(#screen-start:not(.hidden)){background:url("bg/galaxy-menu.svg") center/cover no-repeat,#30248A}
+html.board-skin-galaxy #screen-game,html.board-skin-galaxy .coll-stage-table,:root .coll-stage-table.board-skin-galaxy,.theme-thumb.board-skin-galaxy{background:url("bg/galaxy-play.svg") center/cover no-repeat,#30248A}
+html.board-skin-galaxy :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html.board-skin-galaxy #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:2px 0px 0 #30248A,-2px 0px 0 #30248A,0px 2px 0 #30248A,0px -2px 0 #30248A,1.4px 1.4px 0 #30248A,-1.4px 1.4px 0 #30248A,1.4px -1.4px 0 #30248A,-1.4px -1.4px 0 #30248A}
