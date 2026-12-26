@@ -110,6 +110,21 @@ async function main() {
   is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100 })), false, "recall must lower paid too");
   is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100, paid: 100 })), true, "recall");
 
+  is(await write(dev, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: 57 })), false, "the operator can't hand out coins");
+  is(await write(dev, set(`wallets/nobody`, { coins: 30, items: [], membershipUntil: 0, attendDay: 0, streak: 0 })), false, "nor open a wallet with coins");
+
+  // ---- season reward: last season, once, the fixed amounts ----
+  const kst = new Date(Date.now() + 9 * 3600000), last = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+  const bobPaid = async (coins) => set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: 7 + coins });
+  const fresh = (coins) => set("wallets/fresh", { coins, items: [], membershipUntil: 0, attendDay: 0, streak: 0 });
+  const ledger = (paid) => set(`seasonRewards/${last}`, { paid, at: 1 });
+  is(await write(dev, await bobPaid(20), ledger([bob.uid])), false, "season reward: first place gets 30");
+  is(await write(dev, await bobPaid(30), ledger(["fresh"])), false, "season reward: only the winners on the ledger");
+  is(await write(dev, set("seasonRewards/2026-01", { paid: [bob.uid], at: 1 })), false, "season reward: last season only");
+  is(await write(ann, await bobPaid(30), ledger([bob.uid])), false, "season reward: developer role only");
+  is(await write(dev, await bobPaid(30), fresh(20), ledger([bob.uid, "fresh"])), true, "season reward");
+  is(await write(dev, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: 67 })), false, "season reward: once");
+
   // ---- Apple, and a refund notice ----
   const a1 = await call(ann, "storePurchase", { store: "apple", productId: "straight.coins_110", token: appleTx(ann, 110, "2000") });
   is([a1.coins, a1.wallet?.coins, a1.wallet?.paid, a1.wallet?.lots.map((l) => l.left)], [110, 210, 210, [100, 110]], "Apple purchase");
@@ -136,6 +151,7 @@ async function main() {
   const w3 = await wallet(ann);
   is(await write(ann, set(`users/${ann.uid}/mail/L1`, { reward: "coins:50", at: t(0) }), set(`wallets/${ann.uid}`, { ...w3, coins: w3.coins + 50, lastBuy: "mail:L1" })), true, "claiming the reward");
   is(await write(ann, set(`wallets/${ann.uid}`, { ...w3, coins: w3.coins + 100, lastBuy: "mail:L1" })), false, "not twice");
+  is([await write(dev, del("campaigns/L1")), await write(dev, set("campaigns/L1", { ...letter, end: t(0), keepUntil: t(0) }))], [false, true], "coin events are closed, not erased");
   const event = { title: "e", message: "m", rewardKind: "coins", rewardId: "coins:5", rewardCoins: 5, start: t(-60000), end: t(DAY), claimUntil: t(DAY) };
   is(await write(dev, set("campaigns/E1", event)), true, "public event");
   is(await write(bob, set(`campaigns/E1/entries/${bob.uid}`, { at: t(0) })), true, "open to everyone");

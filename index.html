@@ -8430,7 +8430,16 @@ function loadOperatorList(){
         btn.disabled = true;
         F.updateDoc(d.ref, { archived:true }).then(loadOperatorList).catch(function(e){ console.error("기록 지우기 실패", e); btn.disabled = false; });
       }));
-      acts.appendChild(smallBtn("이벤트 삭제(회수)", false, function(btn){
+      // Coins were given out: the event is closed but stays as the record (the rules refuse to delete it).
+      if(c.rewardCoins){
+        if(now <= tsMillis(claimUntil)) acts.appendChild(smallBtn("이벤트 마감", false, function(btn){
+          if(!confirm("이벤트를 마감할까요?\n우편함에서 바로 사라져요. 이미 받은 코인은 돌아오지 않고, 기록은 남아요.")) return;
+          btn.disabled = true;
+          var close = { end:new Date(serverNow()) };
+          close[c.claimUntil ? "claimUntil" : "keepUntil"] = close.end;
+          F.updateDoc(d.ref, close).then(loadOperatorList).catch(function(e){ console.error("이벤트 마감 실패", e); btn.disabled = false; });
+        }));
+      } else acts.appendChild(smallBtn("이벤트 삭제(회수)", false, function(btn){
         if(!confirm("이벤트를 삭제할까요?\n우편함에서 바로 사라지고, "+(isConsumableReward(c.rewardKind) ? "이미 받거나 사용한 코인·이용권은 돌아오지 않아요." : "이미 받은 플레이어의 보상도 회수돼요."))) return;
         btn.disabled = true;
         F.deleteDoc(d.ref).then(loadOperatorList).catch(function(e){ console.error("이벤트 삭제 실패", e); btn.disabled = false; });
