@@ -102,10 +102,16 @@ async function main() {
   const { lots, ...noLots } = buy({ paid: 387 });
   is(await write(ann, set(`wallets/${ann.uid}`, noLots)), false, "lots can't be dropped");
   is(await write(ann, set(`wallets/${ann.uid}`, buy({ paid: 387 }))), true, "buying an item");
-  is(await write(ann, set(`wallets/${ann.uid}`, { ...buy({ paid: 387 }), missionDay: today, missionDone: [0], coins: 392 })), true, "mission coins leave paid alone");
-  is(await write(ann, set(`wallets/${ann.uid}`, { ...(await wallet(ann)), missionDone: [0, 1], coins: 397, paid: 397 })), false, "free coins can't become bought");
+  is(await write(ann, set(`wallets/${ann.uid}`, { ...buy({ paid: 387 }), missionDay: today, missionDone: [0], coins: 388 })), true, "mission coins leave paid alone");
+  is(await write(ann, set(`wallets/${ann.uid}`, { ...(await wallet(ann)), missionDone: [0, 1], coins: 389, paid: 389 })), false, "free coins can't become bought");
   is(await write(bob, set(`wallets/${bob.uid}`, { coins: 2, items: [], membershipUntil: 0, attendDay: today, streak: 1 })), true, "bob attends");
-  is(await write(bob, set(`wallets/${bob.uid}`, { coins: 7, items: [], membershipUntil: 0, attendDay: today, streak: 1, missionDay: today, missionDone: [2] })), true, "a wallet without paid keeps working");
+  is(await write(bob, set(`wallets/${bob.uid}`, { coins: 3, items: [], membershipUntil: 0, attendDay: today, streak: 1, missionDay: today, missionDone: [2] })), true, "a wallet without paid keeps working");
+  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionDone: [2, 0], coins: 8 })), false, "missions: a daily one pays 1, not the old 5");
+  const week = Math.floor((today + 3) / 7), kstNow = new Date(Date.now() + 9 * 3600000), month = kstNow.getUTCFullYear() * 12 + kstNow.getUTCMonth() + 1;
+  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionWeek: week, missionWeekDone: [0], coins: 13 })), false, "missions: nor a weekly one 10");
+  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionWeek: week, missionWeekDone: [0], coins: 8 })), true, "missions: weekly pays 5");
+  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionMonth: month, missionMonthDone: [0], coins: 28 })), false, "missions: nor a monthly one 20");
+  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionMonth: month, missionMonthDone: [0], coins: 18 })), true, "missions: monthly pays 10");
   const w2 = await wallet(ann);
   is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100 })), false, "recall must lower paid too");
   is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100, paid: 100 })), true, "recall");
@@ -115,7 +121,7 @@ async function main() {
 
   // ---- season reward: last season, once, the fixed amounts ----
   const kst = new Date(Date.now() + 9 * 3600000), last = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
-  const bobPaid = async (coins) => set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: 7 + coins });
+  const bobPaid = async (coins) => set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: (await wallet(bob)).coins + coins });
   const fresh = (coins) => set("wallets/fresh", { coins, items: [], membershipUntil: 0, attendDay: 0, streak: 0 });
   const ledger = (paid) => set(`seasonRewards/${last}`, { paid, at: 1 });
   is(await write(dev, await bobPaid(20), ledger([bob.uid])), false, "season reward: first place gets 30");
@@ -123,7 +129,7 @@ async function main() {
   is(await write(dev, set("seasonRewards/2026-01", { paid: [bob.uid], at: 1 })), false, "season reward: last season only");
   is(await write(ann, await bobPaid(30), ledger([bob.uid])), false, "season reward: developer role only");
   is(await write(dev, await bobPaid(30), fresh(20), ledger([bob.uid, "fresh"])), true, "season reward");
-  is(await write(dev, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: 67 })), false, "season reward: once");
+  is(await write(dev, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: (await wallet(bob)).coins + 30 })), false, "season reward: once");
 
   // ---- Apple, and a refund notice ----
   const a1 = await call(ann, "storePurchase", { store: "apple", productId: "straight.coins_110", token: appleTx(ann, 110, "2000") });

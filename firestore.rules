@@ -252,7 +252,7 @@ service cloud.firestore {
             && n.membershipUntil <= request.time.toMillis() + 2592000000 + 600000));
     }
     // 미션: one of a period's three (index 0-2) once per period, at the period's fixed amount.
-    // 일일 (KST day) 5, 주간 (week from Monday) 10, 월간 (KST month) 20 — as in index.html.
+    // 일일 (KST day) 1, 주간 (week from Monday) 5, 월간 (KST month) 10 — as in index.html.
     function kstWeek(){ return math.floor((kstToday() + 3) / 7); }
     function kstMonth(){ let t = request.time + duration.value(9, 'h'); return t.year() * 12 + t.month(); }
     function periodClaim(n, o, keyF, doneF, cur, coins){
@@ -265,9 +265,9 @@ service cloud.firestore {
         && n.coins == o.coins + coins;
     }
     function isMission(n, o){
-      return periodClaim(n, o, 'missionDay', 'missionDone', kstToday(), 5)
-        || periodClaim(n, o, 'missionWeek', 'missionWeekDone', kstWeek(), 10)
-        || periodClaim(n, o, 'missionMonth', 'missionMonthDone', kstMonth(), 20);
+      return periodClaim(n, o, 'missionDay', 'missionDone', kstToday(), 1)
+        || periodClaim(n, o, 'missionWeek', 'missionWeekDone', kstWeek(), 5)
+        || periodClaim(n, o, 'missionMonth', 'missionMonthDone', kstMonth(), 10);
     }
     // 첫걸음 보상: each key once, at its fixed amount (FIRST_STEPS in index.html).
     function firstStepRewards(){

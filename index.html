@@ -5709,19 +5709,19 @@ function renderLpGain(host){
 function kstWeekNum(){ return Math.floor((kstDayNum() + 3) / 7); }
 function kstMonthNum(){ var d = kstDate(); return d.getUTCFullYear()*12 + d.getUTCMonth() + 1; }
 var MISSION_PERIODS = [
-  { id:"day", name:"일일 미션", reset:"매일 밤 12시 초기화", each:5, keyF:"missionDay", doneF:"missionDone", cur:kstDayNum, seed:function(){ return dailyKey(); }, legacySeed:true,
+  { id:"day", name:"일일 미션", reset:"매일 밤 12시 초기화", each:1, keyF:"missionDay", doneF:"missionDone", cur:kstDayNum, seed:function(){ return dailyKey(); }, legacySeed:true,
     slots:[
       [{ k:"games", n:3, t:"3판 플레이하기" }, { k:"games", n:5, t:"5판 플레이하기" }],
       [{ k:"wins", n:1, t:"1승 하기" }, { k:"wins", n:3, t:"3승 하기" }, { k:"hardWins", n:1, t:"어려움 AI 이기기" }],
       [{ k:"jokersBanked", n:2, t:"조커 2번 내려놓기" }, { k:"prismBanked", n:3, t:"프리즘 카드 3장 모으기" }, { k:"bombsUsed", n:1, t:"폭탄 1번 쓰기" }, { k:"challengeClears", n:1, t:"오늘의 챌린지 완성하기" }]
     ] },
-  { id:"week", name:"주간 미션", reset:"매주 월요일 초기화", each:10, keyF:"missionWeek", doneF:"missionWeekDone", cur:kstWeekNum, seed:function(){ return "w"+kstWeekNum(); },
+  { id:"week", name:"주간 미션", reset:"매주 월요일 초기화", each:5, keyF:"missionWeek", doneF:"missionWeekDone", cur:kstWeekNum, seed:function(){ return "w"+kstWeekNum(); },
     slots:[
       [{ k:"games", n:10, t:"10판 플레이하기" }, { k:"games", n:15, t:"15판 플레이하기" }],
       [{ k:"wins", n:5, t:"5승 하기" }, { k:"hardWins", n:3, t:"어려움 AI 3번 이기기" }],
       [{ k:"jokersBanked", n:5, t:"조커 5번 내려놓기" }, { k:"prismBanked", n:10, t:"프리즘 카드 10장 모으기" }, { k:"bombsUsed", n:3, t:"폭탄 3번 쓰기" }, { k:"challengeClears", n:3, t:"챌린지 3번 완성하기" }]
     ] },
-  { id:"month", name:"월간 미션", reset:"매달 1일 초기화", each:20, keyF:"missionMonth", doneF:"missionMonthDone", cur:kstMonthNum, seed:function(){ return seasonKey(); },
+  { id:"month", name:"월간 미션", reset:"매달 1일 초기화", each:10, keyF:"missionMonth", doneF:"missionMonthDone", cur:kstMonthNum, seed:function(){ return seasonKey(); },
     slots:[
       [{ k:"games", n:30, t:"30판 플레이하기" }],
       [{ k:"wins", n:15, t:"15승 하기" }, { k:"hardWins", n:8, t:"어려움 AI 8번 이기기" }],
