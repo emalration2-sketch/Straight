@@ -188,14 +188,20 @@ service cloud.firestore {
               'avatar:tiger','avatar:hawk'];
     }
     function itemPrice(key){ return key.split(':')[0] == 'theme' ? 330 : 220; }
+    // paid = how many of the coins were bought, lots = what is left of each purchase. Only the server
+    // (functions/) adds them. Free coins are spent first, so a player's write leaves exactly
+    // paid = min(old paid, new coins) and never touches lots.
+    function paidKept(n, o){
+      return n.get('paid', 0) == (o.get('paid', 0) < n.coins ? o.get('paid', 0) : n.coins);
+    }
     function walletShape(n){
-      return n.keys().hasOnly(['coins','items','membershipUntil','attendDay','streak','lastBuy','missionDay','missionDone','missionWeek','missionWeekDone','missionMonth','missionMonthDone','claimed'])
+      return n.keys().hasOnly(['paid','lots','coins','items','membershipUntil','attendDay','streak','lastBuy','missionDay','missionDone','missionWeek','missionWeekDone','missionMonth','missionMonthDone','claimed'])
         && n.keys().hasAll(['coins','items','membershipUntil','attendDay','streak'])
         && n.coins is int && n.coins >= 0 && n.items is list
         && n.membershipUntil is int && n.attendDay is int && n.streak is int;
     }
     function sameExcept(n, o, fields){
-      return n.diff(o).affectedKeys().hasOnly(fields);
+      return n.diff(o).affectedKeys().hasOnly(fields.concat(['paid']));
     }
     function isAttend(n, o){
       return sameExcept(n, o, ['coins','attendDay','streak'])
@@ -286,7 +292,8 @@ service cloud.firestore {
     }
     match /wallets/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || devRole());
-      allow create: if walletShape(request.resource.data) && (
+      allow create: if walletShape(request.resource.data)
+        && !('paid' in request.resource.data) && !('lots' in request.resource.data) && (
         (signedIn() && request.auth.uid == uid
           && request.resource.data.coins == 2 && request.resource.data.streak == 1
           && request.resource.data.attendDay == kstToday()
@@ -297,7 +304,7 @@ service cloud.firestore {
           && request.resource.data.streak == 0 && request.resource.data.attendDay == 0
           && request.resource.data.items.size() == 0 && request.resource.data.membershipUntil == 0
           && !('lastBuy' in request.resource.data)));
-      allow update: if walletShape(request.resource.data) && (
+      allow update: if walletShape(request.resource.data) && paidKept(request.resource.data, resource.data) && (
         (signedIn() && request.auth.uid == uid && (
           isAttend(request.resource.data, resource.data)
           || isBuy(request.resource.data, resource.data)
@@ -311,6 +318,9 @@ service cloud.firestore {
         || isRecall(request.resource.data, resource.data));
       allow delete: if isOwner(uid);
     }
+    // Purchase and refund records: server only (functions/src/docs.js).
+    match /storeTx/{id} { allow read, write: if false; }
+    match /shortages/{id} { allow read, write: if false; }
     // Ledger for the developer-run season payout: one doc per season, written once.
     match /seasonRewards/{season} {
       allow read: if signedIn();
@@ -357,18 +367,27 @@ service cloud.firestore {
     }
     // Event mail: signing in during [start, end] records an entry; the reward can be claimed
     // until claimUntil. Only the developer role creates events.
+    // A letter to certain players (a warning, a gift) has personal: true and keepUntil instead of
+    // claimUntil. Who gets it is only in users/{uid}/letters, so nobody can see who was warned.
+    function campaign(cid){ return get(/databases/$(database)/documents/campaigns/$(cid)).data; }
+    function claimEnd(c){ return 'claimUntil' in c ? c.claimUntil : c.keepUntil; }
     match /campaigns/{cid} {
       allow read: if signedIn();
-      allow write: if devRole();
+      allow create: if devRole() && !('targets' in request.resource.data) && rewardOk(request.resource.data);
+      allow update: if devRole() && rewardOk(request.resource.data);
+      allow delete: if devRole();
+      function rewardOk(n){
+        return !('rewardCoins' in n) || (n.rewardCoins is int && n.rewardCoins >= 1 && n.rewardCoins <= 10000);
+      }
       match /entries/{uid} {
         allow get: if signedIn() && (request.auth.uid == uid || devRole());
         allow list: if devRole();
         allow create: if signedIn() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['at'])
-          && request.time >= get(/databases/$(database)/documents/campaigns/$(cid)).data.start
-          && request.time <= get(/databases/$(database)/documents/campaigns/$(cid)).data.end
-          && (!('targets' in get(/databases/$(database)/documents/campaigns/$(cid)).data)
-            || request.auth.uid in get(/databases/$(database)/documents/campaigns/$(cid)).data.targets);
+          && request.time >= campaign(cid).start && request.time <= campaign(cid).end
+          && (!('targets' in campaign(cid)) || request.auth.uid in campaign(cid).targets)
+          && (campaign(cid).get('personal', false) == false
+            || exists(/databases/$(database)/documents/users/$(uid)/letters/$(cid)));
       }
     }
     match /users/{uid}/mail/{cid} {
@@ -376,13 +395,19 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['reward','at'])
         && exists(/databases/$(database)/documents/campaigns/$(cid)/entries/$(uid))
-        && request.time <= get(/databases/$(database)/documents/campaigns/$(cid)).data.claimUntil
-        && request.resource.data.reward == get(/databases/$(database)/documents/campaigns/$(cid)).data.rewardId;
+        && request.time <= claimEnd(campaign(cid))
+        && request.resource.data.reward == campaign(cid).rewardId;
       // Receipts go only together with the wallet and the user document (account deletion),
       // so deleting one can't re-open an event reward on the same wallet.
       allow delete: if isOwner(uid)
         && !existsAfter(/databases/$(database)/documents/wallets/$(uid))
         && !existsAfter(/databases/$(database)/documents/users/$(uid));
+    }
+    // Which personal letters a player has. Written by the developer role with the letter.
+    match /users/{uid}/letters/{cid} {
+      allow read: if signedIn() && (request.auth.uid == uid || devRole());
+      allow create: if devRole() && request.resource.data.keys().hasOnly(['at']);
+      allow delete: if isOwner(uid) || devRole();
     }
     // Bans: set by the developer role; a player can read their own to see why.
     match /bans/{uid} {
@@ -394,9 +419,11 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if devRole();
     }
-    // Player reports: anyone signed in files one about someone else; the developer role reads and clears.
+    // Player reports: anyone signed in files one about someone else, once a day for the same player
+    // (the document id says so); the developer role reads and clears.
     match /reports/{id} {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.target + '_' + string(int(kstToday()))
         && request.resource.data.target is string && request.resource.data.target != request.auth.uid
         && request.resource.data.keys().hasOnly(['from','fromNick','target','targetNick','reason','memo','room','at'])
         && request.resource.data.memo is string && request.resource.data.memo.size() <= 100
@@ -406,9 +433,10 @@ service cloud.firestore {
       // Handled by the developer role: the report stays with its result.
       allow update: if devRole() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','result','doneAt']);
     }
-    // Sanction history (warnings, bans, cleared reports): developer role only.
+    // Sanction history (warnings, bans, cleared reports): developer role only, never changed or erased.
     match /sanctions/{id} {
-      allow read, write: if devRole();
+      allow read, create: if devRole();
+      allow update, delete: if false;
     }
     // A player's own anomaly self-check; read by the developer role.
     match /suspicious/{uid} {
@@ -452,7 +480,8 @@ service cloud.firestore {
       allow list: if signedIn() && resource.data.public == true && resource.data.phase == 'lobby';
       // uids: accounts that joined. Only they may change the room; anyone else may only
       // add themselves (joining). Rooms from before uids existed stay open as before.
-      allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{5}$')
+      // A banned account can't open or join one; a game it is already in goes on.
+      allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{5}$') && notBanned()
         && request.resource.data.phase == 'lobby'
         && request.resource.data.players is list
         && request.resource.data.players.size() <= 4
@@ -463,7 +492,7 @@ service cloud.firestore {
         && request.resource.data.phase in ['lobby', 'playing']
         && (!('uids' in resource.data)
           || (request.auth.uid in resource.data.uids && request.resource.data.get('uids', null) == resource.data.uids)
-          || request.resource.data.get('uids', null) == resource.data.uids.concat([request.auth.uid]));
+          || (request.resource.data.get('uids', null) == resource.data.uids.concat([request.auth.uid]) && notBanned()));
       allow delete: if false;
     }
     match /{document=**} {

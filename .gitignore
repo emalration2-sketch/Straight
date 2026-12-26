@@ -5,3 +5,9 @@
 # App Check debug token for the local preview (secret, never commit)
 .appcheck-debug-token.txt
 firestore-debug.log
+
+# Cloud Functions
+functions/node_modules/
+functions/.env
+functions/.env.*
+firebase-debug.log

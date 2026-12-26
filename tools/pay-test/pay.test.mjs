@@ -1,0 +1,175 @@
+// Run by run.mjs inside the emulators: real functions, real rules, players writing over REST.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { makeJws, unpackChain } from "./appleCert.mjs";
+
+const PORTS = JSON.parse(process.env.PAY_PORTS), PROJECT = "demo-straight";
+const certs = unpackChain(JSON.parse(readFileSync(process.env.PAY_CHAIN, "utf8")));
+const FN = `http://127.0.0.1:${PORTS.functions}/${PROJECT}/us-central1`;
+const NAME = `projects/${PROJECT}/databases/(default)/documents`, DB = `http://127.0.0.1:${PORTS.firestore}/v1/${NAME}`;
+const DAY = 86400000;
+
+const purchases = new Map(), consumed = [];
+const google = createServer((req, res) => {
+  const token = decodeURIComponent(req.url.split("?")[0].split("/tokens/")[1] ?? "");
+  const send = (code, body) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(body ? JSON.stringify(body) : ""); };
+  if (token.endsWith(":consume")) { consumed.push(token.slice(0, -8)); return send(204); }
+  return purchases.has(token) ? send(200, purchases.get(token)) : send(404, {});
+}).listen(PORTS.google, "127.0.0.1");
+
+let failed = 0, passed = 0;
+const is = (got, want, what) => {
+  if (JSON.stringify(got) === JSON.stringify(want)) { passed++; return; }
+  failed++;
+  console.log(`FAIL ${what}: want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
+};
+const enc = (v) => v === null ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v } : typeof v === "number" ? { integerValue: String(v) }
+  : typeof v === "string" ? { stringValue: v } : v instanceof Date ? { timestampValue: v.toISOString() }
+  : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : { mapValue: { fields: fields(v) } };
+const fields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)]));
+const dec = (v) => "integerValue" in v ? Number(v.integerValue) : "arrayValue" in v ? (v.arrayValue.values ?? []).map(dec)
+  : "mapValue" in v ? decAll(v.mapValue.fields) : Object.values(v)[0];
+const decAll = (f) => Object.fromEntries(Object.entries(f ?? {}).map(([k, v]) => [k, dec(v)]));
+const set = (path, data) => ({ update: { name: `${NAME}/${path}`, fields: fields(data) } });
+const del = (path) => ({ delete: `${NAME}/${path}` });
+const post = (url, token, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+/** true if the rules let the write through; anything but allowed/refused is an error */
+async function write(user, ...writes) {
+  const r = await post(`${DB}:commit`, user.token, { writes });
+  if (r.status !== 200 && r.status !== 403) throw new Error(`commit ${r.status} ${await r.text()}`);
+  return r.status === 200;
+}
+async function read(user, path) {
+  const r = await fetch(`${DB}/${path}`, { headers: { Authorization: `Bearer ${user.token}` } });
+  return r.status === 200 ? decAll((await r.json()).fields) : r.status;
+}
+const list = async (user, path) => (await fetch(`${DB}/${path}`, { headers: { Authorization: `Bearer ${user.token}` } })).status;
+async function query(user, col, field, min) {
+  const r = await post(`${DB}:runQuery`, user.token, { structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: "GREATER_THAN_OR_EQUAL", value: enc(min) } } } });
+  return r.status === 200 ? (await r.json()).filter((x) => x.document).map((x) => x.document.name.split("/").pop()).sort() : r.status;
+}
+const owner = { token: "owner" };   // the emulator's rules bypass
+const wallet = (u) => read(owner, `wallets/${u.uid}`);
+
+async function signIn(sub) {
+  const id = JSON.stringify({ sub, email: `${sub}@example.com`, email_verified: true });
+  const r = await post(`http://127.0.0.1:${PORTS.auth}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=demo`, "",
+    { postBody: `id_token=${encodeURIComponent(id)}&providerId=google.com`, requestUri: "http://localhost", returnSecureToken: true });
+  const j = await r.json();
+  if (!j.idToken) throw new Error(`sign-in ${r.status} ${JSON.stringify(j.error)}`);
+  return { uid: j.localId, token: j.idToken };
+}
+async function call(user, name, data) {
+  const r = await fetch(`${FN}/${name}`, { method: "POST", headers: { "Content-Type": "application/json", ...(user ? { Authorization: `Bearer ${user.token}` } : {}) }, body: JSON.stringify({ data }) });
+  if (r.status === 404) throw new Error("the emulator did not load the functions (it sometimes fails to at start): run this again");
+  const j = await r.json();
+  return j.result ?? { error: j.error?.details?.reason ?? j.error?.status };
+}
+const tag = (uid) => createHash("sha256").update(`straight:${uid}`).digest("hex");
+const uuid = (h) => `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
+const buyPlay = (u, coins, order) => {
+  purchases.set(`playtoken-${order}`, { purchaseState: 0, consumptionState: 0, orderId: order, obfuscatedExternalAccountId: tag(u.uid) });
+  return call(u, "storePurchase", { store: "play", productId: `straight.coins_${coins}`, token: `playtoken-${order}` });
+};
+const appleTx = (u, coins, order, over) => makeJws(certs, { transactionId: order, bundleId: "com.example.straight.ios", productId: `straight.coins_${coins}`, type: "Consumable", quantity: 1, environment: "Production", appAccountToken: uuid(tag(u.uid)), ...over });
+
+async function main() {
+  const [ann, bob, dev] = await Promise.all(["ann", "bob", "dev"].map(signIn));
+  is(await write(owner, set("devAccounts/dev@example.com", { role: "dev" })), true, "seed dev");
+  const today = Math.floor((Date.now() + 9 * 3600000) / DAY);
+
+  // ---- buying ----
+  is(await call(null, "storeCheck", { store: "play" }), { error: "login" }, "signed out");
+  is(await call(ann, "storeCheck", { store: "play" }), { ok: true }, "store check");
+  is(await write(ann, set(`wallets/${ann.uid}`, { coins: 2, items: [], membershipUntil: 0, attendDay: today, streak: 1, paid: 2 })), false, "a new wallet can't claim bought coins");
+  is(await write(ann, set(`wallets/${ann.uid}`, { coins: 2, items: [], membershipUntil: 0, attendDay: today, streak: 1 })), true, "first attendance");
+  const b1 = await buyPlay(ann, 605, "GPA.1");
+  is([b1.coins, b1.replay, b1.wallet?.coins, b1.wallet?.paid], [605, false, 607, 605], "Play purchase");
+  is((await buyPlay(ann, 605, "GPA.1")).replay, true, "same receipt again");
+  is(await call(bob, "storePurchase", { store: "play", productId: "straight.coins_605", token: "playtoken-GPA.1" }), { error: "store_fail" }, "someone else's receipt");
+  is(consumed[0], "playtoken-GPA.1", "consumed");
+  const w1 = await wallet(ann);
+  is([w1.coins, w1.paid, w1.lots.length, w1.streak], [607, 605, 1, 1], "wallet after buying");
+  is(await read(ann, `storeTx/${createHash("sha256").update("play:GPA.1").digest("hex").slice(0, 40)}`), 403, "players can't read purchase records");
+  is(await list(dev, "storeTx"), 403, "nor list them");
+
+  // ---- spending: free coins first, nobody edits paid or lots ----
+  const buy = (over) => ({ ...w1, coins: w1.coins - 220, items: ["border:bolt"], lastBuy: "border:bolt", ...over });
+  is(await write(ann, set(`wallets/${ann.uid}`, buy({}))), false, "paid must follow the coins down");
+  is(await write(ann, set(`wallets/${ann.uid}`, buy({ paid: 605 - 220 }))), false, "bought coins are not spent before free ones");
+  is(await write(ann, set(`wallets/${ann.uid}`, buy({ paid: 387, lots: [] }))), false, "lots are the server's");
+  const { lots, ...noLots } = buy({ paid: 387 });
+  is(await write(ann, set(`wallets/${ann.uid}`, noLots)), false, "lots can't be dropped");
+  is(await write(ann, set(`wallets/${ann.uid}`, buy({ paid: 387 }))), true, "buying an item");
+  is(await write(ann, set(`wallets/${ann.uid}`, { ...buy({ paid: 387 }), missionDay: today, missionDone: [0], coins: 392 })), true, "mission coins leave paid alone");
+  is(await write(ann, set(`wallets/${ann.uid}`, { ...(await wallet(ann)), missionDone: [0, 1], coins: 397, paid: 397 })), false, "free coins can't become bought");
+  is(await write(bob, set(`wallets/${bob.uid}`, { coins: 2, items: [], membershipUntil: 0, attendDay: today, streak: 1 })), true, "bob attends");
+  is(await write(bob, set(`wallets/${bob.uid}`, { coins: 7, items: [], membershipUntil: 0, attendDay: today, streak: 1, missionDay: today, missionDone: [2] })), true, "a wallet without paid keeps working");
+  const w2 = await wallet(ann);
+  is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100 })), false, "recall must lower paid too");
+  is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100, paid: 100 })), true, "recall");
+
+  // ---- Apple, and a refund notice ----
+  const a1 = await call(ann, "storePurchase", { store: "apple", productId: "straight.coins_110", token: appleTx(ann, 110, "2000") });
+  is([a1.coins, a1.wallet?.coins, a1.wallet?.paid, a1.wallet?.lots.map((l) => l.left)], [110, 210, 210, [100, 110]], "Apple purchase");
+  const at = Date.now();
+  const signedPayload = makeJws(certs, { notificationType: "REFUND", signedDate: at, data: { bundleId: "com.example.straight.ios", environment: "Production", signedTransactionInfo: appleTx(ann, 110, "2000", { revocationDate: at }) } });
+  const n1 = await fetch(`${FN}/storeAppleNotify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signedPayload }) });
+  is([n1.status, (await n1.json()).note], [200, "clawed"], "refund notice");
+  is([(await wallet(ann)).coins, (await wallet(ann)).paid], [100, 100], "only that pack is taken back");
+  is((await fetch(`${FN}/storeAppleNotify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signedPayload: "a.b.c" }) })).status, 400, "forged notice");
+  is((await fetch(`${FN}/storeAppleNotify`)).status, 405, "GET");
+
+  // ---- personal letters ----
+  const now = Date.now(), t = (ms) => new Date(now + ms);
+  const letter = { title: "운영 경고", message: "m", personal: true, toCount: 1, rewardKind: "coins", rewardId: "coins:50", rewardCoins: 50, start: t(-60000), end: t(DAY), keepUntil: t(DAY) };
+  is(await write(dev, set("campaigns/L1", { ...letter, targets: [ann.uid] })), false, "an event may not list its receivers");
+  is(await write(dev, set("campaigns/L1", { ...letter, rewardCoins: 10001 })), false, "event coins have a ceiling");
+  is(await write(ann, set("campaigns/L1", letter)), false, "only the developer role makes events");
+  is(await write(dev, set("campaigns/L1", letter)), true, "letter");
+  is(await write(ann, set(`users/${ann.uid}/letters/L1`, { at: t(0) })), false, "players can't address letters to themselves");
+  is(await write(dev, set(`users/${ann.uid}/letters/L1`, { at: t(0) })), true, "addressed to ann");
+  is([await list(ann, `users/${ann.uid}/letters`), await list(bob, `users/${ann.uid}/letters`)], [200, 403], "others can't see who got it");
+  is(await write(bob, set(`campaigns/L1/entries/${bob.uid}`, { at: t(0) })), false, "bob can't open ann's letter");
+  is(await write(ann, set(`campaigns/L1/entries/${ann.uid}`, { at: t(0) })), true, "ann can");
+  const w3 = await wallet(ann);
+  is(await write(ann, set(`users/${ann.uid}/mail/L1`, { reward: "coins:50", at: t(0) }), set(`wallets/${ann.uid}`, { ...w3, coins: w3.coins + 50, lastBuy: "mail:L1" })), true, "claiming the reward");
+  is(await write(ann, set(`wallets/${ann.uid}`, { ...w3, coins: w3.coins + 100, lastBuy: "mail:L1" })), false, "not twice");
+  const event = { title: "e", message: "m", rewardKind: "coins", rewardId: "coins:5", rewardCoins: 5, start: t(-60000), end: t(DAY), claimUntil: t(DAY) };
+  is(await write(dev, set("campaigns/E1", event)), true, "public event");
+  is(await write(bob, set(`campaigns/E1/entries/${bob.uid}`, { at: t(0) })), true, "open to everyone");
+  is(await write(bob, set(`users/${bob.uid}/mail/E1`, { reward: "coins:5", at: t(0) })), true, "public receipt");
+  await write(owner, set("campaigns/OLD", { ...event, targets: [ann.uid] }));
+  is([await write(ann, set(`campaigns/OLD/entries/${ann.uid}`, { at: t(0) })), await write(bob, set(`campaigns/OLD/entries/${bob.uid}`, { at: t(0) }))], [true, false], "letters sent before this change");
+  is(await query(bob, "campaigns", "claimUntil", t(0)), ["E1", "OLD"], "the public mail query leaves personal letters out");
+  await write(owner, set("campaigns/LATE", { ...letter, keepUntil: t(-1000) }), set(`users/${ann.uid}/letters/LATE`, { at: t(0) }), set(`campaigns/LATE/entries/${ann.uid}`, { at: t(0) }));
+  is(await write(ann, set(`users/${ann.uid}/mail/LATE`, { reward: "coins:50", at: t(0) })), false, "too late to claim");
+
+  // ---- reports, sanctions, bans ----
+  const report = { from: ann.uid, fromNick: "a", target: bob.uid, targetNick: "b", reason: "도배", memo: "", room: "", at: t(0) };
+  const rid = `reports/${ann.uid}_${bob.uid}_${today}`;
+  is(await write(ann, set("reports/any", report)), false, "report under another id");
+  is(await write(ann, set(rid, report)), true, "report");
+  is(await write(ann, set(rid, { ...report, memo: "again" })), false, "once a day");
+  is(await write(dev, set("sanctions/S1", { uid: bob.uid, action: "warn" })), true, "sanction");
+  is([await write(dev, set("sanctions/S1", { uid: bob.uid, action: "clear" })), await write(dev, del("sanctions/S1"))], [false, false], "history can't be changed or erased");
+  const room = (u) => ({ phase: "lobby", players: [{ uid: u.uid }], uids: [u.uid], public: false });
+  is(await write(bob, set("rooms/ABCDE", room(bob))), true, "room");
+  is(await write(ann, set("rooms/ABCDE", { ...room(bob), players: [{ uid: bob.uid }, { uid: ann.uid }], uids: [bob.uid, ann.uid] })), true, "join");
+  is(await write(dev, set(`bans/${bob.uid}`, { until: t(DAY), reason: "r" })), true, "ban");
+  is(await write(bob, set("rooms/ABCDF", room(bob))), false, "banned: no new room");
+  is(await write(bob, set("rooms/ABCDE", { ...room(bob), players: [{ uid: bob.uid }, { uid: ann.uid }], uids: [bob.uid, ann.uid], phase: "playing" })), true, "banned: the current game goes on");
+  await write(ann, set("rooms/ABCDG", room(ann)));
+  is(await write(bob, set("rooms/ABCDG", { ...room(ann), players: [{ uid: ann.uid }, { uid: bob.uid }], uids: [ann.uid, bob.uid] })), false, "banned: can't join");
+  await write(owner, set(`bans/${bob.uid}`, { until: t(-1000), reason: "r" }));
+  is(await write(bob, set("rooms/ABCDF", room(bob))), true, "after the ban");
+
+  // ---- account deletion takes letters, receipts and the wallet ----
+  is(await write(ann, del(`users/${ann.uid}/letters/L1`), del(`users/${ann.uid}/mail/L1`), del(`wallets/${ann.uid}`), del(`users/${ann.uid}`)), true, "deleting everything");
+  is(await call(ann, "storePurchase", { store: "apple", productId: "straight.coins_110", token: appleTx(ann, 110, "2000") }), { error: "store_used" }, "a refunded receipt stays used");
+}
+try { await main(); } catch (e) { failed++; console.log("FAIL", e); }
+google.close();
+console.log(`${passed} ok, ${failed} failed`);
+process.exitCode = failed ? 1 : 0;

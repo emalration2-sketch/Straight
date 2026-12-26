@@ -1,0 +1,37 @@
+// Cloud Functions: coin packs bought in the app stores. Off until PAY_STORE=on (see deps.js).
+// us-central1: next to the Firestore database (nam5).
+import { setGlobalOptions } from "firebase-functions/v2";
+import { onRequest } from "firebase-functions/v2/https";
+import { onMessagePublished } from "firebase-functions/v2/pubsub";
+import { onSchedule } from "firebase-functions/v2/scheduler";
+import { deps } from "./deps.js";
+import { storeCheckCall, storePurchaseCall } from "./purchase.js";
+import { appleNotifyRun, playNotifyRun, voidPollRun } from "./refund.js";
+import { callable, logError } from "./wrap.js";
+
+setGlobalOptions({ region: "us-central1", maxInstances: 10 });
+
+export const storeCheck = callable(storeCheckCall);
+export const storePurchase = callable(storePurchaseCall);
+
+/** App Store Server Notifications v2: this address goes into App Store Connect. */
+export const storeAppleNotify = onRequest(async (req, res) => {
+  if (req.method !== "POST") { res.status(405).end(); return; }
+  try {
+    const out = await appleNotifyRun(deps(), req.body);
+    res.status(out.status).json({ note: out.note });
+  } catch (err) {
+    logError("apple notice", err);
+    res.status(500).json({ note: "retry" });
+  }
+});
+
+/** Play real-time developer notifications (Pub/Sub topic play-rtdn). */
+export const storePlayNotify = onMessagePublished({ topic: "play-rtdn", retry: true }, async (ev) => {
+  await playNotifyRun(deps(), ev.data.message.data, Date.parse(ev.time));
+});
+
+/** 05:00 KST every day. */
+export const storeVoidPoll = onSchedule({ schedule: "0 5 * * *", timeZone: "Asia/Seoul", timeoutSeconds: 540, retryCount: 0 }, async () => {
+  await voidPollRun(deps());
+});

@@ -1,0 +1,100 @@
+// Unit-test rig: in-memory database, fake Google, test Apple chain. Nothing real is contacted.
+import { appleAccountToken, playAccountTag, txKey } from "../src/billing.js";
+import { shortagePath, txPath, walletPath } from "../src/docs.js";
+import { CallFail } from "../src/fail.js";
+import { storePurchaseCall } from "../src/purchase.js";
+import { makeChain, makeJws } from "../../tools/pay-test/appleCert.mjs";
+
+export const T0 = Date.UTC(2026, 11, 26, 3, 0);
+export const DAY = 86400000;
+export const PKG = "com.example.straight", BUNDLE = "com.example.straight.ios";
+export const ENV = { PAY_STORE: "on", PLAY_PACKAGE: PKG, APPLE_BUNDLE_ID: BUNDLE };
+export const chain = makeChain(T0);
+
+/** Like Firestore: one transaction at a time, all-or-nothing, reads before writes. */
+export function memoryStore() {
+  const docs = new Map();
+  let line = Promise.resolve();
+  const peek = (p) => (docs.has(p) ? JSON.parse(docs.get(p)) : null);
+  return {
+    docs, peek, put: (p, d) => { docs.set(p, JSON.stringify(d)); },
+    tx(fn) {
+      const run = line.then(async () => {
+        const writes = new Map();
+        const out = await fn({
+          get: async (p) => { if (writes.size) throw new Error("read after write"); return peek(p); },
+          set: (p, d) => { writes.set(p, JSON.stringify(d)); },
+        });
+        for (const [p, t] of writes) docs.set(p, t);
+        return out;
+      });
+      line = run.catch(() => undefined);
+      return run;
+    },
+    list: async (col, q) => [...docs.keys()].filter((p) => p.startsWith(col + "/")).map((p) => ({ id: p.slice(col.length + 1), data: peek(p) }))
+      .filter((r) => r.data[q.field] >= q.min)
+      .sort((a, b) => a.data[q.field] - b.data[q.field] || (a.id < b.id ? -1 : 1))
+      .filter((r) => !q.after || r.data[q.field] > q.after.value || (r.data[q.field] === q.after.value && r.id > q.after.id)).slice(0, q.limit),
+  };
+}
+export function fakeGoogle() {
+  const g = { purchases: new Map(), orders: new Map(), voided: [], consumed: [], consumeFails: false, status: 0, calls: 0 };
+  g.fetch = async (url) => {
+    g.calls++;
+    const res = (status, body) => ({ ok: status < 300, status, json: async () => body });
+    if (g.status) return res(g.status, null);
+    const path = new URL(url).pathname;
+    const token = decodeURIComponent(path.split("/tokens/")[1] ?? "");
+    if (token.endsWith(":consume")) {
+      if (g.consumeFails) return res(500, null);
+      g.consumed.push(token.slice(0, -8));
+      g.purchases.get(token.slice(0, -8)).consumptionState = 1;
+      return res(204, null);
+    }
+    if (token) return g.purchases.has(token) ? res(200, { ...g.purchases.get(token) }) : res(404, null);
+    if (path.endsWith("/voidedpurchases")) return res(200, { voidedPurchases: g.voided.map((orderId) => ({ orderId })) });
+    const order = decodeURIComponent(path.split("/orders/")[1] ?? "");
+    return g.orders.has(order) ? res(200, g.orders.get(order)) : res(404, null);
+  };
+  return g;
+}
+export function rig(env = ENV) {
+  const store = memoryStore(), google = fakeGoogle();
+  let now = T0;
+  return {
+    store, google, tick: (ms) => { now += ms; }, now: () => now,
+    deps: { store, now: () => now, env, fetch: google.fetch, playToken: async () => "tok", playApi: "http://fake.invalid/v3", appleRoot: chain.rootSha256 },
+    wallet: (uid) => store.peek(walletPath(uid)),
+    /** What a client purchase does under the rules: coins down, paid = min(paid, coins). */
+    spend: (uid, n) => { const w = store.peek(walletPath(uid)); w.coins -= n; w.paid = Math.min(w.paid ?? 0, w.coins); store.put(walletPath(uid), w); },
+    earn: (uid, n) => { const w = store.peek(walletPath(uid)); w.coins += n; store.put(walletPath(uid), w); },
+    tx: (s, order) => store.peek(txPath(txKey(s, order))),
+    short: (s, order) => store.peek(shortagePath(txKey(s, order))),
+  };
+}
+export const call = (uid, data, provider = "google.com") => ({ uid, provider, data });
+export const pid = (coins) => `straight.coins_${coins}`;
+export function playReceipt(r, uid, coins, order, over = {}) {
+  const token = `playtoken-${order}`;
+  r.google.purchases.set(token, { purchaseState: 0, consumptionState: 0, orderId: order, obfuscatedExternalAccountId: playAccountTag(uid), ...over });
+  return { store: "play", productId: pid(coins), token };
+}
+export const buyPlay = (r, uid, coins, order, over) => storePurchaseCall(r.deps, call(uid, playReceipt(r, uid, coins, order, over)));
+export const jws = (payload) => makeJws(chain.certs, payload);
+export const appleTx = (uid, coins, order, over = {}) => ({
+  transactionId: order, bundleId: BUNDLE, productId: pid(coins), type: "Consumable", quantity: 1, environment: "Production",
+  appAccountToken: appleAccountToken(uid), signedDate: T0, ...over,
+});
+export const appleReceipt = (uid, coins, order, over) => ({ store: "apple", productId: pid(coins), token: jws(appleTx(uid, coins, order, over)) });
+export const buyApple = (r, uid, coins, order, over) => storePurchaseCall(r.deps, call(uid, appleReceipt(uid, coins, order, over)));
+export function notice(type, order, at, txOver = {}, dataOver = {}) {
+  const tx = appleTx("u1", 110, order, type === "REFUND_REVERSED" ? txOver : { revocationDate: at, ...txOver });
+  return { signedPayload: jws({ notificationType: type, signedDate: at, data: { bundleId: BUNDLE, environment: "Production", signedTransactionInfo: jws(tx), ...dataOver } }) };
+}
+export async function reason(p) {
+  try { await p; } catch (e) {
+    if (e instanceof CallFail) return e.reason ?? e.code;
+    throw e;
+  }
+  return "ok";
+}

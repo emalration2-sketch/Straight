@@ -1,0 +1,44 @@
+// What the function bodies need, made once per instance on the first call.
+import { getApps, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+import { metadataToken, PLAY_API } from "./billing.js";
+import { fail } from "./fail.js";
+import { firestoreStore } from "./store.js";
+
+// Settings live in functions/.env (not committed):
+//   PAY_STORE=on            the main switch; anything else = purchases off
+//   PLAY_PACKAGE, APPLE_BUNDLE_ID
+//   PLAY_TEST=on            also pay out Play license-tester purchases
+//   APPLE_SANDBOX=on        also pay out sandbox purchases (App Review buys in the sandbox)
+//   APP_CHECK=on            require App Check on the callables
+export const storeOn = (env) => env.PAY_STORE === "on";
+
+export function setting(v, name) {
+  if (!v) {
+    console.error("[store] missing setting", name);
+    throw fail("pay_off", "store not set up");
+  }
+  return v;
+}
+export async function playApi(deps) {
+  const pkg = setting(deps.env.PLAY_PACKAGE, "PLAY_PACKAGE");
+  return { fetch: deps.fetch, base: deps.playApi, pkg, token: await deps.playToken() };
+}
+
+let extra = {};
+let made = null;
+/** Emulator test entry only (tools/pay-test). */
+export function overrideDeps(more) {
+  extra = more;
+  made = null;
+}
+export function deps() {
+  if (made) return made;
+  if (getApps().length === 0) initializeApp();
+  const fetchFn = (url, init) => fetch(url, init);
+  made = {
+    store: firestoreStore(getFirestore()), now: () => Date.now(), env: process.env,
+    fetch: fetchFn, playToken: metadataToken(fetchFn), playApi: PLAY_API, ...extra,
+  };
+  return made;
+}
