@@ -5704,7 +5704,7 @@ function renderLpGain(host){
 // Each period has three missions (one per slot, the same for everyone), measured as stat gains
 // since the period's first look (straightMission:<period>). A claim is a wallet action the
 // rules recompute — amounts and period keys must match periodClaim() in firestore.rules:
-// 일일 5, 주간 10, 월간 20 coins per mission. Periods: KST day, week (Monday),
+// 일일 1, 주간 5, 월간 10 coins per mission. Periods: KST day, week (Monday),
 // month. 첫걸음 rewards are one-time coins (firstStepRewards() in the rules).
 function kstWeekNum(){ return Math.floor((kstDayNum() + 3) / 7); }
 function kstMonthNum(){ var d = kstDate(); return d.getUTCFullYear()*12 + d.getUTCMonth() + 1; }
