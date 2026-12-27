@@ -23,6 +23,7 @@
 설계와 표는 `docs/2026-12-27-big-update.md`(짝 세트 · 이달의 아이템 · 표현 세트 · 이름 · 색 · 파일).
 
 - **그림 만드는 법**: 아바타는 `tools/art/av/<묶음>.mjs` → `node tools/art/avatars.mjs <묶음>`, 패턴은 `tools/art/patterns-<묶음>.mjs`, 테두리는 `tools/art/borders-<묶음>.mjs`, 표현은 `tools/art/cheers.mjs`. 눈으로 볼 때는 `node tools/art/sheet.mjs <png> avatar|pattern|border <아이디…>`.
+- **그림은 쓰일 때 만든다**: 묶음 파일은 `tools/art/lazy.mjs`의 `lazy()`로 아이디마다 잘라 두고, 화면에 처음 나올 때 `art/kit.js`가 만든다. 묶음을 통째로 넣으면 첫 화면이 세 배 느려진다. 수집품은 보이는 칸부터 채운다.
 - **새 아이템을 넣는 자리**: `index.html`의 목록 → `firestore.rules`의 가격 목록 → 서버 판정 브랜치의 `functions/src/looks.js` → 번역 사전 넷.
 - **짝 세트**: 없는 것만 사고, 값은 남은 개수로 정한다(`SET_PRICES`).
 - **이달의 아이템**: 한국 시각의 달로 바뀐다. 지난달 것은 가진 사람만 쓰고, 다음 해 같은 달에 다시 판다.
