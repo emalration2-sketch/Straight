@@ -105,6 +105,7 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .tag-plate .name-tag-lv{color:var(--tag-lv,var(--band,#5F586B));background:var(--tag-lv-plate,none);}
 .rk-silver{--band:#5F586B}.rk-mint{--band:#0A7A45}.rk-sky{--band:#1557D6}.rk-violet{--band:#7437CB}.rk-ace{--band:#9A5F00}.rk-prism{--band:#C81E66}
 .name-tag.compact{font-size:13.5px;}
+.name-tag-text.small{font-size:.86em;letter-spacing:-.04em;}
 .name-tag.compact .name-tag-avatar{width:38px;height:38px;margin:-5px -19px -5px 0;}
 .name-tag.compact .tag-plate{height:28px;padding:0 9px 0 24px;gap:5px;}
 .vip-crown{position:absolute;right:-3px;top:-7px;transform:rotate(14deg);}

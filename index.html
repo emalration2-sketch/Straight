@@ -5586,6 +5586,15 @@ function fitNameTags(root){
     t.style.display = "";
     if(t.scrollWidth > t.clientWidth + 1) t.style.display = "none";
   });
+  // On a narrow panel the level gives way to the name (the main screen hangs it below the tag).
+  Array.prototype.forEach.call(root.querySelectorAll(".compact .name-tag-text"), function(name){
+    var lv = name.closest(".tag-plate").querySelector(".name-tag-lv");
+    var cut = function(){ return name.scrollWidth > name.clientWidth + 1; };
+    if(lv) lv.style.display = "";
+    name.classList.remove("small");
+    if(lv && cut()) lv.style.display = "none";
+    if(cut()) name.classList.add("small");
+  });
 }
 
 // Size cards to the space actually left over (board row = whatever the fixed rows don't
