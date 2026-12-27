@@ -2882,6 +2882,8 @@ function playBombBlast(){
 var pendingRemoteState = null, pendingRemoteTimer = null;
 function applyRemoteRoomState(data){
   if(state.ceremonyPlaying) return;
+  // On the result screen: a late icon or someone leaving must not bring the finished table back.
+  if(state.gameOver && !$("screen-win").classList.contains("hidden")){ roomStale = false; return; }
   if(state.animating){
     pendingRemoteState = data;
     if(!pendingRemoteTimer) pendingRemoteTimer = setInterval(function(){
