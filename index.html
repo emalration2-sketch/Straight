@@ -2864,7 +2864,8 @@ function syncClock(){
     var d = Date.parse(r.headers.get("date")||"");
     if(!d) return;
     var t1 = Date.now();
-    clockOffset = d + 500 - (t0 + t1)/2;   // the header is whole seconds: aim mid-second
+    // The header is whole seconds: aim mid-second. Whole milliseconds only, the rules take no fractions.
+    clockOffset = Math.round(d + 500 - (t0 + t1)/2);
   }).catch(function(){});
 }
 syncClock();

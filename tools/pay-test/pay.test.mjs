@@ -168,6 +168,31 @@ async function main() {
   await write(owner, set("campaigns/LATE", { ...letter, keepUntil: t(-1000) }), set(`users/${ann.uid}/letters/LATE`, { at: t(0) }), set(`campaigns/LATE/entries/${ann.uid}`, { at: t(0) }));
   is(await write(ann, set(`users/${ann.uid}/mail/LATE`, { reward: "coins:50", at: t(0) })), false, "too late to claim");
 
+  // ---- every kind of move on a wallet that has all its fields: the rules must not run out of room ----
+  const cat = await signIn("cat"), DAY30 = 30 * DAY;
+  const full = { coins: 600, paid: 0, lots: [], items: ["border:bolt", "theme:nacre"], membershipUntil: 0, attendDay: today - 1, streak: 3, lastBuy: "border:bolt",
+    missionDay: today, missionDone: [0], missionWeek: week, missionWeekDone: [0], missionMonth: month, missionMonthDone: [0], claimed: ["first:game1"] };
+  await write(owner, set(`wallets/${cat.uid}`, full));
+  const move = async (over, ...also) => write(cat, ...also, set(`wallets/${cat.uid}`, { ...(await wallet(cat)), ...over }));
+  await write(dev, set("campaigns/M1", { ...event, rewardKind: "membership", rewardId: "membership:30d" }), set("campaigns/M2", { ...event, rewardKind: "membership", rewardId: "membership:30d" }));
+  for (const id of ["E1", "M1", "M2"]) await write(cat, set(`campaigns/${id}/entries/${cat.uid}`, { at: t(0) }));
+  const got = (id, reward) => set(`users/${cat.uid}/mail/${id}`, { reward, at: t(0) });
+  is(await move({ membershipUntil: Date.now() + 2 * DAY30, lastBuy: "mail:M1" }, got("M1", "membership:30d")), false, "membership mail: not 60 days");
+  is(await move({ membershipUntil: Date.now() + DAY30, lastBuy: "mail:M1" }), false, "membership mail: not without the receipt");
+  is(await write(cat, got("M1", "membership:30d"), { update: { name: `${NAME}/wallets/${cat.uid}`, fields: { ...fields({ ...full, lastBuy: "mail:M1" }), membershipUntil: { doubleValue: Date.now() + DAY30 + 0.5 } } } }), false, "membership mail: whole milliseconds only");
+  is(await move({ membershipUntil: Date.now() + DAY30, lastBuy: "mail:M1" }, got("M1", "membership:30d")), true, "membership mail");
+  is(await move({ membershipUntil: (await wallet(cat)).membershipUntil + DAY30, lastBuy: "mail:M2" }, got("M2", "membership:30d")), true, "membership mail on top of a running one");
+  is(await move({ coins: 605, lastBuy: "mail:E1" }, got("E1", "coins:5")), true, "coin mail");
+  is(await move({ coins: 605 + 2, attendDay: today, streak: 5 }), false, "attendance: the streak grows by one");
+  is(await move({ coins: 605 + 2, attendDay: today, streak: 4 }), true, "attendance");
+  is(await move({ coins: 607 + 20, claimed: ["first:game1", "first:win10"] }), true, "first step");
+  is(await move({ coins: 627 + 1, missionDone: [0, 1] }), true, "daily mission");
+  is(await move({ coins: 628 + 5, missionWeekDone: [0, 2] }), true, "weekly mission");
+  is(await move({ coins: 633 - 220, items: ["border:bolt", "theme:nacre", "pattern:tiger"], lastBuy: "pattern:tiger" }), true, "buying");
+  is(await move({ coins: 413 - 330, membershipUntil: (await wallet(cat)).membershipUntil + DAY30 }), true, "membership for coins");
+  is(await move({ coins: 5000 }), false, "coins out of nowhere");
+  is(await move({ lastBuy: "mail:NOPE" }), false, "nor a stamp alone");
+
   // ---- reports, sanctions, bans ----
   const report = { from: ann.uid, fromNick: "a", target: bob.uid, targetNick: "b", reason: "도배", memo: "", room: "", at: t(0) };
   const rid = `reports/${ann.uid}_${bob.uid}_${today}`;
