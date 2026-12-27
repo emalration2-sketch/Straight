@@ -6348,7 +6348,7 @@ function popNewEmotes(emotes){
   var muted = blockedChatPrefixes();
   state.players.forEach(function(p, i){
     var e = emotes[i];
-    if(!e || emotesSeen.n[i]===e.n) return;
+    if(!e || e.n<=(emotesSeen.n[i]||0)) return;   // a board that comes in late carries an icon already shown
     emotesSeen.n[i] = e.n;
     if((first && serverNow()-e.n>6000) || !p || i===state.myIndex || muted.indexOf(logName(p)+": ")!==-1) return;
     popEmote(i, QUICK_CHAT[e.i].emo, QUICK_CHAT[e.i].text);
