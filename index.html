@@ -728,6 +728,64 @@ function limitNickWidth(str){
 // Same name regardless of letter case or spaces.
 function nickKey(nick){ return String(nick).toLowerCase().replace(/\s+/g,""); }
 function cleanNick(s){ return limitNickWidth(String(s==null?"":s).replace(/[<>&"'`]/g,"").trim()); }
+// Our own yes/no and notice windows, in place of the browser's. Each one gets its own layer, so
+// it lies over an open window without clearing it. Back, outside tap and Esc all mean "no".
+function askWindow(o){
+  return new Promise(function(done){
+    var el = function(tag, cls, html){ var e = document.createElement(tag); e.className = cls || ""; if(html!==undefined) e.innerHTML = html; return e; };
+    var layer = el("div","ask-layer"), box = el("div","modal-box ask-box"+(o.art ? " has-art" : ""));
+    var from = document.activeElement, opened = Date.now(), closed = false, watcher = null;
+    box.setAttribute("role","dialog");
+    box.setAttribute("aria-modal","true");
+    box.setAttribute("aria-label", o.title);
+    if(o.art) box.appendChild(el("div","ask-art", o.art));
+    var h = el("h2"); h.textContent = o.title; box.appendChild(h);
+    if(o.body){ var p = el("p","ask-body"); p.textContent = o.body; box.appendChild(p); }
+    var field = null;
+    if(o.field){ field = el("textarea","ask-field"); field.readOnly = true; field.rows = 5; field.value = o.field; box.appendChild(field); }
+    function close(answer){
+      if(closed) return;
+      closed = true;
+      layer.remove();
+      document.removeEventListener("keydown", onKey, true);
+      if(watcher) watcher.destroy();
+      if(from && from.isConnected && from!==document.body) from.focus({ preventScroll:true });
+      done(answer);
+    }
+    // A double tap on whatever opened the window must not answer it.
+    function press(e, answer){ if(e.detail && Date.now()-opened<350) return; close(answer); }
+    function button(cls, label, answer){
+      var b = el("button","btn "+cls); b.textContent = label;
+      b.addEventListener("click", function(e){ press(e, answer); });
+      row.appendChild(b);
+      return b;
+    }
+    function onKey(e){
+      if(layer!==document.body.lastElementChild) return;
+      if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(false); }
+      else if(e.key==="Tab"){
+        var all = Array.prototype.slice.call(box.querySelectorAll("button,textarea"));
+        e.preventDefault();
+        all[(all.indexOf(document.activeElement) + (e.shiftKey ? all.length-1 : 1)) % all.length].focus();
+      }
+    }
+    var row = el("div","ask-actions");
+    var no = o.cancel ? button(o.art ? "primary big ask-no" : "ask-no", o.cancel, false) : null;
+    var yes = button("ask-yes"+(o.danger ? " danger" : no ? " primary" : " primary ask-only"), o.ok, true);
+    box.appendChild(row);
+    layer.appendChild(box);
+    layer.addEventListener("click", function(e){ if(e.target===layer) press(e, false); });
+    document.addEventListener("keydown", onKey, true);
+    // The phone's back button (and Esc) where the browser supports it.
+    if(window.CloseWatcher){ try{ watcher = new window.CloseWatcher(); watcher.onclose = function(){ close(false); }; }catch(e){} }
+    document.body.appendChild(layer);
+    if(field){ field.focus(); field.select(); } else (no || yes).focus({ preventScroll:true });
+  });
+}
+function askModal(o){
+  return askWindow({ title:o.title, body:o.body, ok:o.ok || "확인", cancel:o.cancel || "취소", danger:o.danger, art:o.art });
+}
+function sayModal(title, body){ return askWindow({ title:title, body:body, ok:"확인" }); }
 function askNickname(defaultName, notice){
   showGate("nickname", "");
   if(notice) gateEl("login-nick-err").textContent = notice;
@@ -2458,7 +2516,7 @@ function sanitizeRoomData(data){
   data.fx = Array.isArray(data.fx) ? data.fx.slice(-6).map(function(e){
     if(!e || typeof e!=="object" || ["cap","bomb"].indexOf(e.k)===-1) return null;
     return { n:Math.floor(Number(e.n)||0), by:String(e.by||"").slice(0,40), k:e.k,
-      p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:/^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
+      p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:typeof e.e==="string" && /^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
   }).filter(Boolean) : [];
   var bl = data.balance || {};
   data.balance = { jokers:Math.max(0, Number(bl.jokers)||0), bombs:Math.max(0, Number(bl.bombs)||0), autoResets:Math.max(0, Number(bl.autoResets)||0) };
@@ -7257,63 +7315,6 @@ function loadOperatorList(){
 
 function closeModal(){ tooltipLayer.innerHTML = ""; }
 
-// Our own yes/no and notice windows, in place of the browser's. Each one gets its own layer, so
-// it lies over an open window without clearing it. Back, outside tap and Esc all mean "no".
-function askWindow(o){
-  return new Promise(function(done){
-    var layer = el("div","ask-layer"), box = el("div","modal-box ask-box"+(o.art ? " has-art" : ""));
-    var from = document.activeElement, opened = Date.now(), closed = false, watcher = null;
-    box.setAttribute("role","dialog");
-    box.setAttribute("aria-modal","true");
-    box.setAttribute("aria-label", o.title);
-    if(o.art) box.appendChild(el("div","ask-art", o.art));
-    var h = el("h2"); h.textContent = o.title; box.appendChild(h);
-    if(o.body){ var p = el("p","ask-body"); p.textContent = o.body; box.appendChild(p); }
-    var field = null;
-    if(o.field){ field = el("textarea","ask-field"); field.readOnly = true; field.rows = 5; field.value = o.field; box.appendChild(field); }
-    function close(answer){
-      if(closed) return;
-      closed = true;
-      layer.remove();
-      document.removeEventListener("keydown", onKey, true);
-      if(watcher) watcher.destroy();
-      if(from && from.isConnected && from!==document.body) from.focus({ preventScroll:true });
-      done(answer);
-    }
-    // A double tap on whatever opened the window must not answer it.
-    function press(e, answer){ if(e.detail && Date.now()-opened<350) return; close(answer); }
-    function button(cls, label, answer){
-      var b = el("button","btn "+cls); b.textContent = label;
-      b.addEventListener("click", function(e){ press(e, answer); });
-      row.appendChild(b);
-      return b;
-    }
-    function onKey(e){
-      if(layer!==document.body.lastElementChild) return;
-      if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(false); }
-      else if(e.key==="Tab"){
-        var all = Array.prototype.slice.call(box.querySelectorAll("button,textarea"));
-        e.preventDefault();
-        all[(all.indexOf(document.activeElement) + (e.shiftKey ? all.length-1 : 1)) % all.length].focus();
-      }
-    }
-    var row = el("div","ask-actions");
-    var no = o.cancel ? button(o.art ? "primary big ask-no" : "ask-no", o.cancel, false) : null;
-    var yes = button("ask-yes"+(o.danger ? " danger" : no ? " primary" : " primary ask-only"), o.ok, true);
-    box.appendChild(row);
-    layer.appendChild(box);
-    layer.addEventListener("click", function(e){ if(e.target===layer) press(e, false); });
-    document.addEventListener("keydown", onKey, true);
-    // The phone's back button (and Esc) where the browser supports it.
-    if(window.CloseWatcher){ try{ watcher = new window.CloseWatcher(); watcher.onclose = function(){ close(false); }; }catch(e){} }
-    document.body.appendChild(layer);
-    if(field){ field.focus(); field.select(); } else (no || yes).focus({ preventScroll:true });
-  });
-}
-function askModal(o){
-  return askWindow({ title:o.title, body:o.body, ok:o.ok || "확인", cancel:o.cancel || "취소", danger:o.danger, art:o.art });
-}
-function sayModal(title, body){ return askWindow({ title:title, body:body, ok:"확인" }); }
 // The white surrender flag, pole and cloth apart so that the cloth can flutter.
 function waveFlagHTML(){
   return "<span class=\"wflag\" aria-hidden=\"true\">"+
