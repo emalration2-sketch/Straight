@@ -655,6 +655,9 @@ html:not([lang=ko]) .title-sub{display:none;}
 .set-card .coll-item-name,.month-card .coll-item-name{font-size:16px;}
 .set-card .price-pill,.set-card .set-have{position:absolute;right:12px;top:9px;}
 .set-card > .coll-item-name{align-self:flex-start;}
+@media (max-width:429px){html:not([lang=ko]) .set-card .set-border{zoom:.88;}}
+@media (max-width:374px){.set-card .set-row{gap:10px;}.set-card .achv-preview{width:66px;height:66px;}.set-card .card.coll-card{width:47px;height:65px;}.set-card .set-border{zoom:.88;}html:not([lang=ko]) .set-card .set-border{zoom:.78;}}
+@media (max-width:339px){.set-card .set-row{gap:7px;padding-right:9px;}.set-card .set-border{zoom:.8;}html:not([lang=ko]) .set-card .set-border{zoom:.72;}}
 .set-have{font-style:normal;font-weight:900;font-size:13.5px;color:var(--muted);}
 .month-card{flex-direction:row;justify-content:flex-start;gap:14px;min-height:0;padding:12px 14px;text-align:left;}
 .month-card .achv-preview{width:104px;height:104px;}
