@@ -632,12 +632,14 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .price-pill .coin-ico{width:17px;height:17px;}
 .price-pill s,.buy-price s{margin-right:5px;font-size:.86em;color:var(--muted);text-decoration-thickness:1.5px;}
 /* 표현: four faces on a tile, larger with their words on the stage */
-.cheer-four{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;width:92px;height:84px;}
+.cheer-four{display:grid;grid-template:repeat(2,48px)/repeat(2,50px);gap:4px 6px;}
+.coin-buy-preview .cheer-four{zoom:1.45;}
 .coll-grid.tab-cheer{grid-template-columns:repeat(2,minmax(0,1fr));}
 .cheer-stage{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;width:100%;height:100%;}
 .cheer-stage span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;}
 .cheer-stage .em{flex:1 1 0;min-height:0;width:auto;aspect-ratio:1;}
 .cheer-stage b{padding:3px 7px;margin-top:-5px;border:2px solid #1A1423;border-radius:4px;background:#fff;color:#1A1423;font-size:12px;line-height:1.1;white-space:nowrap;}
+@media (max-width:374px){.coll-stage-table:has(.cheer-stage) .coll-stage-tag{display:none;}.cheer-stage b{padding:3px 5px;font-size:11px;}}   /* the words need the room */
 /* 세트: this month's item, the twelve months, then the sets */
 .coll-grid.tab-set{grid-template-columns:minmax(0,1fr);gap:12px;}
 .set-row{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;}
@@ -645,7 +647,7 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .set-part .achv-preview{width:78px;height:78px;}
 .set-part .card.coll-card{width:54px;height:75px;}
 .set-part.have::after{content:"";position:absolute;right:-7px;top:-5px;width:20px;height:20px;border-radius:50%;border:2px solid #1A1423;background:#FFD400 center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.7 3.7L13.5 4' fill='none' stroke='%231A1423' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
-.coin-buy-preview.set-row{gap:12px 18px;flex-wrap:wrap;height:auto;}
+.coin-buy-preview.set-row{gap:12px 18px;flex-wrap:wrap;height:auto;padding-bottom:16px;}
 .coin-buy-preview.set-row .set-border{flex-basis:100%;}
 .coin-buy-preview.set-row .achv-preview{width:88px;height:88px;}
 .coin-buy-preview.set-row .card.coll-card{width:60px;height:83px;}
