@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>스트레이트!</title>
+<script src="i18n/i18n.js?v=20261228a"></script>
 <meta name="apple-mobile-web-app-title" content="스트레이트!">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -304,7 +305,7 @@
 <script src="art/pattern-fx-b.js?v=20261228a"></script>
 <script src="art/cheers.js?v=20261228a"></script>
 <script src="art/cheer-fx.js?v=20261228a"></script>
-<script>Art.watchEmoji();</script>
+<script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
 /* Firebase (app, auth, firestore) loads at startup. The account's progress lives in Firestore
@@ -1855,7 +1856,7 @@ function playerTagHTML(p, extraCls){
   var crownHTML = p.vip ? "<span class=\"vip-crown\" title=\"멤버십\">"+Art.icon("crown")+"</span>" : "";
   var medalHTML = p.medal ? "<span class=\"season-medal\" title=\"지난달 챌린지 "+p.medal+"위\">"+Art.icon("medal"+p.medal)+"</span>" : "";
   return "<span class=\"name-tag "+(p.border||"border-basic")+" "+(extraCls||"")+"\"><span class=\"name-tag-avatar\">"+p.avatar+crownHTML+"</span>"+
-    "<span class=\"tag-plate\"><i class=\"td-a\"></i><i class=\"td-b\"></i><i class=\"td-s\"></i><i class=\"td-c\"></i><span class=\"name-tag-label\">"+titleHTML+"<span class=\"name-tag-text\">"+medalHTML+p.name+"</span></span>"+rankTagHTML(p.lv)+"</span></span>";
+    "<span class=\"tag-plate\"><i class=\"td-a\"></i><i class=\"td-b\"></i><i class=\"td-s\"></i><i class=\"td-c\"></i><span class=\"name-tag-label\">"+titleHTML+"<span class=\"name-tag-text\" translate=\"no\">"+medalHTML+p.name+"</span></span>"+rankTagHTML(p.lv)+"</span></span>";
 }
 
 function findMilestoneByLabel(kind, label){
@@ -3912,7 +3913,7 @@ $("lobby-invite-btn").addEventListener("click", function(){
   var url = location.href.split("?")[0] + "?room=" + code;
   var text = "스트레이트! 같이 하자 🎴\n방 코드: " + code + "\n링크를 누르면 바로 들어와요. 안 되면 게임에서 '코드로 참가하기'에 코드를 입력해 줘!";
   if(navigator.share){
-    navigator.share({ title:"스트레이트! 초대", text:text, url:url }).catch(function(){});
+    navigator.share({ title:I18N.t("스트레이트! 초대"), text:I18N.t(text), url:url }).catch(function(){});
     return;
   }
   copyText(text+"\n"+url, $("lobby-invite-btn"), "✅ 초대 메시지 복사됨!");
@@ -4998,7 +4999,7 @@ function renderRankBoard(){
       var d = doc.data(), ch = presetByName("avatar", currentCharacterName(d.avatar||""));
       var lv = k<RANK_PRISM_TOP ? "PRISM" : "Ace";
       return "<div class=\"rk-brow"+(account && doc.id===account.uid ? " me" : "")+"\"><b>"+(k<3 ? ["🥇","🥈","🥉"][k] : k+1)+"</b><span class=\"rk-ava\">"+(ch ? avatarIconHTML(ch) : "🙂")+"</span>"+
-        "<span class=\"rk-name\">"+cleanText(d.name,16)+"</span><span class=\"name-tag-lv "+rankBand(lv)+"\">"+lv+"</span><small>"+(Number(d.rp)||0).toLocaleString()+"</small></div>";
+        "<span class=\"rk-name\" translate=\"no\">"+cleanText(d.name,16)+"</span><span class=\"name-tag-lv "+rankBand(lv)+"\">"+lv+"</span><small>"+(Number(d.rp)||0).toLocaleString()+"</small></div>";
     }).join("");
   }).catch(function(e){ console.warn("시즌 LP 랭킹 실패", e); board.innerHTML = "<p class=\"coin-note muted\">불러오지 못했어요.</p>"; });
 }
@@ -6178,6 +6179,7 @@ function render(){
 // title can't show in full, drop it so the name gets the room.
 function fitNameTags(root){
   if(!root) return;
+  I18N.now();   // the words as they will be read, before measuring them
   Array.prototype.forEach.call(root.querySelectorAll(".name-tag-title"), function(t){
     t.style.display = "";
     if(t.scrollWidth > t.clientWidth + 1) t.style.display = "none";
@@ -6739,7 +6741,7 @@ function friendRowEl(id, buttons){
   var ch = presetByName("avatar", currentCharacterName(p.avatar||""));
   var row = el("div","fr-row"+(on?" on":""));
   row.innerHTML = "<span class=\"fr-ava\">"+(ch ? avatarIconHTML(ch) : "🙂")+"<i class=\"presence-dot"+(on?" on":"")+"\"></i></span>"+
-    "<span class=\"fr-meta\"><b>"+cleanText(p.nick || myFriends[id].nick, 16)+"</b><small>"+(on ? "온라인" : agoText(tsMillis(p.at)))+"</small></span>";
+    "<span class=\"fr-meta\"><b translate=\"no\">"+cleanText(p.nick || myFriends[id].nick, 16)+"</b><small>"+(on ? "온라인" : agoText(tsMillis(p.at)))+"</small></span>";
   var btns = el("span","fr-btns");
   buttons.forEach(function(b){ btns.appendChild(b); });
   row.appendChild(btns);
@@ -7494,6 +7496,7 @@ function openOperatorModal(tab){
   if(typeof tab==="string") opTab = tab;
   var box = socialModal("operator-box", "🛠 운영자 도구");
   box.classList.add("op-console");
+  box.setAttribute("data-ko", "");
   box.innerHTML = "<h2>🛠 운영자 도구</h2>";
   var tabs = el("div","op-tabs");
   [["status","📊 현황"],["suspects","⚠️ 의심"],["player","🔎 플레이어"],["reports","🚩 신고"],["errors","🐞 오류"],["notice","📢 공지"],["events","🎁 보상"]].forEach(function(t){
@@ -8133,7 +8136,7 @@ var collTipTimer = null, collSeen = null;
 function showCollTip(card, text, ms){
   var tip = $("coll-tip");
   if(!tip){ tip = el("div","coll-tip"); tip.id = "coll-tip"; document.body.appendChild(tip); }
-  tip.textContent = text;
+  tip.textContent = I18N.t(text);
   tip.classList.add("show");
   // Always one line: measure from the left edge (a tip left near the right edge used to wrap
   // the next one), and shrink the text if it is wider than the screen.
@@ -8844,6 +8847,16 @@ function openSettingsModal(){
   box.appendChild(trackLabel);
   box.appendChild(trackRow);
   box.appendChild(modeRow);
+  if(!inGame && !state.mpRoomCode){   // the page starts again in the new language
+    var langRow = el("div","settings-row lang-row","<span>🌐 언어</span>"), langSel = el("select","nickname-input");
+    langSel.setAttribute("data-ko", "");
+    langSel.setAttribute("aria-label", "언어");
+    I18N.LANGS.forEach(function(l){ var o = el("option","",l[1]); o.value = l[0]; o.lang = l[0]; langSel.appendChild(o); });
+    langSel.value = I18N.lang;
+    langSel.addEventListener("change", function(){ I18N.set(langSel.value); });
+    langRow.appendChild(langSel);
+    box.appendChild(langRow);
+  }
   if(!inGame){
     var tutBtn = el("button","btn settings-tutorial","📖 튜토리얼");
     tutBtn.addEventListener("click", function(){ closeModal(); restoreScreenBgm(); openTutorialFromMenu(); });
