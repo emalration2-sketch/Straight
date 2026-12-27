@@ -14,6 +14,8 @@
 - `art/` 안의 파일은 손으로 고치지 말고 `tools/art/<이름>.mjs`를 고쳐 `node tools/art/<이름>.mjs`로 다시 만든다. 앱 아이콘은 `tools/art/icon.js`.
 - 꾸밈이나 그림 파일을 고치면 `index.html`의 `?v=` 숫자를 모두 올린다.
 - 새 유료 아이템은 `firestore.rules`의 `paidItems()`에도 넣는다(자개 테마 = `theme:nacre`, 330코인).
+- 가독성(2026-12-27): 선은 2px, 검은 그림자는 누를 수 있는 것에만, 손패 뒤 배경은 비움. **색은 낮추지 않는다**(사용자가 물 빠진 색을 퇴짜 놓음). 마지막 굵기는 `ui.css` 맨 끝 「14. Readability」가 정한다.
+- 스토어 스크린샷은 `tools/store-shots/shots.mjs`로 다시 찍는다(`docs/store-listing/images.md`).
 - 지킬 것: 그림에 글자 없음(카드 숫자 · A만) · 햇살 줄무늬 없음 · 카지노 느낌 없음 · 평소에 움직이는 것은 화면마다 셋 이하.
 
 ## 작업 규칙
