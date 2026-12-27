@@ -1,0 +1,7 @@
+/* Motion of the name-tag borders, the shop avatars and the theme backdrops.
+   Only transform and opacity move. */
+.td-s,.td-c{display:none;position:absolute;pointer-events:none;}
+.av-live{position:relative;display:block;width:100%;height:100%;}
+.av-live > i{display:none;position:absolute;pointer-events:none;}
+.theme-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.theme-fx > i{display:none;position:absolute;}

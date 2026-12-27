@@ -1,0 +1,5 @@
+/* Motion of the card patterns (art/pattern-fx.js). Only transform and opacity move. */
+.pt-live{position:absolute;inset:0;overflow:hidden;border-radius:8.7%/6.3%;pointer-events:none;}
+.pt-live > *{position:absolute;pointer-events:none;}
+.pt-hit{position:absolute;z-index:44;pointer-events:none;}
+.pt-hit > *{position:absolute;pointer-events:none;}

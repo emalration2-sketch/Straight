@@ -568,7 +568,8 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .coll-item.equipped::after{content:"";position:absolute;right:-9px;top:-10px;width:28px;height:28px;border-radius:50%;border:2.5px solid #1A1423;background:#FFD400 center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.7 3.7L13.5 4' fill='none' stroke='%231A1423' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .coll-item.locked::before{content:"";position:absolute;right:-8px;top:-9px;z-index:2;width:28px;height:28px;border-radius:50%;background:#1A1423 center/15px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='2.5' y='7' width='11' height='7.5' rx='1' fill='%23FFD400'/%3E%3C/svg%3E");}
 .coll-item.locked:has(.price-pill)::before{display:none;}
-.coll-item.locked:not(:has(.price-pill)) .coll-item-preview{opacity:.55;}
+.coll-item.locked:not(.shop) .coll-item-preview{opacity:.55;}
+.offscreen *{animation-play-state:paused !important;}
 .coll-grid.tab-theme .coll-item .coll-item-preview{opacity:1;}
 .coll-item-preview{display:flex;align-items:center;justify-content:center;max-width:100%;}
 .coll-item-name{font-weight:900;font-size:14px;line-height:1.2;}
@@ -883,7 +884,7 @@ html.board-skin-midnight .game-wrap > .status-panel{box-shadow:3px 3px 0 #5CBDEB
 .tt-clock circle:first-child{stroke-width:2;}
 .floor-board{gap:12px 10px;}
 .floor-board .card.disabled .card-veil{opacity:.6;}
-.coll-stage-table,:root .coll-stage-table.board-skin-midnight,html.board-skin-midnight #screen-collection .coll-stage-table{background:radial-gradient(circle at 25% 25%,#FFC400 1.6px,transparent 2px) 0 0/13px 13px,#FFD92E;}
+.coll-stage-table,:root .coll-stage-table.board-skin-midnight,html.board-skin-midnight #screen-collection .coll-stage-table.board-skin-midnight{background:radial-gradient(circle at 25% 25%,#FFC400 1.6px,transparent 2px) 0 0/13px 13px,#FFD92E;}
 .hand-actions .act-cancel{font:900 15px/1.28 var(--body);}
 .rb-in b{-webkit-text-stroke-width:4.5px;}
 

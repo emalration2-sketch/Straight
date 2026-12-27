@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="art/borders.css?v=20261227d">
 <link rel="stylesheet" href="art/themes.css?v=20261227d">
 <link rel="stylesheet" href="ui.css?v=20261227d">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261227d">
+<link rel="stylesheet" href="art/motion.css?v=20261227d">
 </head>
 <body>
 <script src="art/kit.js?v=20261227d"></script>
@@ -37,6 +39,7 @@
 <div id="app">
 
   <div class="screen" id="screen-start">
+    <div class="theme-fx" aria-hidden="true"><i></i><i></i><i></i></div>
     <header class="scr-top">
       <div class="start-me" id="start-me"></div>
       <nav class="top-cluster hidden" id="start-side">
@@ -285,6 +288,7 @@
 <script src="art/icons.js?v=20261227d"></script>
 <script src="art/avatars.js?v=20261227d"></script>
 <script src="art/patterns.js?v=20261227d"></script>
+<script src="art/pattern-fx.js?v=20261227d"></script>
 <script>Art.watchEmoji();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -1276,9 +1280,12 @@ try{
   }
 }catch(e){}
 
+// A card back with its moving parts (shop, special and event patterns).
+function liveBackHTML(p){ return Art.back(patternArt(p))+(p ? PatternFx.live(p.id) : ""); }
 function applyBackPresetToDeckVisual(){
-  var art = Art.back(patternArt(CARD_BACK_PRESETS[backPresetIndex]));
-  Array.prototype.forEach.call(document.querySelectorAll(".deck-visual .layer"), function(layer){ layer.innerHTML = art; });
+  var preset = CARD_BACK_PRESETS[backPresetIndex], art = Art.back(patternArt(preset)), layers = document.querySelectorAll(".deck-visual .layer");
+  // Only the card on top moves.
+  Array.prototype.forEach.call(layers, function(layer, i){ layer.innerHTML = i===layers.length-1 ? liveBackHTML(preset) : art; });
 }
 
 function setBackPreset(idx){
@@ -1510,7 +1517,7 @@ function playerTagHTML(p, extraCls){
   var crownHTML = p.vip ? "<span class=\"vip-crown\" title=\"멤버십\">"+Art.icon("crown")+"</span>" : "";
   var medalHTML = p.medal ? "<span class=\"season-medal\" title=\"지난달 챌린지 "+p.medal+"위\">"+Art.icon("medal"+p.medal)+"</span>" : "";
   return "<span class=\"name-tag "+(p.border||"border-basic")+" "+(extraCls||"")+"\"><span class=\"name-tag-avatar\">"+p.avatar+crownHTML+"</span>"+
-    "<span class=\"tag-plate\"><i class=\"td-a\"></i><i class=\"td-b\"></i><span class=\"name-tag-label\">"+titleHTML+"<span class=\"name-tag-text\">"+medalHTML+p.name+"</span></span>"+rankTagHTML(p.lv)+"</span></span>";
+    "<span class=\"tag-plate\"><i class=\"td-a\"></i><i class=\"td-b\"></i><i class=\"td-s\"></i><i class=\"td-c\"></i><span class=\"name-tag-label\">"+titleHTML+"<span class=\"name-tag-text\">"+medalHTML+p.name+"</span></span>"+rankTagHTML(p.lv)+"</span></span>";
 }
 
 function findMilestoneByLabel(kind, label){
@@ -1620,6 +1627,12 @@ function randomStarterCharacter(){
   return presetByName("avatar", UNLOCK_STARTER_AVATARS[Math.floor(Math.random()*UNLOCK_STARTER_AVATARS.length)]);
 }
 function avatarIconHTML(ch){ return ch ? Art.avatar(ch.art) : ""; }
+// Shop and member avatars move where they are shown large (main, collection, results).
+var LIVE_AVATARS = ["tg","kk","un","pd"];
+function avatarLive(html){
+  var m = /#b-av-([a-z]+)/.exec(html || "");
+  return m && LIVE_AVATARS.indexOf(m[1])!==-1 ? "<span class=\"av-live av-live-"+m[1]+"\">"+html+"<i></i><i></i></span>" : html;
+}
 
 var tooltipLayer = document.getElementById("tooltip-layer");
 
@@ -1727,7 +1740,7 @@ function renderStartFan(){
     host.appendChild(c);
   });
   var hero = $("start-hero-av");
-  if(hero) hero.innerHTML = avatarIconHTML(presetByName("avatar", collPartValue("avatar")) || CHARACTERS[0]);
+  if(hero) hero.innerHTML = avatarLive(avatarIconHTML(presetByName("avatar", collPartValue("avatar")) || CHARACTERS[0]));
 }
 setTimeout(renderStartFan, 0); // it reads the collection picks set up further down
 
@@ -2455,7 +2468,7 @@ function sanitizeRoomData(data){
   data.fx = Array.isArray(data.fx) ? data.fx.slice(-6).map(function(e){
     if(!e || typeof e!=="object" || ["cap","bomb"].indexOf(e.k)===-1) return null;
     return { n:Math.floor(Number(e.n)||0), by:String(e.by||"").slice(0,40), k:e.k,
-      p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c) };
+      p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:/^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
   }).filter(Boolean) : [];
   var bl = data.balance || {};
   data.balance = { jokers:Math.max(0, Number(bl.jokers)||0), bombs:Math.max(0, Number(bl.bombs)||0), autoResets:Math.max(0, Number(bl.autoResets)||0) };
@@ -2570,6 +2583,7 @@ function playRemoteFx(fx){
     if(!from || !dest || !e.c) return;
     var rect = from.getBoundingClientRect();
     hitMark(slot, null);
+    playPatternHit(slot, e.e);
     sfxCapture();
     landed = { id:e.c.id, until:Date.now()+700 };
     animateFly(rect, pileRect(e.p) || dest.getBoundingClientRect(), e.c, 380, null, [12,0]);
@@ -3997,7 +4011,7 @@ var WIN_LOGO = Art.logo(true);
 function showResult(look, hero, straight, plate, say){
   var screen = $("screen-win");
   screen.classList.toggle("lose", look!=="win");
-  $("win-hero").innerHTML = hero.avatar;
+  $("win-hero").innerHTML = avatarLive(hero.avatar);
   var five = $("win-five");
   five.innerHTML = "";
   if(straight) straightSteps(hero.score || [], straight.color, straight.start).forEach(function(c, i){
@@ -4014,7 +4028,7 @@ function showResult(look, hero, straight, plate, say){
   switchScreen("win");
   var stage = $("win-stage");
   stage.classList.remove("run"); void stage.offsetWidth; stage.classList.add("run");
-  rainStickers(look==="win" ? ["flower","drop","star","leaf"] : look==="lose" ? ["drop"] : []);
+  rainStickers(look==="win" ? PatternFx.rain(CARD_BACK_PRESETS[backPresetIndex].id) || ["flower","drop","star","leaf"] : look==="lose" ? ["drop"] : []);
 }
 function renderWinRank(hero){
   var list = $("win-rank");
@@ -5155,6 +5169,20 @@ function pileRect(playerIdx){
   return { left:r.left+(r.width-w)/2, top:r.top+(r.height-w*1.375)/2, width:w, height:w*1.375 };
 }
 // The hit: a white starburst over the card and three speed lines along the way it came.
+// Some patterns leave their own mark where a card was taken: seen by everyone at the table. It
+// lies over the board, because the board is drawn anew while the mark is still there.
+function myPatternHit(){ var p = CARD_BACK_PRESETS[backPresetIndex]; return p && PatternFx.hit(p.id) ? p.id : ""; }
+function playPatternHit(slot, id){
+  var fx = id ? PatternFx.hit(id) : null, host = $("screen-game");
+  if(!fx || !slot || host.classList.contains("hidden")) return;
+  var h = host.getBoundingClientRect(), r = (slot.querySelector(".card") || slot).getBoundingClientRect();
+  var mark = el("div","pt-hit pt-hit-"+id, fx.html);
+  mark.style.cssText = "left:"+(r.left-h.left)+"px;top:"+(r.top-h.top)+"px;width:"+r.width+"px;height:"+r.height+"px";
+  var before = host.querySelectorAll(".pt-hit");
+  if(before.length>1) before[0].remove();
+  host.appendChild(mark);
+  setTimeout(function(){ mark.remove(); }, fx.ms);
+}
 function hitMark(slot, fromRect){
   slot.classList.add("impact");
   slot.insertAdjacentHTML("beforeend", Art.sticker("badge","hit-pop"));
@@ -5214,6 +5242,7 @@ function playCaptureAnimation(opts, onComplete){
   }
   function hit(fromRect){
     hitMark(floorSlotEl, fromRect);
+    if(opts.isHuman) playPatternHit(floorSlotEl, myPatternHit());
     sfxCapture();
     setTimeout(stageB, 200);
   }
@@ -5251,7 +5280,7 @@ function finishEat(playerIdx, handIdx, floorIdx, capturedCoin){
     if(capturedCoin.isReset) player.hand.push(capturedCoin);
     else player.score.push(capturedCoin);
     if(capturedCoin.isPrism && playerIdx===state.myIndex) bumpStatAndCheck("prismBanked", 1);
-    recordFx({ k:"cap", p:playerIdx, f:floorIdx, c:capturedCoin });
+    recordFx({ k:"cap", p:playerIdx, f:floorIdx, c:capturedCoin, e:playerIdx===state.myIndex ? myPatternHit() : "" });
     state.floor[floorIdx] = { id:handCoin.id, isJoker:handCoin.isJoker, isReset:!!handCoin.isReset, color:handCoin.color, value:handCoin.value, isPrism:handCoin.isPrism };
     pushLog(josa(logName(player),"이","가")+" "+josaRo(coinLabel(handCoin))+" 바닥의 "+josa(coinLabel(capturedCoin),"을","를")+" 가져왔습니다!");
     announceReady(playerIdx, readyBefore);
@@ -7277,13 +7306,13 @@ var collectionActiveTab = "avatar";
 function collectionItemsFor(kind){
   if(kind==="avatar"){
     var avatarItems = CHARACTERS.map(function(ch){
-      return { id:"avatar:"+(ch.id||ch.name), name:ch.name, unlocked:isAvatarUnlocked(ch.name, straightUnlocks), preview:"<span class=\"achv-preview\">"+avatarIconHTML(ch)+"</span>" };
+      return { id:"avatar:"+(ch.id||ch.name), name:ch.name, unlocked:isAvatarUnlocked(ch.name, straightUnlocks), preview:"<span class=\"achv-preview\">"+avatarLive(avatarIconHTML(ch))+"</span>" };
     });
     return sortCollectionItems(avatarItems, "avatar");
   }
   if(kind==="pattern"){
     var patternItems = CARD_BACK_PRESETS.map(function(p, i){
-      var preview = "<span class=\"coll-cards\"><span class=\"card coll-card\">"+Art.back(patternArt(p))+"</span><span class=\"card coll-card\">"+Art.face({ color:"PINK" }, "7", patternArt(p))+"</span></span>";
+      var preview = "<span class=\"coll-cards\"><span class=\"card coll-card\">"+liveBackHTML(p)+"</span><span class=\"card coll-card\">"+Art.face({ color:"PINK" }, "7", patternArt(p))+"</span></span>";
       return { id:"pattern:"+p.id, idx:i, name:p.name, unlocked:isPatternUnlocked(p.id, straightUnlocks), preview:preview };
     });
     return sortCollectionItems(patternItems, "pattern");
@@ -7349,7 +7378,7 @@ function renderCollectionStage(){
   });
   var trying = Object.keys(collTry).length>0;
   stage.innerHTML = "<div class=\"coll-stage-table "+theme.skin+"\">"+
-    "<div class=\"coll-stage-hero\">"+avatarIconHTML(ch)+"</div><div class=\"coll-stage-side\"><div class=\"coll-stage-floor\">"+cards+"<span class=\"card coll-card\">"+Art.back(patternArt(pattern))+"</span></div></div><div class=\"coll-stage-tag\">"+tag+"</div></div>"+
+    "<div class=\"coll-stage-hero\">"+avatarLive(avatarIconHTML(ch))+"</div><div class=\"coll-stage-side\"><div class=\"coll-stage-floor\">"+cards+"<span class=\"card coll-card\">"+liveBackHTML(pattern)+"</span></div></div><div class=\"coll-stage-tag\">"+tag+"</div></div>"+
     "<div class=\"coll-stage-bar\">"+(trying ? "<span>👀 미리보기 중 · 보유하지 않은 아이템 포함</span><button class=\"btn coll-stage-reset\">되돌리기</button>"
       : "<span>아이템을 눌러 조합해 보세요</span>")+"</div>";
   var reset = stage.querySelector(".coll-stage-reset");
@@ -7380,7 +7409,7 @@ function collectionItemDetailText(kind, name){
   var core = m.detail(loadStats());
   return unlocked ? (core+" 완료") : (core + (m.boolCond ? " 미완료" : " 남음"));
 }
-var collTipTimer = null;
+var collTipTimer = null, collSeen = null;
 function showCollTip(card, text, ms){
   var tip = $("coll-tip");
   if(!tip){ tip = el("div","coll-tip"); tip.id = "coll-tip"; document.body.appendChild(tip); }
@@ -7445,6 +7474,8 @@ function renderCollectionScreen(){
   // Equipping only flips the equipped state in place. A full re-render reset the grid's
   // scroll position and restarted every animated preview, so the other items twitched.
   var cards = [];
+  if(collSeen) collSeen.disconnect();
+  collSeen = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle("offscreen", !e.isIntersecting); }); }, { root:null });
   // The picked shop item gets one big button under the shelf.
   function refreshBuy(){
     var host = $("coll-cta"), it = items.filter(function(x){ return !x.unlocked && isTryingItem(x); })[0];
@@ -7485,6 +7516,7 @@ function renderCollectionScreen(){
         var ev = el("div","coll-event-item", "<div class=\"coll-item-preview\">"+it.preview+"</div><p>"+(tab==="title" ? "" : it.name)+"</p>");
         ev.addEventListener("click", function(){ collTry[tab] = collItemValue(tab, it); sfxSelect(); renderCollectionStage(); });
         strip.appendChild(ev);
+        collSeen.observe(ev);
       });
       grid.appendChild(strip);
       return;
@@ -7494,7 +7526,7 @@ function renderCollectionScreen(){
   function addCard(it){
     var isEquipped = isEquippedItem(it);
 
-    var card = el("div","coll-item"+(it.unlocked?"":" locked")+(isEquipped?" equipped":"")+(isTryingItem(it)?" trying":""));
+    var card = el("div","coll-item"+(it.unlocked?"":" locked")+(sectionOf(it)==="shop" ? " shop" : "")+(isEquipped?" equipped":"")+(isTryingItem(it)?" trying":""));
     var itemMilestone = findMilestoneByLabel(tab, it.name);
     if(it.unlocked && itemMilestone && newIds.indexOf(itemMilestone.id)!==-1){
       card.classList.add("just-unlocked");
@@ -7549,6 +7581,7 @@ function renderCollectionScreen(){
     }
     cards.push({ card:card, it:it });
     grid.appendChild(card);
+    collSeen.observe(card);
   }
   var member = $("coll-member");
   member.classList.toggle("hidden", !account || !!myMemberFields().vip);
