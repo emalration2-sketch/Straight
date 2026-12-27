@@ -43,7 +43,6 @@
     <header class="scr-top">
       <div class="start-me" id="start-me"></div>
       <nav class="top-cluster hidden" id="start-side">
-        <button class="rd s hidden" id="op-btn" aria-label="운영자 도구"><b><svg class="ic" aria-hidden="true"><use href="#b-i-wrench"/></svg></b><span>운영</span></button>
         <button class="rd s" id="friends-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-friend"/></svg></b><span>친구</span><span class="side-badge hidden"></span></button>
         <button class="rd s" id="mail-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-mail"/></svg></b><span>우편</span><span class="side-badge hidden"></span></button>
         <button class="coin-pill hidden" aria-label="내 코인"></button>
@@ -358,6 +357,7 @@ function ensureFirebase(){
 }
 
 /* ---------------- account (Google sign-in gate) ---------------- */
+var OPERATOR_PAGE = /[?&]ops\b/.test(location.search);
 var account = null;
 // Policies live on the company site (the single source); the app only links to them.
 var LEGAL_URLS = {
@@ -542,14 +542,15 @@ function loadAccount(user){
     F.getDoc(F.doc(fbDb,"users",user.uid)),
     F.getDoc(F.doc(fbDb,"entitlements",user.uid)).catch(function(){ return null; }),
     F.getDoc(F.doc(fbDb,"wallets",user.uid)).catch(function(){ return null; }),
-    (email && user.emailVerified) ? F.getDoc(F.doc(fbDb,"devAccounts",email)).catch(function(){ return null; }) : Promise.resolve(null)
+    // Read only on the operator page: in the game every account is an ordinary player.
+    (OPERATOR_PAGE && email && user.emailVerified) ? F.getDoc(F.doc(fbDb,"devAccounts",email)).catch(function(){ return null; }) : Promise.resolve(null)
   ]).then(function(r){
     var userSnap = r[0], entSnap = r[1], walletSnap = r[2], devSnap = r[3];
     var ent = entSnap && entSnap.exists() ? entSnap.data() : {};
     var dev = devSnap && devSnap.exists() ? devSnap.data() : {};
     account = {
       uid: user.uid, email: email,
-      role: (dev.role==="dev" || dev.role==="tester") ? dev.role : null,
+      operator: dev.role==="dev",
       items: Array.isArray(ent.items) ? ent.items.map(String) : [],
       membershipUntil: toMillis(ent.membershipUntil),
       wallet: readWallet(walletSnap && walletSnap.exists() ? walletSnap.data() : null)
@@ -1313,37 +1314,29 @@ var CARD_THEMES = [
   { id:"gold", name:"로얄 골드", member:true, skin:"board-skin-gold" },
   { id:"galaxy", name:"갤럭시", member:true, skin:"board-skin-galaxy" }
 ];
-// Roles come from devAccounts/{gmail} (console-only); membership and bought items from
-// entitlements/{uid}. ?nodev previews the game as an ordinary player.
-function previewAsPlayer(){ return /[?&]nodev\b/.test(location.search); }
-function accountRole(){
-  if(previewAsPlayer()) return null;
-  return account ? account.role : null;
-}
+// Membership and bought items come from wallets/{uid} and entitlements/{uid}, for every account alike.
 // Test period (until the official launch): every item is free to use. Achievement and paid
 // designations stay as they are; set this to false at launch.
 var OPEN_TEST = false;
 // Items handed out by mail (e.g. the alpha-tester title) stay locked even in the test period.
 function preset_isMailOnly(p){ return !!(p && p.mail); }
-function isDevAccount(){ return accountRole()==="dev"; }
-// Developer and tester accounts both get every item, VIP and Grand Master.
-function isSpecialAccount(){ var r = accountRole(); return r==="dev" || r==="tester"; }
+// The operator tools are not part of the game. Until the HQ console takes over they open on their
+// own address (?ops), for the operator's account only; the security rules check that account again.
+function isOperator(){ return OPERATOR_PAGE && !!(account && account.operator); }
 function hasMembership(){
-  if(isSpecialAccount()) return true;
   if(!account) return false;
   if(account.wallet && account.wallet.membershipUntil > Date.now()) return true;
-  return !previewAsPlayer() && account.membershipUntil > Date.now();
+  return account.membershipUntil > Date.now();
 }
 function ownsItem(kind, id){
   if(!account) return false;
   var key = kind+":"+id;
   if(account.wallet && account.wallet.items.indexOf(key)!==-1) return true;
-  return !previewAsPlayer() && account.items.indexOf(key)!==-1;
+  return account.items.indexOf(key)!==-1;
 }
 function isThemeOwned(theme){
   if(!theme) return false;
   if(OPEN_TEST) return true;
-  if(isSpecialAccount()) return true;
   var special = specialItemOwned("theme", theme);
   return special===null ? true : special;
 }
@@ -1356,7 +1349,6 @@ function grandMasterProgress(unlocks){
   return { done:done, total:UNLOCK_MILESTONES.length };
 }
 function isGrandMaster(unlocks){
-  if(isSpecialAccount()) return true;
   var p = grandMasterProgress(unlocks);
   return p.done>=p.total;
 }
@@ -1552,10 +1544,10 @@ function isEventItem(kind, name){ var p = presetByName(kind, name); return !!(p 
 function isPaidItem(kind, name){ var p = presetByName(kind, name); return !!(p && p.paid); }
 function isMemberItem(kind, name){ var p = presetByName(kind, name); return !!(p && p.member); }
 function isGrandMasterItem(kind, name){ var p = presetByName(kind, name); return !!(p && p.gm); }
-// Items no achievement grants: events (special accounts only until events run), member
+// Items no achievement grants: events (handed out by mail or by the operator), member
 // items (membership) and paid items (membership or bought in entitlements.items).
 function specialItemOwned(kind, p){
-  if(p.event) return isSpecialAccount();
+  if(p.event) return ownsItem(kind, p.id || p.name);
   if(p.member) return hasMembership();
   if(p.paid) return hasMembership() || ownsItem(kind, p.id || p.name);
   return null;
@@ -1575,7 +1567,6 @@ function isAvatarUnlocked(name, unlocks){
   if(!ch) return false;
   if(unlocks.indexOf("mail:avatar:"+name)!==-1) return true;
   if(OPEN_TEST && !preset_isMailOnly(ch)) return true;
-  if(isSpecialAccount()) return true;
   var special = specialItemOwned("avatar", ch);
   if(special!==null) return special;
   if(UNLOCK_STARTER_AVATARS.indexOf(name)!==-1) return true;
@@ -1588,7 +1579,6 @@ function isPatternUnlocked(id, unlocks){
   if(!preset) return false;
   if(unlocks.indexOf("mail:pattern:"+id)!==-1) return true;
   if(OPEN_TEST && !preset_isMailOnly(preset)) return true;
-  if(isSpecialAccount()) return true;
   var special = specialItemOwned("pattern", preset);
   if(special!==null) return special;
   if(preset.gm) return isGrandMaster(unlocks);
@@ -1601,9 +1591,8 @@ function isTitleUnlocked(id, unlocks){
   for(var i=0;i<TITLE_PRESETS.length;i++){ if(TITLE_PRESETS[i].id===id){ preset=TITLE_PRESETS[i]; break; } }
   if(!preset) return false;
   if(unlocks.indexOf("mail:title:"+preset.id)!==-1) return true;
-  if(preset.mail) return isSpecialAccount();
+  if(preset.mail) return ownsItem("title", preset.id);
   if(OPEN_TEST && !preset_isMailOnly(preset)) return true;
-  if(isSpecialAccount()) return true;
   if(preset.gm) return isGrandMaster(unlocks);
   var m = findMilestoneByLabel("title", preset.name);
   return m ? unlocks.indexOf(m.id)!==-1 : false;
@@ -1614,7 +1603,6 @@ function isBorderUnlocked(id, unlocks){
   if(!preset) return false;
   if(unlocks.indexOf("mail:border:"+id)!==-1) return true;
   if(OPEN_TEST && !preset_isMailOnly(preset)) return true;
-  if(isSpecialAccount()) return true;
   var special = specialItemOwned("border", preset);
   if(special!==null) return special;
   if(preset.gm) return isGrandMaster(unlocks);
@@ -5101,7 +5089,7 @@ function payLastSeasonRewards(btn){
 function renderSeasonPayoutButton(){
   var old = $("daily-payout-btn");
   if(old) old.remove();
-  if(!isDevAccount() || !fbDb) return;
+  if(!isOperator() || !fbDb) return;
   var btn = el("button","btn daily-payout","🎁 지난 시즌 보상 지급");
   btn.id = "daily-payout-btn";
   $("screen-daily").querySelector(".scr-body").appendChild(btn);
@@ -5115,8 +5103,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".coin-pill"), function(p
 });
 renderCoinPills();
 // Friends, invites and mail start once the account is in (after this script has run).
-setTimeout(function(){ startCoinStore(); startSocial(); startNoticeBanner(); selfCheckReport(); loadMyRank().then(function(){ if(typeof renderStartMe==="function") renderStartMe(); }); $("start-side").classList.remove("hidden"); $("op-btn").classList.toggle("hidden", !isDevAccount()); }, 0);
-$("op-btn").addEventListener("click", function(){ sfxSelect(); openOperatorModal(); });
+setTimeout(function(){ startCoinStore(); startSocial(); startNoticeBanner(); selfCheckReport(); loadMyRank().then(function(){ if(typeof renderStartMe==="function") renderStartMe(); }); $("start-side").classList.remove("hidden"); if(isOperator()) openOperatorModal(); }, 0);
 claimAttendance().then(function(r){
   renderCoinPills();
   if(!r) return;
@@ -7550,7 +7537,7 @@ function renderCollectionScreen(){
     }
     // How to get / price shows in a bubble on hover or tap, so the grid stays clean.
     var tipText = collectionItemDetailText(tab, it.name);
-    // Owned without the achievement (special accounts): describe the condition, not the progress.
+    // Owned without the achievement (handed out): describe the condition, not the progress.
     if(it.unlocked && / (미완료|남음)$/.test(tipText)) tipText = tipText.replace(/ (미완료|남음)$/,"");
     if(tipText){
       card.addEventListener("mouseenter", function(){ showCollTip(card, tipText); });

@@ -154,15 +154,8 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .start-me{flex:0 1 auto;min-width:0;padding-top:5px;cursor:pointer;}
 .start-me .name-tag-lv{position:absolute;left:20px;top:calc(100% - 4px);padding:2px 6px 1px;border:2px solid #1A1423;border-radius:3px;background:#fff;color:var(--band,#5F586B);font-size:13px;}
 .top-cluster{flex:none;display:flex;align-items:flex-start;gap:10px;}
-/* room for the nickname: the operator button is one more, and small phones have less */
+/* room for the nickname: small phones have less */
 @media (max-width:389px){.top-cluster{gap:6px;}}
-.top-cluster:has(#op-btn:not(.hidden)){gap:5px;}
-.top-cluster:has(#op-btn:not(.hidden)) .rd.s{min-width:34px;font-size:11.5px;}
-.top-cluster:has(#op-btn:not(.hidden)) .rd.s > b{width:33px;height:33px;}
-.top-cluster:has(#op-btn:not(.hidden)) .coin-pill{gap:5px;height:33px;font-size:23px;}
-.top-cluster:has(#op-btn:not(.hidden)) .coin-pill.long{font-size:21px;}
-.top-cluster:has(#op-btn:not(.hidden)) .coin-pill.longer{gap:4px;font-size:18px;}
-.top-cluster:has(#op-btn:not(.hidden)) .coin-pill .coin-ico{width:33px;height:33px;}
 @media (max-width:359px){
   .top-cluster{gap:5px;}
   .top-cluster .rd.s{min-width:34px;font-size:11.5px;}

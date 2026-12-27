@@ -56,7 +56,7 @@ const g = (code) => ev(`window.__g(${JSON.stringify(code)})`);
 const until = async (e, ms = 15000) => { for (const t = Date.now(); Date.now() - t < ms; await sleep(100)) if (await ev(e)) return true; errors.push("never came: " + e.slice(0, 90)); };
 const click = async (sel, wait = 350) => { if (!await ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(e)e.click();return !!e})()`)) errors.push("nothing to press: " + sel); await sleep(wait); };
 const shot = async (name) => { const { data } = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(join(OUT, name + ".png"), Buffer.from(data, "base64")); console.log(which, name); };
-const open = async () => { await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/?guest&nodev=1` }); await sleep(500); await until('!!window.__g&&!document.querySelector("#login-gate:not(.hidden)")'); await ev("document.fonts.ready.then(()=>1)"); await sleep(900); };
+const open = async () => { await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/?guest` }); await sleep(500); await until('!!window.__g&&!document.querySelector("#login-gate:not(.hidden)")'); await ev("document.fonts.ready.then(()=>1)"); await sleep(900); };
 
 // A game against `ai` seats, stopped at my turn.
 async function game(ai) {
