@@ -9,26 +9,46 @@ import { K, W, T, R, B, FAR, f1, pt, poly, P, line, ink, at, dot, star, spark, f
 /* ---------- basic ---------- */
 add("basic", { title: "#6B6475", lvPlate: "" }, "");
 
-/* ---------- achievements: matt plate, one drawn thing ---------- */
+/* ---------- achievements: matt plate, one drawn thing that moves a little (keyframes in the tail) ---------- */
+// painted in the whole box of .td-a, so that at rest not one pixel differs from a plate drawn in one go
+const still = (id, el, at, anim, body, more = "") => piece(id, el, 0, at, anim, body, { more: ";left:9px;width:auto" + more });
 add("sprout", { title: "#3F6B1E", pad: 0 }, plate(RECT, "#EEFAD2", P(`M${FAR} 25.500H-60C-52 23.500 -44 27 -34 25.500S-14 24 -6 26S4 25 10 25V34H${FAR}Z`, "#A8643A"))
-  + P("M-27 1.500C-25 -3.500 -8 -3.500 -6 1.500Z", "#A8643A", ink(2)) + line("M-16.500 -2V-5", K, 5) + line("M-16.500 -1.500V-5", "#17B26A", 2)
-  + P("M-16.500 -4C-25 -2.500 -29.500 -6 -29.500 -10.700C-22 -11.500 -16.500 -9.500 -16.500 -4Z", "#5FD98F", ink(2)) + P("M-16.500 -4C-16.500 -9.500 -11 -11.500 -3.500 -10.700C-3.500 -6 -8 -2.500 -16.500 -4Z", "#17B26A", ink(2)));
+  + P("M-27 1.500C-25 -3.500 -8 -3.500 -6 1.500Z", "#A8643A", ink(2)));
+// the sprout ducks and shoots up, its leaves flap once
+still("sprout", "td-c", [-16.5, .5], "tag-sprout 4.6s infinite", line("M-16.500 -2V-5", K, 5) + line("M-16.500 -1.500V-5", "#17B26A", 2));
+piece("sprout", "td-c::before", 0, [-16.5, -4], "tag-leaf 4.6s infinite", P("M-16.500 -4C-25 -2.500 -29.500 -6 -29.500 -10.700C-22 -11.500 -16.500 -9.500 -16.500 -4Z", "#5FD98F", ink(2)), { more: ";--a:1" });
+piece("sprout", "td-c::after", 0, [-16.5, -4], "tag-leaf 4.6s infinite", P("M-16.500 -4C-16.500 -9.500 -11 -11.500 -3.500 -10.700C-3.500 -6 -8 -2.500 -16.500 -4Z", "#17B26A", ink(2)), { more: ";--a:-1" });
 
 { const fla = (x, y, kx, k) => { const q = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${f1(x + a * kx)} ${f1(y + b * k)}`); return P(q("M-12 0C-17 -13 -8 -18 -9 -28C-3 -26 0 -22 0 -18C4 -23 4 -31 1 -38C14 -30 19 -12 12 0Z"), "#FF3B30", ink(2)) + P(q("M-7 0C-10 -10 -4 -14 -4 -21C0 -18 1 -14 1 -12C4 -14 5 -18 4 -23C11 -16 12 -6 8 0Z"), "#FFD400"); };
-  add("flame", { title: "#C2261B", lvPlate: "" }, fla(-44, 2, .42, .27) + fla(-11.5, 2, .42, .26) + fla(-34, 2, .48, .31) + fla(-21.5, 2, .54, .333) + plate(RECT, W, band(25.5, "#FF3B30"))); }
+  add("flame", { title: "#C2261B", lvPlate: "" }, plate(RECT, W, band(25.5, "#FF3B30")));
+  // the flames stand behind the plate and flare up two by two
+  still("flame", "td-c", [0, 0], "", "", ";z-index:-2");
+  piece("flame", "td-c::before", 0, [-28, 6], "tag-blaze 3.8s infinite", fla(-44, 2, .42, .27) + fla(-11.5, 2, .42, .26));
+  piece("flame", "td-c::after", 0, [-28, 6], "tag-blaze 3.8s .22s infinite", fla(-34, 2, .48, .31) + fla(-21.5, 2, .54, .333)); }
 
-add("chrome", { title: "#3C4A5E", pad: 17 }, plate(RECT, "#F6FAFD", P(`M${FAR} 14H20V18H${FAR}Z`, "#AEBCCD") + band(18, "#D5DFEA") + P("M-34 34L-20 -2H-14L-28 34ZM-24 34L-10 -2H-8L-22 34Z", W))
-  + P(poly([0, 1, 2, 3, 4, 5].map((i) => pt(-3, 3.5, 11.5, 12 + 60 * i))), "#C3CEDB", ink(2.2)) + P(poly([[...pt(-3, 3.5, 11.5, 12)], [...pt(-3, 3.5, 11.5, 72)], [...pt(-3, 3.5, 11.5, 132)], [-3, 3.5]]), "#8FA0B5") + line(poly([0, 1, 2, 3, 4, 5].map((i) => pt(-3, 3.5, 11.5, 12 + 60 * i))), K, 2.2) + dot(-3, 3.5, 5, K) + line("M-5 6A3.500 3.500 0 0 1 -1 0.500", "#F6FAFD", 1.4) + line("M-11 0L-8 -5", W, 2) + dot(-7.5, 24, 2, "#8FA0B5", 1.6));
+add("chrome", { title: "#3C4A5E", pad: 17 }, plate(RECT, "#F6FAFD", P(`M${FAR} 14H20V18H${FAR}Z`, "#AEBCCD") + band(18, "#D5DFEA") + P("M-34 34L-20 -2H-14L-28 34ZM-24 34L-10 -2H-8L-22 34Z", W)) + dot(-7.5, 24, 2, "#8FA0B5", 1.6));
+shine("chrome", RECT, 5, { bar: bar(BAR, "#8FD0FF", .7) });
+// the nut backs off a little, then screws itself tight
+still("chrome", "td-c", [-3, 3.5], `tag-nut ${TT}`, P(poly([0, 1, 2, 3, 4, 5].map((i) => pt(-3, 3.5, 11.5, 12 + 60 * i))), "#C3CEDB", ink(2.2)) + P(poly([[...pt(-3, 3.5, 11.5, 12)], [...pt(-3, 3.5, 11.5, 72)], [...pt(-3, 3.5, 11.5, 132)], [-3, 3.5]]), "#8FA0B5") + line(poly([0, 1, 2, 3, 4, 5].map((i) => pt(-3, 3.5, 11.5, 12 + 60 * i))), K, 2.2) + dot(-3, 3.5, 5, K) + line("M-5 6A3.500 3.500 0 0 1 -1 0.500", "#F6FAFD", 1.4) + line("M-11 0L-8 -5", W, 2));
 
 { const tufts = (w, c) => line(`M-3 0H${FAR}`, c, w, 'stroke-dasharray="0 11"') + line("M-.500 11V24", c, w, 'stroke-dasharray="0 11"');
-  add("mane", { halo: "#FFD25A", title: "#7A3B0A", pad: 0 }, `<g transform="translate(2.2 2.2)">${line("M-.500 0V24", K, 15, 'stroke-dasharray="0 11"')}</g>` + tufts(17, K) + tufts(12.4, "#FF9A2E") + line(`M-1 1H${FAR}`, "#E2660A", 6, 'stroke-dasharray="0 11"') + plate(RECT, "#FFD25A", band(25.5, "#F2A93A")) + line("M-6.500 -3.500L-4 -5M-17.500 -3.500L-15 -5M-28.500 -3.500L-26 -5M-39.500 -3.500L-37 -5M-50.500 -3.500L-48 -5", "#FFD9A8", 1.8)); }
+  add("mane", { halo: "#FFD25A", title: "#7A3B0A", pad: 0 }, plate(RECT, "#FFD25A", band(25.5, "#F2A93A")));
+  // the lion bristles its mane and shakes it down again
+  still("mane", "td-c", [0, 16], "tag-mane 4.8s infinite", `<g transform="translate(2.2 2.2)">${line("M-.500 0V24", K, 15, 'stroke-dasharray="0 11"')}</g>` + tufts(17, K) + tufts(12.4, "#FF9A2E") + line(`M-1 1H${FAR}`, "#E2660A", 6, 'stroke-dasharray="0 11"') + line("M-6.500 -3.500L-4 -5M-17.500 -3.500L-15 -5M-28.500 -3.500L-26 -5M-39.500 -3.500L-37 -5M-50.500 -3.500L-48 -5", "#FFD9A8", 1.8), ";z-index:-2"); }
 
 add("crystal", { title: "#5A3AA0", pad: 21 }, plate(RECT, "#EFE4FF", band(25.5, "#C9A9FF"))
-  + P("M-15 15H4L7 23H-18Z", "#FFC21A", ink(2.2)) + P("M-2 16H3.300L5.600 22H-1Z", "#E09A00") + dot(-5.5, 4.5, 12.5, "#8B5BFF", 2.2) + P("M4.500 -2A11.400 11.400 0 0 1 -13.500 12.600C-5 13 3 8 4.500 -2Z", "#6A3BE0") + P("M-16.500 6C-12 2 -9 10 -4 7S2 6 5 8C2 14.500 -4 16.500 -9 15.300C-13 14 -16 11 -16.500 6Z", "#FF6FB0") + at(-4.5, 3.5, 8, P(star(5.6), "#FFD400", ink(1.7))) + line("M-14 .5L-11 -4", W, 2.4) + dot(-5.5, 4.5, 12.5, "none", 2.2));
+  + P("M-15 15H4L7 23H-18Z", "#FFC21A", ink(2.2)) + P("M-2 16H3.300L5.600 22H-1Z", "#E09A00") + dot(-5.5, 4.5, 12.5, "#8B5BFF", 2.2) + P("M4.500 -2A11.400 11.400 0 0 1 -13.500 12.600C-5 13 3 8 4.500 -2Z", "#6A3BE0"));
+// the mist rolls in the glass, the star in it turns over
+still("crystal", "td-b", [-5.5, 4.5], "tag-mist 4.8s infinite", P("M-16.500 6C-12 2 -9 10 -4 7S2 6 5 8C2 14.500 -4 16.500 -9 15.300C-13 14 -16 11 -16.500 6Z", "#FF6FB0"));
+still("crystal", "td-c", [-5.5, 4.5], "", line("M-14 .5L-11 -4", W, 2.4) + dot(-5.5, 4.5, 12.5, "none", 2.2));
+piece("crystal", "td-c::after", 0, [-4.5, 3.5], "tag-omen 4.8s infinite", at(-4.5, 3.5, 8, P(star(5.6), "#FFD400", ink(1.7))));
 
-add("trophy", { text: W, title: "#FFE27A", pad: 25 }, plate(RECT, "#0A7A45", band(25.5, "#075C33"))
-  + line("M-14 -5H-19C-19 2 -16 4 -12 4M4 -5H9C9 2 6 4 2 4", K, 5.4) + line("M-14 -5H-19C-19 2 -16 4 -12 4M4 -5H9C9 2 6 4 2 4", "#FFC21A", 1.8)
-  + P("M-9 9H-1V17H-9Z", "#E09A00", ink(2)) + P("M-13 16.500H3V23H-13Z", "#FF3B30", ink(2.2)) + P("M-15 -10H5V-1C5 7 0 11.500 -5 11.500S-15 7 -15 -1Z", "#FFD400", ink(2.2)) + P("M1 -9H4V-1C4 6 0 10.300 -5 10.400C-1 8 1 3 1 -9Z", "#F2A900") + at(-5.5, 0, 0, P(star(4.8), W, ink(1.5))) + line("M-12 -6.500V-3", W, 2));
+add("trophy", { text: W, title: "#FFE27A", pad: 25 }, plate(RECT, "#0A7A45", band(25.5, "#075C33")));
+// the cup is held up left and right over its foot, a glint jumps off the rim
+still("trophy", "td-b", [-5, 17], "tag-cup 4.8s infinite", line("M-14 -5H-19C-19 2 -16 4 -12 4M4 -5H9C9 2 6 4 2 4", K, 5.4) + line("M-14 -5H-19C-19 2 -16 4 -12 4M4 -5H9C9 2 6 4 2 4", "#FFC21A", 1.8)
+  + P("M-9 9H-1V17H-9Z", "#E09A00", ink(2)) + P("M-15 -10H5V-1C5 7 0 11.500 -5 11.500S-15 7 -15 -1Z", "#FFD400", ink(2.2)) + P("M1 -9H4V-1C4 6 0 10.300 -5 10.400C-1 8 1 3 1 -9Z", "#F2A900") + at(-5.5, 0, 0, P(star(4.8), W, ink(1.5))) + line("M-12 -6.500V-3", W, 2));
+still("trophy", "td-c", [-5, 20], "", P("M-13 16.500H3V23H-13Z", "#FF3B30", ink(2.2)));
+piece("trophy", "td-c::after", 0, [4.5, -7], "tag-rim 4.8s infinite", glint(4.5, -7, 6.2), { more: ";opacity:0" });
 
 /* ---------- 레전드 grade: gold foil and a sun with short round flames ---------- */
 { const tongue = P("M-3.800 1C-5 -2.500 -2.500 -3.500 -.500 -6.500C2.500 -5 5 -2 3.800 1Z", GOLD, `${ink(1.9)} id="t"`), turn = (a, k) => { const [x, y] = pt(-5, 4.5, 8.4, a); return `transform="translate(${x} ${y}) rotate(${a + 90})${k !== 1 ? ` scale(${k})` : ""}"`; };
@@ -155,5 +175,15 @@ const tail = `
 .offscreen .name-tag i::before,.offscreen .name-tag i::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){.name-tag i,.name-tag i::before,.name-tag i::after{animation:none!important}}
 html:is(.low-power,.fx-rest) .name-tag i,html:is(.low-power,.fx-rest) .name-tag i::before,html:is(.low-power,.fx-rest) .name-tag i::after{animation:none!important}
+/* achievements: 4 to 5 seconds a round, early in it and then still */
+@keyframes tag-sprout{0%,8%,52%,100%{transform:none}15%{transform:scale(1.12,.55)}22%{transform:scale(.92,1.28)}29%{transform:scale(1.05,.92) rotate(-7deg)}37%{transform:rotate(6deg)}45%{transform:rotate(-3deg)}}
+@keyframes tag-leaf{0%,8%,56%,100%{transform:none}15%{transform:rotate(calc(var(--a)*16deg))}23%{transform:rotate(calc(var(--a)*-24deg))}31%{transform:rotate(calc(var(--a)*14deg))}39%{transform:rotate(calc(var(--a)*-12deg))}48%{transform:rotate(calc(var(--a)*5deg))}}
+@keyframes tag-blaze{0%,6%,60%,100%{transform:none}13%{transform:skewX(-10deg) scaleY(1.24)}21%{transform:skewX(9deg) scaleY(.86)}29%{transform:skewX(-7deg) scaleY(1.2)}38%{transform:skewX(8deg) scaleY(.92)}48%{transform:skewX(-4deg) scaleY(1.1)}}
+@keyframes tag-nut{0%,26%{transform:none}33%{transform:rotate(-36deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}56%{transform:rotate(372deg)}62%,100%{transform:rotate(360deg)}}
+@keyframes tag-mane{0%,10%,54%,100%{transform:none}17%{transform:translate(3px,-3.5px)}23%{transform:translate(-1.5px,-3px)}29%{transform:translate(3px,-3px)}35%{transform:translate(-1px,-2.5px)}41%{transform:translate(2px,-1.5px)}47%{transform:translate(-.5px,1px)}}
+@keyframes tag-mist{0%,8%,60%,100%{transform:none}20%{transform:rotate(-24deg)}34%{transform:rotate(20deg)}48%{transform:rotate(-9deg)}}
+@keyframes tag-omen{0%,18%{transform:none;animation-timing-function:ease-in}30%{transform:rotate(-190deg) scale(.55);animation-timing-function:ease-out}42%{transform:rotate(-360deg) scale(1.4)}50%{transform:rotate(-360deg) scale(.92)}57%,100%{transform:rotate(-360deg)}}
+@keyframes tag-cup{0%,8%,56%,100%{transform:none}16%{transform:rotate(-13deg)}26%{transform:rotate(12deg)}36%{transform:rotate(-8deg)}46%{transform:rotate(4deg)}}
+@keyframes tag-rim{0%,34%{opacity:0;transform:scale(0) rotate(-40deg)}42%{opacity:1;transform:scale(1.15)}50%{opacity:1;transform:scale(.85) rotate(15deg)}58%,100%{opacity:0;transform:scale(0) rotate(45deg)}}
 `;
 emit("borders", head, tail);
