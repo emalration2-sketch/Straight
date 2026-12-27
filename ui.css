@@ -826,3 +826,74 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
   .bf-boom,.card.blown,.hit-lines,.hit-pop{opacity:0;}
   .win-rain{display:none;}
 }
+
+/* ---------- 14. Readability ----------
+   Comes last on purpose: it sets the final line weights and shadows for everything above.
+   One line weight of 2px; the black drop only under things that can be pressed, a warm one (--drop)
+   under the rest; plain ground behind the cards. The ink and the colours are never lowered. */
+html.board-skin-midnight,.board-skin-midnight{--drop:#EDBE77;}
+:root{--drop:color-mix(in srgb,var(--shade) 55%,transparent);}
+
+/* line weights */
+.btn,.rd > b,.rd.s > b,.mode-btn,.setup-block,.count-btn,#join-code-input,.order-row,.tt-name:not(.jag),.rulebook-panel,.opponent-card,.score-area,.game-wrap > .status-panel,.floor-hint,.bank-hint,.ready-tag,.win-plate,.emoji-picker-panel,.prism-intro,.surrender-pop,.modal-box,.login-inapp,.login-nick,.login-consent,.notice-banner,.coll-stage-table,.coll-item,.theme-thumb,.coll-tip,.nickname-input{border-width:2px;}
+.btn.primary.big::before{border-width:2.5px;}
+.tag-plate,.opponents-row.many .pg,.win-rank li,.start-me .name-tag-lv{border-width:1.75px;}
+.mode-ico{border-right-width:2px;}
+.board-row{border-width:2px 0;}
+.ready-band{border-width:2.5px 0;}
+.slot{border-width:1.5px;}
+
+/* drops */
+.card-sh{transform:translate(2.6px,2.6px);}
+.card.tiny .card-sh,.card.opp .card-sh{transform:translate(1.5px,1.5px);opacity:.22;}
+.card.hand.selected .card-sh,.card.hand.joker-armed .card-sh{transform:translate(5px,5px);}
+.floor-board .card.disabled .card-sh{opacity:.22;}
+.btn{box-shadow:2.5px 2.5px 0 var(--shade);}
+.btn.primary.big::before{box-shadow:4px 4px 0 var(--shade);}
+.btn.exchange-big,.mode-btn{box-shadow:3px 3px 0 var(--shade);}
+.rd > b{box-shadow:3px 3px 0 var(--shade);}
+.rd.s > b{box-shadow:2px 2px 0 var(--shade);}
+.tag-plate{box-shadow:none;}
+.start-me .tag-plate{box-shadow:2px 2px 0 var(--shade);}
+.opponent-card,.score-area,.game-wrap > .status-panel,.setup-block,.order-row,.coll-stage-table,.tt-name:not(.jag){box-shadow:3px 3px 0 var(--drop);}
+.coll-item{box-shadow:2.5px 2.5px 0 var(--drop);}
+.modal-box,.prism-intro,.surrender-pop,.rulebook-panel{box-shadow:5px 5px 0 #1A1423;}
+.opponent-card.active{box-shadow:0 0 0 3px var(--sel),0 0 0 4.5px var(--line);}
+.coll-item.equipped,.coll-item.trying{box-shadow:0 0 0 3px var(--sel),0 0 0 4.5px var(--line);}
+
+html.board-skin-midnight .game-wrap > .status-panel{box-shadow:3px 3px 0 #5CBDEB;}
+
+/* the table */
+.jag::before{inset:0 -2px;}
+.jag::after{inset:2.4px .6px;}
+.tt-clock circle:first-child{stroke-width:2;}
+.floor-board{gap:12px 10px;}
+.floor-board .card.disabled .card-veil{opacity:.6;}
+.coll-stage-table,:root .coll-stage-table.board-skin-midnight,html.board-skin-midnight #screen-collection .coll-stage-table{background:radial-gradient(circle at 25% 25%,#FFC400 1.6px,transparent 2px) 0 0/13px 13px,#FFD92E;}
+.hand-actions .act-cancel{font:900 15px/1.28 var(--body);}
+.rb-in b{-webkit-text-stroke-width:4.5px;}
+
+/* results */
+.win-stage{background:radial-gradient(circle at 25% 25%,rgba(255,255,255,.2) 2.2px,transparent 2.7px) 0 0/15px 15px,var(--red);}
+.win-rank li,.win-acts .btn.primary.big::before{outline:0;}
+.win-rank li{border-color:transparent;}
+.win-plate{box-shadow:4px 4px 0 #1A1423;}
+
+/* collection */
+.coll-tabs{border-bottom-width:2px;}
+.coll-tab{font:900 14.5px/1 var(--body);}
+.coll-tab.primary{font-size:16px;}
+.coll-item.locked::before{right:-6px;top:-7px;width:23px;height:23px;background-size:13px;}
+.coll-item.equipped::after{right:-8px;top:-9px;width:25px;height:25px;border-width:2px;}
+
+/* mother-of-pearl: the full picture on the main screen, plain lacquer behind the hand */
+html.board-skin-nacre #screen-game{background:url("art/bg/nacre-calm.svg") center/cover no-repeat,#14100E;}
+.coll-event-strip{border-width:2px;row-gap:14px;}
+.tab-border .coll-event-item{min-height:50px;}
+/* sign-in: the words sit in one box, not on the slanted picture */
+.login-gate:not(.loading) .login-card{max-width:350px;padding:20px 16px 16px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);box-shadow:5px 5px 0 #1A1423;}
+.login-gate:not(.loading) .login-logo{width:min(290px,72vw);margin-bottom:4px;}
+.login-gate:not(.loading) :is(.login-msg,.login-guest p,.login-card > .legal-links,.login-card > .legal-links a){color:var(--muted);}
+.login-gate:not(.loading) :is(.login-inapp,.login-nick,.login-consent){padding:0;border:0;background:none;box-shadow:none;}
+
+@media (max-width:359px){.coll-tab{font-size:13.5px;}.coll-tab.primary{font-size:14.5px;}}

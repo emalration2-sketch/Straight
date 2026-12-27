@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 
 const K = "#1A1423", W = "#fff", f1 = (n) => +n.toFixed(2);
 // caps and joins are round everywhere: the symbol sets them once
-const S = `stroke="${K}" stroke-width="3"`;
+const S = `stroke="${K}" stroke-width="2"`;
 const s2 = (w) => `stroke="${K}" stroke-width="${w}"`;
 const HOLO = "url(#b-holo-s)", GOLD = "url(#b-gold-s)";
 const pt = (cx, cy, r, a) => { const t = a * Math.PI / 180; return [f1(cx + r * Math.cos(t)), f1(cy + r * Math.sin(t))]; };
@@ -39,7 +39,7 @@ const strokes = (w, body) => ({ attr: `fill="none" stroke="currentColor" stroke-
 
 /* ---------- basic: two or three flat colours, no ink inside ---------- */
 { const bars = [6, 21.5, 37, 52.5].map((x) => `<rect x="${x}" width="8" height="92"/>`).join("");
-  add("stripe", base("#FF3B30") + `<g fill="${W}">${bars}</g>`, bars); }
+  add("stripe", base("#FF3B30") + `<g fill="#D9221B">${bars}</g><rect x="5.500" y="5.500" width="55" height="81" rx="3.500" fill="none" stroke="#fff" stroke-width="2.400"/>`, bars); }
 
 { const hw = 11, hh = 92 / 6, cells = [], alt = [], dash = [];
   for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) cells.push(poly([[11 + 22 * i, 2 * hh * j], [22 + 22 * i, hh + 2 * hh * j], [11 + 22 * i, 2 * hh * (j + 1)], [22 * i, hh + 2 * hh * j]]));

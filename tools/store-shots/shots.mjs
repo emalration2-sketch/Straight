@@ -80,7 +80,8 @@ const table = ({ colors, prisms, seats, floor, hand, mine, log }) => g(`(functio
   function all(a){ return a.map(take); }
   P[me].hand=all(${JSON.stringify(hand)}); P[me].score=all(${JSON.stringify(mine)}); state.floor=all(${JSON.stringify(floor)});
   var others=${JSON.stringify(seats)}, k=0;
-  P.forEach(function(p,i){ if(i===me) return; var o=others[k++]; p.score=all(o.score); p.hand=deck.splice(0,o.cards); });
+  P.forEach(function(p,i){ if(i!==me) p.score=all(others[k++].score); });
+  k=0; P.forEach(function(p,i){ if(i!==me) p.hand=deck.splice(0,others[k++].cards); });
   state.centerDeck=deck; state.log=[]; clearSelectionState();
   var names=P.map(function(p){return logName(p)}), opp=names.filter(function(n,i){return i!==me});
   ${JSON.stringify(log)}.forEach(function(l){ pushLog(l.replace("%1",josa(opp[0],"이","가")).replace("%2",josa(opp[1]||opp[0],"이","가")).replace("%me",josa(names[me],"이","가"))); });
@@ -102,12 +103,12 @@ await shot(process.env.TAB ? "tab-" + process.env.TAB : "06-collection-patterns"
 
 await game(2);
 await table({ colors: ["b", "p", "g"], prisms: [8, 5], floor: ["b4", "p6", "g3", "b7", "p9", "*8", "g10", "b2"], hand: ["b7", "p3", "g6", "pA", "b9"], mine: ["b3", "b5", "b6", "p4", "g2"],
-  seats: [{ score: ["p5", "p7", "g4"], cards: 5 }, { score: ["g7", "g8", "g9", "b8"], cards: 4 }], log: ["%1 중앙 덱에서 2장을 뽑고 턴을 마쳤습니다.", "%2 초록 9로 바닥의 초록 8을 가져왔습니다!"] });
+  seats: [{ score: ["p5", "p7", "g4"], cards: 5 }, { score: ["g7", "g8", "g9", "b8"], cards: 4 }], log: ["%1 중앙 덱에서 2장을 뽑고 턴을 마쳤습니다.", "%2 그린 9로 바닥의 그린 8을 가져왔습니다!"] });
 await sleep(300); await click("#hand-coins .card:not(.disabled)", 500); await shot("02-ai-match");
 
 await game(3);
 await table({ colors: ["b", "p", "g", "y"], prisms: [9, 4], floor: ["y5", "p8", "g2", "b10", "yA", "g7", "p3", "b6"], hand: ["B", "p7", "g5", "y8"], mine: ["p4", "p5", "p6", "y3", "gA"],
-  seats: [{ score: ["b3", "b4", "g8"], cards: 5 }, { score: ["y6", "y7", "*9", "g3"], cards: 4 }, { score: ["g4", "g6", "b8", "p2"], cards: 3 }], log: ["%2 중앙 덱에서 2장을 뽑고 턴을 마쳤습니다.", "%1 파랑 4로 바닥의 파랑 3을 가져왔습니다!"] });
+  seats: [{ score: ["b3", "b4", "g8"], cards: 5 }, { score: ["y6", "y7", "*9", "g3"], cards: 4 }, { score: ["g4", "g6", "b8", "p2"], cards: 3 }], log: ["%2 중앙 덱에서 2장을 뽑고 턴을 마쳤습니다.", "%1 블루 4로 바닥의 블루 3을 가져왔습니다!"] });
 await sleep(300); await click("#hand-coins .card", 700); await shot("03-bomb-card");
 
 // "레디!": I have just taken a card and the turn has passed on; the band is held at its fullest moment.

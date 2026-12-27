@@ -94,7 +94,7 @@ const need = [...new Set([...lib.match(/var EMOJI = \{([\s\S]*?)\};/)[1].matchAl
 const missing = need.filter((n) => !have.includes(n) && !I[n]), extra = Object.keys(I).filter((n) => !need.includes(n) || have.includes(n));
 if (missing.length || extra.length) throw new Error(`missing: ${missing} / extra: ${extra}`);
 const tidy = (s) => s.replace(/\d*\.\d+/g, (n) => String(+(+n).toFixed(2))).replaceAll(W, "#fff");
-const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${Object.entries(I).map(([n, b]) => tidy(`<symbol id="b-i-${n}" viewBox="0 0 40 40" overflow="visible"><g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">${b}</g></symbol>`)).join("")}</svg>`;
+const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${Object.entries(I).map(([n, b]) => tidy(`<symbol id="b-i-${n}" viewBox="0 0 40 40" overflow="visible"><g stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none">${b}</g></symbol>`)).join("")}</svg>`;
 if (/['\\]/.test(svg)) throw new Error("quote in svg");
 const out = fileURLToPath(new URL("../../art/icons.js", import.meta.url));
 writeFileSync(out, `document.body.insertAdjacentHTML("afterbegin", '${svg}');\n`);

@@ -21,11 +21,11 @@ window.Art = (function(){
     var prism = kind==="prism", joker = kind==="joker";
     return "<svg class=\"card-art\" viewBox=\"0 0 66 92\" aria-hidden=\"true\">"+
       "<rect class=\"card-sh\" width=\"66\" height=\"92\" rx=\"8\"/>"+
-      "<rect class=\"card-ring\" x=\"-3\" y=\"-3\" width=\"72\" height=\"98\" rx=\"10.5\" fill=\"none\" stroke-width=\"5\"/>"+
+      "<rect class=\"card-ring\" x=\"-3\" y=\"-3\" width=\"72\" height=\"98\" rx=\"10.5\" fill=\"none\" stroke-width=\"4.4\"/>"+
       (prism ? "<rect x=\"-1.5\" y=\"-1.5\" width=\"69\" height=\"95\" rx=\"9.5\" fill=\"#fff\" stroke=\""+INK+"\" stroke-width=\"1\"/>" : "")+
       "<g clip-path=\"url(#b-cc)\">"+inner+"</g>"+
-      "<rect x=\"1.5\" y=\"1.5\" width=\"63\" height=\"89\" rx=\"6.5\" fill=\"none\" stroke=\""+(joker ? "#fff" : INK)+"\" stroke-width=\"3\"/>"+
-      (joker ? "<rect x=\"-.5\" y=\"-.5\" width=\"67\" height=\"93\" rx=\"8.5\" fill=\"none\" stroke=\""+INK+"\" stroke-width=\"2\"/>" : "")+
+      "<rect x=\"1\" y=\"1\" width=\"64\" height=\"90\" rx=\"7\" fill=\"none\" stroke=\""+(joker ? "#fff" : INK)+"\" stroke-width=\"2\"/>"+
+      (joker ? "<rect x=\"-.5\" y=\"-.5\" width=\"67\" height=\"93\" rx=\"8.5\" fill=\"none\" stroke=\""+INK+"\" stroke-width=\"1.4\"/>" : "")+
       over+"<rect class=\"card-veil\" width=\"66\" height=\"92\" rx=\"8\" fill=\"#fff\"/></svg>";
   }
   var sweep = "<g class=\"card-sweep\"><path d=\"M-70 92L-30 0H-8L-48 92ZM-38 92L2 0H8L-32 92Z\" fill=\"#fff\"/></g>";
@@ -36,18 +36,18 @@ window.Art = (function(){
     var framed = pat && /paid|gm|event/.test(pat.grade||""), i = framed ? 9 : 6.5, inner, pips, glint;
     if(card.isPrism){
       inner = use("cf-x","width=\"66\" height=\"92\"")+(pat ? "<g opacity=\".2\">"+use("pf-"+pat.id,"fill=\""+INK+"\" color=\""+INK+"\"")+"</g>"+rim(pat.grade) : "");
-      pips = use("quad","x=\""+(framed ? 8.5 : 6.5)+"\" y=\""+(framed ? 8.5 : 6.5)+"\"")+use("quad","x=\""+(framed ? 41.3 : 43.3)+"\" y=\""+(framed ? 67.3 : 69.3)+"\"");
+      pips = use("quad","x=\""+(framed ? 8.5 : 6.5)+"\" y=\""+(framed ? 8.5 : 6.5)+"\"");
       glint = framed ? "M44 18.5L50 10M50.5 18.5L54 13.500" : "M47 16.5L54 6.5M54.5 16.5L58.5 10.5";
     } else {
       var s = SUITS[card.color] || SUITS.PINK;
-      inner = pat ? "<rect width=\"66\" height=\"92\" fill=\""+s.base+"\"/>"+use("pf-"+pat.id,"fill=\""+s.deep+"\" color=\""+s.deep+"\"")+rim(pat.grade)
+      inner = pat ? "<rect width=\"66\" height=\"92\" fill=\""+s.base+"\"/>"+"<g mask=\"url(#b-mid)\">"+use("pf-"+pat.id,"fill=\""+s.deep+"\" color=\""+s.deep+"\"")+"</g>"+rim(pat.grade)
                   : use("cf-"+s.key,"width=\"66\" height=\"92\"");
-      pips = "<g fill=\"#fff\" stroke=\""+INK+"\" stroke-width=\"8\">"+use(s.pip,"x=\""+i+"\" y=\""+i+"\" width=\"12\" height=\"12\"")+use(s.pip,"x=\""+(54-i)+"\" y=\""+(80-i)+"\" width=\"12\" height=\"12\"")+"</g>";
-      glint = framed ? "M27 20L34 10M34.5 20L38.5 14" : "M25 16.5L32 6.5M32.5 16.5L36.5 10.5";
+      pips = "<g fill=\"#fff\" stroke=\""+INK+"\" stroke-width=\"4.5\">"+use(s.pip,"x=\""+i+"\" y=\""+i+"\" width=\"13\" height=\"13\"")+"</g>";
+      glint = framed ? "M46 18L52 9.5M52.5 18L55.5 13.5" : "M49 15.5L55.5 6.5M55.5 15.5L59 10.5";
     }
     return frame(inner+(framed ? sweep : ""),
-      "<path d=\""+glint+"\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/>"+pips+
-      num(label, 33, label==="10" ? 63 : 64, label==="10" ? 45 : 52, card.isPrism ? 8 : 6.5), card.isPrism ? "prism" : "");
+      "<path d=\""+glint+"\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>"+pips+
+      num(label, 33, label==="10" ? 64 : 66, label==="10" ? 47 : 55, card.isPrism ? 5 : 4), card.isPrism ? "prism" : "");
   }
   function back(pat){
     return frame(use(pat ? "pt-"+pat.id : "bk","width=\"66\" height=\"92\"")+(pat && /paid|gm|event/.test(pat.grade||"") ? sweep : ""), "", "");
@@ -59,9 +59,9 @@ window.Art = (function(){
     return "<svg class=\"card-art\" viewBox=\"0 0 32 44\" aria-hidden=\"true\"><rect class=\"card-sh\" width=\"32\" height=\"44\" rx=\"5.5\"/>"+
       "<rect class=\"card-ring\" x=\"-2\" y=\"-2\" width=\"36\" height=\"48\" rx=\"7\" fill=\"none\" stroke-width=\"4\"/>"+
       "<g clip-path=\"url(#b-ccs)\">"+use(kind,"width=\"32\" height=\"44\"")+"</g>"+
-      "<rect x=\"1.5\" y=\"1.5\" width=\"29\" height=\"41\" rx=\"4\" fill=\"none\" stroke=\""+INK+"\" stroke-width=\"3\"/>"+
-      (special ? "" : num(label, 16, card.isPrism ? 25 : 24.5, label==="10" ? 21 : 23, 4.4)+
-        (s ? use(s.pip,"x=\"11.5\" y=\"29.5\" width=\"9\" height=\"9\" fill=\"#fff\" stroke=\""+INK+"\" stroke-width=\"8\"")
+      "<rect x=\".9\" y=\".9\" width=\"30.2\" height=\"42.2\" rx=\"4.6\" fill=\"none\" stroke=\""+INK+"\" stroke-width=\"1.8\"/>"+
+      (special ? "" : num(label, 16, card.isPrism ? 25 : 24.5, label==="10" ? 21 : 24, 2.4)+
+        (s ? use(s.pip,"x=\"11.5\" y=\"29.5\" width=\"9\" height=\"9\" fill=\"#fff\"")
            : "<g transform=\"translate(9.8 28) scale(.78)\">"+use("quad")+"</g>"))+
       "<rect class=\"card-veil\" width=\"32\" height=\"44\" rx=\"5.5\" fill=\"#fff\"/></svg>";
   }
@@ -74,7 +74,7 @@ window.Art = (function(){
     var top = use("logo","stroke=\""+INK+"\" stroke-width=\"10.5\" stroke-linejoin=\"miter\"");
     return "<svg class=\"logo\" viewBox=\"-14 -62 386 138\" stroke-linecap=\"square\" role=\"img\" aria-label=\"스트레이트!\">"+
       (plate ? top+use("logo-x","fill=\"#FF3B30\" stroke=\""+INK+"\" stroke-width=\"7\" paint-order=\"stroke\" stroke-linejoin=\"round\"")
-             : "<g transform=\"translate(6 6)\">"+layer(INK,18)+"</g>"+layer(INK,18)+layer("#fff",12)+top+use("logo-x","fill=\"#FF3B30\""))+"</svg>";
+             : "<g transform=\"translate(4 4)\">"+layer(INK,16)+"</g>"+layer(INK,16)+layer("#fff",12)+top+use("logo-x","fill=\"#FF3B30\""))+"</svg>";
   }
 
   // Emoji in the code are short names for our own icons: phones draw emoji differently, so every

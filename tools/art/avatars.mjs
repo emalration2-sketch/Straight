@@ -2,8 +2,8 @@
 import { writeFileSync } from "node:fs"; import { fileURLToPath } from "node:url";
 // 240 box, ink line 8
 const K = "#1A1423", W = "#FFFFFF";
-const st = `stroke="${K}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"`;
-const ln = (d, c = K, w = 8) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const st = `stroke="${K}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"`;
+const ln = (d, c = K, w = 6.5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const sh = (d, f) => `<path d="${d}" fill="${f}" ${st}/>`;
 const fl = (d, f) => `<path d="${d}" fill="${f}"/>`;
 const ci = (x, y, r, f, s = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${s ? st : ""}/>`;
@@ -318,7 +318,7 @@ const sil = (s, add) => s.map(([d, w, t]) => `<path d="${d}"${/Z$/.test(d) ? "" 
 // sticker: hard ink shadow, ink edge, white (or foil) edge, then the drawing
 const symbol = (k) => {
   const a = A[k], b = a.holo || a.gold ? 16 : 12, paint = a.holo ? "url(#b-holo)" : a.gold ? "url(#b-gold)" : W, g = (p, add, t = "") => `<g fill="${p}" stroke="${p}" stroke-linejoin="round" stroke-linecap="round"${t}>${sil(a.sil, add)}</g>`;
-  return `<symbol id="b-av-${k}" viewBox="0 0 240 240" overflow="visible">${g(K, b * 2 + 6, ' transform="translate(8 8)"')}${g(K, b * 2 + 6)}${g(paint, b * 2)}${a.art}${a.out ?? ""}</symbol>`;
+  return `<symbol id="b-av-${k}" viewBox="0 0 240 240" overflow="visible">${g(K, b * 2 + 4.5, ' transform="translate(5 5)"')}${g(K, b * 2 + 4.5)}${g(paint, b * 2)}${a.art}${a.out ?? ""}</symbol>`;
 };
 const ORDER = ["hb", "bs", "dg", "kg", "ow", "dr", "fx", "cr", "pg", "rx", "tg", "kk", "un", "pd", "bob", "tt", "sk", "sc"];
 const tidy = (s) => s.replace(/\d*\.\d+/g, (n) => String(+(+n).toFixed(2))).replace(/\s{2,}/g, " ").replace(/ (?=\/?>)/g, "")

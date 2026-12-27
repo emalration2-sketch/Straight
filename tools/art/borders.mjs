@@ -31,7 +31,7 @@ const small = (vb, body) => { const [, , w, h] = vb.split(" "); return uri(`<svg
 const RECT = `M${FAR} 1.250H-4.250A3 3 0 0 1 -1.250 4.250V27.750A3 3 0 0 1 -4.250 30.750H${FAR}Z`;
 const band = (y, c) => P(`M${FAR} ${y}H20V40H${FAR}Z`, c);
 // a plate: ink shadow, face, whatever lies on the face, an optional foil rim, ink outline
-const plate = (d, face, inside = "", rim = "", w = 6.4) => P(d, K, `${ink(2.5)} transform="translate(3 3)"`) + `<clipPath id="c"><path d="${d}"/></clipPath><g clip-path="url(#c)">${P(d, face)}${inside}${rim ? line(d, K, w + 2.6) + line(d, rim, w) : ""}</g>` + line(d, K, 2.5);
+const plate = (d, face, inside = "", rim = "", w = 6.4) => P(d, K, `${ink(2)} transform="translate(2.2 2.2)"`) + `<clipPath id="c"><path d="${d}"/></clipPath><g clip-path="url(#c)">${P(d, face)}${inside}${rim ? line(d, K, w + 2.6) + line(d, rim, w) : ""}</g>` + line(d, K, 2);
 
 // a hard ring round the letters, so they stay clear where they touch a rim or a busy face
 const ring = (c, q) => { const p = f1(q * .72); return [[q, 0], [-q, 0], [0, q], [0, -q], [p, p], [-p, p], [p, -p], [-p, -p]].map(([x, y]) => `${x}${x ? "px" : ""} ${y}${y ? "px" : ""} ${c}`).join(","); };
@@ -58,7 +58,7 @@ add("chrome", { title: "#3C4A5E", pad: 17 }, plate(RECT, "#F6FAFD", P(`M${FAR} 1
   + P(poly([0, 1, 2, 3, 4, 5].map((i) => pt(-3, 3.5, 11.5, 12 + 60 * i))), "#C3CEDB", ink(2.2)) + P(poly([[...pt(-3, 3.5, 11.5, 12)], [...pt(-3, 3.5, 11.5, 72)], [...pt(-3, 3.5, 11.5, 132)], [-3, 3.5]]), "#8FA0B5") + line(poly([0, 1, 2, 3, 4, 5].map((i) => pt(-3, 3.5, 11.5, 12 + 60 * i))), K, 2.2) + dot(-3, 3.5, 5, K) + line("M-5 6A3.500 3.500 0 0 1 -1 0.500", "#F6FAFD", 1.4) + line("M-11 0L-8 -5", W, 2) + dot(-7.5, 24, 2, "#8FA0B5", 1.6));
 
 { const tufts = (w, c) => line(`M-3 0H${FAR}`, c, w, 'stroke-dasharray="0 11"') + line("M-.500 11V24", c, w, 'stroke-dasharray="0 11"');
-  add("mane", { halo: "#FFD25A", title: "#7A3B0A", pad: 0 }, `<g transform="translate(3 3)">${line("M-.500 0V24", K, 15, 'stroke-dasharray="0 11"')}</g>` + tufts(17, K) + tufts(12.4, "#FF9A2E") + line(`M-1 1H${FAR}`, "#E2660A", 6, 'stroke-dasharray="0 11"') + plate(RECT, "#FFD25A", band(25.5, "#F2A93A")) + line("M-6.500 -3.500L-4 -5M-17.500 -3.500L-15 -5M-28.500 -3.500L-26 -5M-39.500 -3.500L-37 -5M-50.500 -3.500L-48 -5", "#FFD9A8", 1.8)); }
+  add("mane", { halo: "#FFD25A", title: "#7A3B0A", pad: 0 }, `<g transform="translate(2.2 2.2)">${line("M-.500 0V24", K, 15, 'stroke-dasharray="0 11"')}</g>` + tufts(17, K) + tufts(12.4, "#FF9A2E") + line(`M-1 1H${FAR}`, "#E2660A", 6, 'stroke-dasharray="0 11"') + plate(RECT, "#FFD25A", band(25.5, "#F2A93A")) + line("M-6.500 -3.500L-4 -5M-17.500 -3.500L-15 -5M-28.500 -3.500L-26 -5M-39.500 -3.500L-37 -5M-50.500 -3.500L-48 -5", "#FFD9A8", 1.8)); }
 
 add("crystal", { title: "#5A3AA0", pad: 21 }, plate(RECT, "#EFE4FF", band(25.5, "#C9A9FF"))
   + P("M-15 15H4L7 23H-18Z", "#FFC21A", ink(2.2)) + P("M-2 16H3.300L5.600 22H-1Z", "#E09A00") + dot(-5.5, 4.5, 12.5, "#8B5BFF", 2.2) + P("M4.500 -2A11.400 11.400 0 0 1 -13.500 12.600C-5 13 3 8 4.500 -2Z", "#6A3BE0") + P("M-16.500 6C-12 2 -9 10 -4 7S2 6 5 8C2 14.500 -4 16.500 -9 15.300C-13 14 -16 11 -16.500 6Z", "#FF6FB0") + at(-4.5, 3.5, 8, P(star(5.6), "#FFD400", ink(1.7))) + line("M-14 .5L-11 -4", W, 2.4) + dot(-5.5, 4.5, 12.5, "none", 2.2));
