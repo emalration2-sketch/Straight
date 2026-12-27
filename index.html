@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261227f">
-<link rel="stylesheet" href="art/themes.css?v=20261227f">
-<link rel="stylesheet" href="ui.css?v=20261227f">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261227f">
-<link rel="stylesheet" href="art/motion.css?v=20261227f">
+<link rel="stylesheet" href="art/borders.css?v=20261227g">
+<link rel="stylesheet" href="art/themes.css?v=20261227g">
+<link rel="stylesheet" href="ui.css?v=20261227g">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261227g">
+<link rel="stylesheet" href="art/motion.css?v=20261227g">
 </head>
 <body>
-<script src="art/kit.js?v=20261227f"></script>
+<script src="art/kit.js?v=20261227g"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -148,8 +148,8 @@
     <div class="scr-body">
       <div class="my-equip-summary" id="my-equip-summary"></div>
       <div class="avatar-grid" id="avatar-grid"></div>
-      <button class="btn primary big" id="avatar-next-btn" disabled>순서 정하기</button>
     </div>
+    <button class="btn primary big scr-cta" id="avatar-next-btn" disabled>순서 정하기</button>
   </div>
 
   <div class="screen hidden" id="screen-order">
@@ -284,10 +284,10 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261227f"></script>
-<script src="art/avatars.js?v=20261227f"></script>
-<script src="art/patterns.js?v=20261227f"></script>
-<script src="art/pattern-fx.js?v=20261227f"></script>
+<script src="art/icons.js?v=20261227g"></script>
+<script src="art/avatars.js?v=20261227g"></script>
+<script src="art/patterns.js?v=20261227g"></script>
+<script src="art/pattern-fx.js?v=20261227g"></script>
 <script>Art.watchEmoji();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -730,6 +730,8 @@ function nickKey(nick){ return String(nick).toLowerCase().replace(/\s+/g,""); }
 function cleanNick(s){ return limitNickWidth(String(s==null?"":s).replace(/[<>&"'`]/g,"").trim()); }
 // Our own yes/no and notice windows, in place of the browser's. Each one gets its own layer, so
 // it lies over an open window without clearing it. Back, outside tap and Esc all mean "no".
+var openAsks = [];
+function closeAsks(){ openAsks.slice().forEach(function(close){ close(false); }); }
 function askWindow(o){
   return new Promise(function(done){
     var el = function(tag, cls, html){ var e = document.createElement(tag); e.className = cls || ""; if(html!==undefined) e.innerHTML = html; return e; };
@@ -746,6 +748,7 @@ function askWindow(o){
     function close(answer){
       if(closed) return;
       closed = true;
+      openAsks.splice(openAsks.indexOf(close), 1);
       layer.remove();
       document.removeEventListener("keydown", onKey, true);
       if(watcher) watcher.destroy();
@@ -769,6 +772,7 @@ function askWindow(o){
         all[(all.indexOf(document.activeElement) + (e.shiftKey ? all.length-1 : 1)) % all.length].focus();
       }
     }
+    openAsks.push(close);
     var row = el("div","ask-actions");
     var no = o.cancel ? button(o.art ? "primary big ask-no" : "ask-no", o.cancel, false) : null;
     var yes = button("ask-yes"+(o.danger ? " danger" : no ? " primary" : " primary ask-only"), o.ok, true);
@@ -893,6 +897,7 @@ function signInWithApple(){
   });
 }
 function signOutAndReload(){
+  rememberGuest(false);
   var p = fbAuth ? fbAuthApi.signOut(fbAuth) : Promise.resolve();
   p.then(function(){ location.reload(); }, function(){ location.reload(); });
 }
@@ -902,6 +907,9 @@ function isLocalGuest(){
   var h = location.hostname;
   return (h==="localhost" || h==="127.0.0.1") && /[?&]guest\b/.test(location.search);
 }
+// 로그인 없이: asked once per visit. Going back to the main screen reloads the page.
+function guestChosen(){ try{ return sessionStorage.getItem("straightGuest")==="1"; }catch(e){ return false; } }
+function rememberGuest(yes){ try{ if(yes) sessionStorage.setItem("straightGuest","1"); else sessionStorage.removeItem("straightGuest"); }catch(e){} }
 function bootAuth(){
   if(isLocalGuest()){ enterGame(); return; }
   if(isInAppBrowser()){
@@ -917,6 +925,7 @@ function bootAuth(){
         if(user && !account) location.reload();
         return;
       }
+      if(!user && guestChosen()){ enterGame(); return; }
       if(!user){ showGate("signin", "로그인하면 기록이 저장되고 온라인 대전도 할 수 있어요."); return; }
       showGate("loading", "계정 불러오는 중...");
       loadAccount(user).then(function(hasDoc){
@@ -956,6 +965,7 @@ gateEl("login-google-btn").addEventListener("click", signInWithGoogle);
 gateEl("login-apple-btn").addEventListener("click", signInWithApple);
 gateEl("login-cancel-btn").addEventListener("click", signOutAndReload);
 gateEl("login-guest-btn").addEventListener("click", function(){
+  rememberGuest(true);
   if(gameStarted) gateEl("login-gate").classList.add("hidden");
   else playAsGuest();
 });
@@ -1710,6 +1720,7 @@ function switchScreen(name){
   // Result screen: music off, and the next game moves on to the next track. Elsewhere it
   // comes back on (산책 on menus, the picked track in a game).
   if(name==="win"){
+    closeGameWindows();
     if(bgmPlaying) stopBgm();
     if(bgmMode==="random"){
       var others = GAME_BGM_TRACKS.filter(function(i){ return i!==gameBgmIndex; });
@@ -2794,6 +2805,7 @@ function applyRemoteRoomState(data){
 
   if(state.gameOver && !wasOver && !state.ceremonyShown){
     state.ceremonyShown = true;
+    closeGameWindows();
     if(state.isDraw){
       maybeRecordLocalGameResult("draw");
       setTimeout(showDrawScreen, 800);
@@ -4057,28 +4069,13 @@ function startTurnTimer(){
     if(remaining<=0){
       clearTurnTimer();
       var player = state.players[state.myIndex];
-      pushLog(logName(player)+"의 시간이 초과되어 자동으로 2장을 뽑고 턴을 마칩니다.");
+      var left = Math.min(2, state.centerDeck.length);
+      pushLog(logName(player)+"의 시간이 초과되어 "+(left ? "자동으로 "+left+"장을 뽑고 " : "")+"턴을 마칩니다.");
       noteTimeout(state.myIndex);
       sfxTimeout();
       drawTwoAndEndTurn();
     }
   }, 250);
-}
-
-// A full rotation with no captures means every floor card is currently stuck (nobody
-// holds a matching card for any of them). Rather than let the game grind toward a draw,
-// sweep the floor back into the center deck, reshuffle, and deal a fresh 8 — mirroring
-// how a real card game handles a dead board. No cards are lost, just recycled, so this
-// doesn't accelerate how fast the deck empties in a healthy game.
-function resetFloor(){
-  var recycled = state.floor.splice(0, state.floor.length);
-  state.centerDeck = shuffle(state.centerDeck.concat(recycled));
-  var n = Math.min(8, state.centerDeck.length);
-  state.floor = state.centerDeck.splice(0, n);
-  state.stagnantTurns = 0;
-  state.floorResetStreak = (state.floorResetStreak||0) + 1;
-  state.balance.autoResets++;
-  pushLog("🔄 바닥 카드가 오래 정체되어 새로 섞어 깔았습니다!");
 }
 
 /* ---------------- win check ---------------- */
@@ -4088,6 +4085,7 @@ function declareDraw(){
   state.winnerIndex = null;
   state.winnerStraight = null;
   state.ceremonyShown = true;
+  closeGameWindows();
   clearTurnTimer();
   pushLog("🤝 중앙 덱이 모두 소진되어 무승부로 게임이 종료되었습니다.");
   render();
@@ -4152,6 +4150,13 @@ function showDrawScreen(){
     state.daily ? "덱을 다 쓰기 전에 완성하지 못했어요. 내일 다시 도전!" : "중앙 덱이 모두 소진되어 승부를 가리지 못했습니다.");
 }
 
+// The game is over: 설정, 항복, 표현 and 규칙 windows that were open have nothing left to act on.
+function closeGameWindows(){
+  closeEmojiPicker();
+  $("rulebook-panel").classList.remove("force-open");
+  if(tooltipLayer.querySelector(".settings-layer")){ closeModal(); restoreScreenBgm(); }
+  closeAsks();
+}
 function checkWin(playerIdx){
   var player = state.players[playerIdx];
   var straight = findStraight(player.score, state.colors);
@@ -4160,6 +4165,7 @@ function checkWin(playerIdx){
     state.winnerIndex = playerIdx;
     state.winnerStraight = straight;
     state.ceremonyShown = true;
+    closeGameWindows();
     clearTurnTimer();
     render();
     pushRoomState();
@@ -5461,7 +5467,7 @@ function useResetCard(playerIdx, handIdx, cb){
     render();
     sfxDraw();
     setTimeout(function(){
-      pushLog(josa(logName(player),"이","가")+" 💣 폭탄 카드를 사용해 바닥 카드를 전부 새로 깔았습니다!");
+      pushLog(josa(logName(player),"이","가")+" 💣 폭탄으로 바닥을 새로 깔았습니다!");
       state.animating = false;
       render();
       pushRoomState();
@@ -5740,13 +5746,15 @@ function fitBoard(){
   }
   // Collected piles: the largest small card at which the whole pile shows.
   var piles = screen.querySelectorAll(".opp-score-wrap"), ow = 32;
-  Array.prototype.forEach.call(piles, function(p){ ow = Math.min(ow, fitPile(p, Math.max(4, p.children.length), 32)); });
+  Array.prototype.forEach.call(piles, function(p){
+    ow = Math.min(ow, fitPile(p, Math.max(4, p.children.length), 32, p.closest(".many") ? 10 : 12));
+  });
   screen.style.setProperty("--opp-w", ow+"px");
   var mine = screen.querySelector(".score-flow");
   if(mine) screen.style.setProperty("--mine-w", fitPile(mine, mine.children.length, 36)+"px");
 }
-function fitPile(box, n, max){
-  var w = box.clientWidth, h = box.clientHeight, best = 12, gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+function fitPile(box, n, max, min){
+  var w = box.clientWidth, h = box.clientHeight, best = min || 12, gap = parseFloat(getComputedStyle(box).columnGap) || 0;
   if(w<=0 || h<=0) return Math.min(max, 25);
   for(var rows=1; rows<=4; rows++){
     var cols = Math.ceil(n/rows);
@@ -5784,7 +5792,7 @@ function renderInstruction(){
   }
   switch(state.mode){
     case "eat-target": bar.textContent = "바닥 카드를 선택하세요"; break;
-    case "joker-choice": bar.textContent = "바닥 카드 또는 모은 카드 칸을 선택하세요"; break;
+    case "joker-choice": bar.textContent = "바닥이나 모은 카드를 선택하세요"; break;
     case "reset-choice": bar.textContent = "바닥을 누르면 카드를 전부 새로 깝니다"; break;
     default: bar.textContent = "손패를 선택해 바닥 카드를 가져오세요";
   }
@@ -5854,8 +5862,8 @@ function renderFloor(){
     }
     var d = cardEl(fc, opts);
     // Reset mode is handled by the board-level click below (one handler, so a card tap
-    // can't fire the reset twice).
-    if(canTarget && valid && !resetArmed){
+    // can't fire the reset twice). One that can't be taken says so (onFloorTargetClick).
+    if(canTarget && !resetArmed){
       d.addEventListener("click", function(){ onFloorTargetClick(fi); });
     }
     if(Date.now()<dealtUntil){ slot.classList.add("stick"); slot.style.setProperty("--i", fi); }
@@ -5889,6 +5897,8 @@ function renderHand(){
   var selCard = state.selectedHandIdx!==null && state.selectedHandIdx!==undefined ? player.hand[state.selectedHandIdx] : null;
   lastFlashedHand = selCard ? selCard.id : null;
 
+  var drawN = Math.min(2, state.centerDeck.length);
+  $("exchange-btn").innerHTML = drawN ? drawN+"장 뽑고<br>턴 종료" : "턴 종료";
   $("exchange-btn").classList.toggle("hidden", !(isHumanTurn() && state.mode==="idle"));
   $("sort-hand-btn").classList.toggle("hidden", !(isHumanTurn() && state.mode==="idle"));
   $("cancel-action-btn").classList.toggle("hidden", state.mode==="idle" || state.animating);
@@ -7388,19 +7398,24 @@ function waveFlagHTML(){
 
 function buildRulebookPanel(){
   var panel = $("rulebook-panel");
+  // The game on the table: weekly events and the challenge have their own numbers.
+  var n = state.colors && state.colors.length ? state.colors.length : 0;
+  var prisms = n ? state.prismRanks.length : 2;
+  var jokers = state.variant==="jokers4" ? 4 : state.variant==="nojoker" ? 0 : 2;
+  var bombs = n ? n-1 + (state.variant==="bombs" ? 2 : 0) : 0;
   panel.innerHTML =
     "<h2>📖 게임 규칙 요약</h2>"+
     "<ul>"+
-    "<li><b>숫자</b>: A, 2~10. A는 1과 11로 판정됩니다. 예) 7-8-9-10-A</li>"+
-    "<li><b>가져오기</b>: 손패 카드가 바닥 카드와 같은 색상이면서 숫자가 같거나 높으면 획득할 수 있습니다.</li>"+
+    "<li><b>숫자</b>: A, 2~10. A는 스트레이트에서 1과 11로 판정됩니다. 예) 7-8-9-10-A</li>"+
+    "<li><b>가져오기</b>: 손패 카드가 바닥 카드와 같은 색상이면서 숫자가 같거나 높으면 획득할 수 있습니다. 이때 A는 1로 계산합니다.</li>"+
     "<li><b>숫자 일치 예외</b>: 숫자가 정확히 같으면 색상이 달라도 가져올 수 있습니다.</li>"+
-    "<li><b>프리즘 카드</b>: 매 게임 숫자 2개가 무작위로 프리즘 카드로 정해집니다. 프리즘 카드는 색 상관없이 가져오거나 다른 카드를 가져올 수 있고, 모은 카드에서는 어느 색으로든 인정됩니다.</li>"+
-    "<li><b>바닥 조커</b>: 바닥에 놓인 조커는 손패의 A로만 가져올 수 있습니다.</li>"+
-    "<li><b>조커</b>: 손패의 조커를 누르면 둘 중 하나의 행동을 할 수 있습니다. ① 바닥 카드 아무거나 하나 가져오기 ② 모은 카드에 내려놓기(턴 사용) — 스트레이트의 빈 자리를 색·숫자 상관없이 채워줍니다.</li>"+
-    "<li><b>폭탄 카드</b>: (인원수−1)장 등장 (2인 1장 · 3인 2장 · 4인 3장). 손패에서 누른 뒤 바닥판을 누르면 바닥 카드 전부가 중앙 덱으로 돌아가 섞이고 새 8장이 깔립니다. 사용한 폭탄 카드는 중앙 덱에 다시 섞이며, 턴은 소모하지 않습니다. 바닥에 놓인 폭탄 카드는 어떤 카드로든 가져올 수 있고, 가져오면 손패로 들어옵니다.</li>"+
+    "<li><b>프리즘 카드</b>: 매 게임 숫자 "+prisms+"개가 무작위로 프리즘 카드로 정해집니다. 프리즘 카드는 색 상관없이 가져오거나 다른 카드를 가져올 수 있고, 모은 카드에서는 어느 색으로든 인정됩니다.</li>"+
+    (jokers ? "<li><b>바닥 조커</b>: 바닥에 놓인 조커는 손패의 A 또는 조커로만 가져올 수 있습니다.</li>"+
+    "<li><b>조커</b>: 이번 게임에 "+jokers+"장 있습니다. 손패의 조커를 누르면 둘 중 하나의 행동을 할 수 있습니다. ① 바닥 카드 아무거나 하나 가져오기 ② 모은 카드에 내려놓기(턴 사용) — 스트레이트의 빈 자리를 색·숫자 상관없이 채워줍니다.</li>" : "")+
+    "<li><b>폭탄 카드</b>: "+(bombs ? "이번 게임에 "+bombs+"장 있습니다. " : "")+"손패에서 누른 뒤 바닥판을 누르면 바닥 카드 전부가 중앙 덱으로 돌아가 섞이고 새 8장이 깔립니다. 사용한 폭탄 카드는 중앙 덱에 다시 섞이며, 턴은 소모하지 않습니다. 바닥에 놓인 폭탄 카드는 어떤 카드로든 가져올 수 있고, 가져오면 손패로 들어옵니다.</li>"+
     "<li><b>패스(2장 뽑기)</b>: 가져올 카드가 없으면 중앙 덱에서 2장을 뽑고 턴을 마칩니다. 손패가 마르지 않습니다.</li>"+
     "<li><b>승리 = 스트레이트!</b>: 모은 카드로 같은 색 숫자 5개를 연달아 가장 먼저 완성하면 즉시 승리합니다. 중앙 덱이 다 떨어진 뒤 모두 연달아 패스하면 무승부입니다.</li>"+
-    "<li><b>색상 수</b>: 참가 인원 수만큼 색상이 사용됩니다 (2인=2색, 3인=3색, 4인=4색).</li>"+
+    (state.daily ? "" : "<li><b>색상 수</b>: 참가 인원 수만큼 색상이 사용됩니다 (2인=2색, 3인=3색, 4인=4색).</li>")+
     "</ul>";
 }
 
@@ -7409,6 +7424,7 @@ var rulebookBtn = $("rulebook-btn");
 var rulebookPanel = $("rulebook-panel");
 rulebookBtn.addEventListener("click", function(e){
   e.stopPropagation();
+  buildRulebookPanel();
   rulebookPanel.classList.toggle("force-open");
 });
 document.addEventListener("click", function(e){
@@ -7610,6 +7626,7 @@ function renderCollectionScreen(){
     b.classList.toggle("has-new", hasNew && kind!==collectionActiveTab);
   });
   var grid = $("coll-grid");
+  if(!grid.classList.contains("tab-"+collectionActiveTab)) grid.scrollTop = 0;   // another tab starts from its top
   grid.className = "coll-grid tab-"+collectionActiveTab;
   grid.innerHTML = "";
   var tab = collectionActiveTab;
@@ -7754,7 +7771,7 @@ var TUTORIAL_SLIDES = [
     title: "🎯 목표",
     build: function(){
       var wrap = el("div","tutorial-slide-body");
-      wrap.appendChild(el("p","tutorial-text","가져온 카드는 <b>모은 카드</b>에 쌓입니다. 모은 카드로 같은 색 숫자 5개를 연달아(스트레이트) 가장 먼저 완성하면 즉시 승리합니다.<br>A는 1과 11로 판정됩니다. 예) 7-8-9-10-A"));
+      wrap.appendChild(el("p","tutorial-text","가져온 카드는 <b>모은 카드</b>에 쌓입니다. 모은 카드로 같은 색 숫자 5개를 연달아(스트레이트) 가장 먼저 완성하면 즉시 승리합니다.<br>A는 스트레이트에서 1과 11로 판정됩니다. 예) 7-8-9-10-A"));
       var row = el("div","tutorial-card-row");
       [3,4,5,6,7].forEach(function(v){
         row.appendChild(cardEl({ id:"tut-goal-"+v, color:"PINK", value:v }, { cls:"tiny" }));
@@ -7767,7 +7784,7 @@ var TUTORIAL_SLIDES = [
     title: "🔄 턴마다 할 일",
     build: function(){
       var wrap = el("div","tutorial-slide-body");
-      wrap.appendChild(el("p","tutorial-text","내 턴에는 둘 중 하나를 합니다.<br><b>캡처</b> — 손패 카드로 바닥 카드를 가져옵니다. 가져온 카드는 모은 카드로 가고, 쓴 손패 카드는 그 자리 바닥에 남습니다.<br><b>드로우</b> — 가져올 카드가 없으면 중앙 덱에서 2장을 뽑고 턴을 마칩니다."));
+      wrap.appendChild(el("p","tutorial-text","내 턴에는 둘 중 하나를 합니다.<br><b>가져오기</b> — 손패 카드로 바닥 카드를 가져옵니다. 가져온 카드는 모은 카드로 가고, 쓴 손패 카드는 그 자리 바닥에 남습니다.<br><b>2장 뽑고 턴 종료</b> — 가져올 카드가 없으면 중앙 덱에서 2장을 뽑고 턴을 마칩니다."));
       return wrap;
     }
   },
@@ -7775,7 +7792,7 @@ var TUTORIAL_SLIDES = [
     title: "🎨 색상 + 숫자 매칭",
     build: function(){
       var wrap = el("div","tutorial-slide-body");
-      wrap.appendChild(el("p","tutorial-text","손패 카드가 바닥 카드와 <b>같은 색이면서 숫자가 같거나 높으면</b> 가져올 수 있습니다.<br>숫자가 정확히 같으면 색이 달라도 가져올 수 있습니다."));
+      wrap.appendChild(el("p","tutorial-text","손패 카드가 바닥 카드와 <b>같은 색이면서 숫자가 같거나 높으면</b> 가져올 수 있습니다.<br>숫자가 정확히 같으면 색이 달라도 가져올 수 있습니다.<br>가져올 때 A는 1로 계산합니다."));
       var row = el("div","tutorial-card-row");
       row.appendChild(cardEl({ id:"tut-match-hand", color:"BLUE", value:9 }, { cls:"tiny" }));
       row.appendChild(el("span","tutorial-arrow","→"));
@@ -7812,11 +7829,22 @@ var TUTORIAL_SLIDES = [
     title: "⚠️ 바닥 조커 특수 규칙",
     build: function(){
       var wrap = el("div","tutorial-slide-body");
-      wrap.appendChild(el("p","tutorial-text","바닥에 놓인 조커는 손패의 <b>A</b>로만 가져올 수 있습니다."));
+      wrap.appendChild(el("p","tutorial-text","바닥에 놓인 조커는 손패의 <b>A</b> 또는 조커로만 가져올 수 있습니다."));
       var row = el("div","tutorial-card-row");
       row.appendChild(cardEl({ id:"tut-floorjoker-a", color:"YELLOW", value:ACE }, { cls:"tiny" }));
       row.appendChild(el("span","tutorial-arrow","→"));
       row.appendChild(cardEl({ id:"tut-floorjoker-j", isJoker:true }, { cls:"tiny" }));
+      wrap.appendChild(row);
+      return wrap;
+    }
+  },
+  {
+    title: "💣 폭탄 카드",
+    build: function(){
+      var wrap = el("div","tutorial-slide-body");
+      wrap.appendChild(el("p","tutorial-text","손패의 폭탄을 누른 뒤 바닥을 누르면 바닥 카드가 모두 새로 깔립니다. 턴은 그대로 이어집니다.<br>바닥에 놓인 폭탄은 <b>어떤 카드로든</b> 가져올 수 있고, 가져오면 손패로 들어옵니다."));
+      var row = el("div","tutorial-card-row");
+      row.appendChild(cardEl({ id:"tut-bomb", isReset:true }, { cls:"tiny" }));
       wrap.appendChild(row);
       return wrap;
     }
@@ -8045,7 +8073,7 @@ function openDeleteAccountModal(){
 
 function openSettingsModal(){
   closeModal();
-  var backdrop = el("div","modal-backdrop");
+  var backdrop = el("div","modal-backdrop settings-layer");
   var box = el("div","modal-box");
   box.innerHTML = "<h2>⚙️ 설정</h2>";
 
@@ -8163,7 +8191,7 @@ function openSettingsModal(){
   box.appendChild(modeRow);
   if(!inGame){
     var tutBtn = el("button","btn settings-tutorial","📖 튜토리얼");
-    tutBtn.addEventListener("click", function(){ closeModal(); openTutorialFromMenu(); });
+    tutBtn.addEventListener("click", function(){ closeModal(); restoreScreenBgm(); openTutorialFromMenu(); });
     box.appendChild(tutBtn);
   }
   if(!inGame) box.appendChild(logoutRow);
