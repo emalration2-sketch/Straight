@@ -602,6 +602,9 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .coll-section span{font:400 15px/1 var(--num);color:var(--on-bg-muted);}
 .coll-item{position:relative;min-height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 5px 9px;border:2.5px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);box-shadow:3.5px 3.5px 0 var(--shade);cursor:pointer;}
 .tab-border .coll-item,.tab-title .coll-item{min-height:74px;}
+/* ornaments stand on the tag and lean out on its right: keep both inside the box */
+.tab-border .coll-item.shop{padding:15px 5px 5px;}
+.tab-border .coll-item .coll-item-preview{position:relative;left:-5px;}
 .coll-item.equipped,.coll-item.trying{z-index:1;box-shadow:0 0 0 3.5px var(--sel),0 0 0 6px var(--line);}
 .coll-item.equipped::after{content:"";position:absolute;right:-9px;top:-10px;width:28px;height:28px;border-radius:50%;border:2.5px solid #1A1423;background:#FFD400 center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.7 3.7L13.5 4' fill='none' stroke='%231A1423' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .coll-item.locked::before{content:"";position:absolute;right:-8px;top:-9px;z-index:2;width:28px;height:28px;border-radius:50%;background:#1A1423 center/15px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='2.5' y='7' width='11' height='7.5' rx='1' fill='%23FFD400'/%3E%3C/svg%3E");}
