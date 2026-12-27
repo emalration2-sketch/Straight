@@ -176,7 +176,8 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .start-hero .st3{right:4%;top:50%;width:11%;transform:rotate(14deg)}
 .start-hero .st4{left:5%;top:58%;width:10%;transform:rotate(-20deg)}
 .title-block{position:relative;flex:none;width:min(350px,88vw,46vh);}
-.title-sub{font:400 clamp(14px,2.2vh,18px)/1 var(--num);letter-spacing:.3em;text-align:right;margin:-4px 4px 0 0;transform:rotate(-4deg);}
+.title-sub{font:400 clamp(14px,2.2vh,18px)/1 var(--num);letter-spacing:.3em;text-align:right;margin:-4px 4px 0 0;transform:rotate(-4deg);
+  text-shadow:3px 0px 0 #fff,-3px 0px 0 #fff,0px 3px 0 #fff,0px -3px 0 #fff,2.1px 2.1px 0 #fff,-2.1px 2.1px 0 #fff,2.1px -2.1px 0 #fff,-2.1px -2.1px 0 #fff;}  /* white edge: a cloud can lie behind it. Dark themes set their own */
 .start-actions{flex:none;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.6vh,26px);}
 .start-menu{display:flex;gap:clamp(26px,9vw,40px);}
 .start-foot{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;}
