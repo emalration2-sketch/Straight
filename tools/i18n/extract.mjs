@@ -84,10 +84,15 @@ function read(node) {
 const body = page.slice(page.indexOf("<body"), page.lastIndexOf("</body>"));
 read(parse(body.replace(/<script[^]*?<\/script>/g, "").replace(/<!--[^]*?-->/g, "")));
 add("나");
+// put together from pieces while the game runs
+["핑크 {0}", "블루 {0}", "옐로우 {0}", "그린 {0}", "일일", "주간", "월간", "일일 미션 {0}/{1}", "주간 미션 {0}/{1}", "월간 미션 {0}/{1}",
+  "승리 {0}회", "플레이 {0}판", "온라인 승리 {0}회", "연승 {0}회", "프리즘 획득 {0}개", "프리즘 카드 획득 {0}개", "무승부 {0}회", "조커 사용 {0}개",
+  "폭탄 카드 사용 {0}회", "어려움 AI 승리 {0}회", "{0}인전 어려움 AI 상대 {1}승", "새 아바타", "새 카드 뒷면", "새 칭호", "새 테두리", "새 보상",
+  "온라인 {0}", "오프라인 {0}", "코인 {0}", "코인 {0}개", "문의", "스트레이트! 같이 하자"].forEach(add);
 add(/<title>([^<]*)/.exec(page)[1]);
 
 // ---- the scripts ----
-const SKIP_FN = /^(renderOp\w*|op[A-Z]\w*|openOperatorModal|lastBuyText|leaveRateWarn|sanctionLine|sanctionGuideHTML|selfCheckFlags|recommendedStep|lookupPlayer|loadOperatorList|payLast\w*|payChallenge\w*)$/;
+const SKIP_FN = /^(josa|josaRo|renderOp\w*|op[A-Z]\w*|openOperatorModal|lastBuyText|leaveRateWarn|sanctionLine|sanctionGuideHTML|selfCheckFlags|recommendedStep|lookupPlayer|loadOperatorList|payLast\w*|payChallenge\w*)$/;
 const HTML_CONST = { COIN_SVG: "<svg></svg>", STAR_SVG: "<svg></svg>" };
 function flat(node) {   // a text built with + : pieces and holes
   if (node.type === "BinaryExpression" && node.operator === "+") return [...flat(node.left), ...flat(node.right)];

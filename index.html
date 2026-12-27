@@ -1073,7 +1073,7 @@ function bootAuth(){
           var until = ban && ban.until && ban.until.toMillis ? ban.until.toMillis() : 0;
           if(until > serverNow()){
             var forever = until > Date.now() + 50*365*864e5;
-            showGate("banned", "🚫 이용이 정지된 계정이에요."+(forever ? "" : " ("+new Date(until).toLocaleString("ko-KR")+"까지)")+(ban.reason ? " 사유: "+String(ban.reason).replace(/[<>&"'`]/g,"") : ""));
+            showGate("banned", "🚫 이용이 정지된 계정이에요."+(forever ? "" : " ("+new Date(until).toLocaleString(I18N.lang)+"까지)")+(ban.reason ? " 사유: "+String(ban.reason).replace(/[<>&"'`]/g,"") : ""));
             return "banned";
           }
           return hasDoc;
@@ -2554,8 +2554,9 @@ function jongOf(word){
   if(code>=0xAC00 && code<=0xD7A3) return (code-0xAC00) % 28;
   return { "0":21, "1":8, "3":16, "6":1, "7":8, "8":8 }[ch] || 0;
 }
-function josa(word, withJong, withoutJong){ return word + (jongOf(word) ? withJong : withoutJong); }
-function josaRo(word){ var j = jongOf(word); return word + (j && j!==8 ? "으로" : "로"); }
+// A name and its particle. The two signs around the name are invisible: i18n.js finds the name by them.
+function josa(word, withJong, withoutJong){ return "\u2060" + word + "\u2060" + (jongOf(word) ? withJong : withoutJong); }
+function josaRo(word){ var j = jongOf(word); return "\u2060" + word + "\u2060" + (j && j!==8 ? "으로" : "로"); }
 function logName(p){ return bareName(p && p.name ? p.name : "플레이어"); }
 function coinLabel(coin){
   if(coin.isReset) return "폭탄 카드";

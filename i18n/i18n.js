@@ -35,7 +35,7 @@
       D[k] = d.text[k];
       if(k.indexOf("{")===-1) return;
       var lit = k.replace(/\{\d\}/g, "");
-      PATTERNS.push({ len:lit.length, out:d.text[k], order:(k.match(/\{\d\}/g) || []).map(function(h){ return +h.charAt(1); }),
+      PATTERNS.push({ len:lit.length, words:lit.replace(/[^\uac00-\ud7a3]/g, "").length, spaced:/ /.test(lit), dotted:lit.indexOf(" · ")!==-1, out:d.text[k], order:(k.match(/\{\d\}/g) || []).map(function(h){ return +h.charAt(1); }),
         re:new RegExp("^"+k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{\d\}/g, "([^]*?)")+"$") });
     });
     PATTERNS.sort(function(a, b){ return b.len-a.len; });
@@ -48,6 +48,26 @@
       return one===undefined ? x : String(x).replace(/,/g, "")==="1" ? one : many;
     });
   }
+  // A pattern with next to no words of its own ("{0}시", "{0}로") would also fit a nickname: what it
+  // takes must be a number or something that can be translated.
+  function usable(p, m, depth){
+    if(p.words>2 || (p.words===2 && p.spaced)) return true;
+    for(var i=1;i<m.length;i++) if(!/^[\d.,A]+$/.test(m[i]) && !(HAN.test(m[i]) && part(m[i], depth)!==m[i])) return false;
+    return true;
+  }
+  function patterns(core, depth, dotted){
+    for(var i=0;i<PATTERNS.length;i++){
+      var p = PATTERNS[i], m = p.dotted===dotted ? p.re.exec(core) : null;
+      if(!m || !usable(p, m, depth)) continue;
+      var v = [];
+      p.order.forEach(function(h, k){ v[h] = HAN.test(m[k+1]) ? part(m[k+1], depth) : m[k+1]; });
+      var r = fill(p.out, v);
+      if(r!==null) return r;
+    }
+    return null;
+  }
+  // Pieces around the words: a picture before or after them, a colon or a dot at the end.
+  var EDGE = [/^((?:\p{Extended_Pictographic}\uFE0F?|<\d\/>) )([^]+)()$/u, /^()([^]+?)( (?:\p{Extended_Pictographic}\uFE0F?|<\d\/>|·))$/u, /^()([^:]+)(:)$/];
   function look(core, depth){
     if(own(D, core)) return fill(D[core], []);
     var nums = [], key = core.replace(/\d(?:[\d,.]*\d)?/g, function(n, at){
@@ -55,16 +75,23 @@
       return /<\/?$/.test(core.slice(0, at)) ? n : "{"+(nums.push(n)-1)+"}";
     });
     if(nums.length && own(D, key)) return fill(D[key], nums);
-    for(var i=0;i<PATTERNS.length;i++){
-      var p = PATTERNS[i], m = p.re.exec(core);
-      if(!m) continue;
-      var v = [];
-      p.order.forEach(function(h, k){ v[h] = HAN.test(m[k+1]) ? part(m[k+1], depth) : m[k+1]; });
-      return fill(p.out, v);
-    }
+    var r = patterns(core, depth, true), m;
+    if(r!==null) return r;
     if(core.indexOf(" · ")!==-1){
       var list = core.split(" · "), got = list.map(function(x){ return HAN.test(x) ? look(x, depth+1) : x; });
       if(got.every(function(x){ return x!==null; })) return got.join(" · ");
+    }
+    r = patterns(core, depth, false);
+    if(r!==null || depth>2) return r;
+    for(var i=0;i<EDGE.length;i++) if((m = EDGE[i].exec(core))){
+      r = look(m[2], depth+1);
+      if(r!==null) return m[1]+r+m[3];
+      if(m[3]===":") return null;
+    }
+    // a line of chat, "name: words"; the name stays unless it is an avatar's
+    if((m = /^([^:<]{1,24}): (<\d\/> )?([^]+)$/.exec(core))){
+      r = HAN.test(m[3]) ? look(m[3], depth+1) : m[3];
+      if(r!==null) return (own(NAMES, m[1]) ? NAMES[m[1]] : m[1])+": "+(m[2] || "")+r;
     }
     return null;
   }
@@ -75,7 +102,14 @@
   function word(s){
     if(!s || !HAN.test(s)) return null;
     if(own(cache, s)) return cache[s];
-    var m = /^(\s*)([^]*?)(\s*)$/.exec(s), core = m[2].replace(/\s+/g, " "), r = look(core, 0);
+    // a name with its particle comes marked (josa() in index.html): it travels as one sign, without the particle
+    var held = [], m = /^(\s*)([^]*?)(\s*)$/.exec(s), core = m[2].replace(/\u2060([^\u2060]*)\u2060(으로|로|이|가|을|를)/g, function(all, w){
+      return String.fromCharCode(0xE000+held.push(w)-1);
+    }).replace(/\s+/g, " "), r = look(core, 0);
+    if(r!==null && held.length) r = r.replace(/[\uE000-\uE00F]/g, function(c){
+      var w = held[c.charCodeAt(0)-0xE000];
+      return own(NAMES, w) ? NAMES[w] : /^((핑크|블루|옐로우|그린|프리즘) (A|\d+)|조커|폭탄 카드)$/.test(w) ? I.t(w) : w;
+    });
     if(r===null && m[2].indexOf("\n")!==-1){ r = m[2].split("\n").map(I.t).join("\n"); if(r===m[2]) r = null; }
     if(cached++>3000){ cache = {}; cached = 0; }
     if(r===null) I.missing[core] = 1;
