@@ -40,7 +40,7 @@ h1,h2,p{margin:0;}
   padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px);}
 .scr-head{position:relative;flex:none;width:100%;max-width:520px;min-height:54px;display:flex;align-items:center;justify-content:space-between;}
 .scr-head h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%) rotate(-2.5deg);font:400 clamp(23px,7vw,30px)/1 var(--han);white-space:nowrap;}
-.scr-head .coin-pill{margin-left:auto;}
+.scr-head .coin-pill{margin:0 0 16px auto;}
 .scr-body{flex:1;min-height:0;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 4px 10px;}
 .scr-body::-webkit-scrollbar{display:none;}
 p.sub{color:var(--on-bg-muted);font-size:14px;}
@@ -71,9 +71,12 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .rd:active > b{transform:translate(3px,3px);box-shadow:none;}
 .side-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;border:2px solid #1A1423;background:var(--hot);color:#fff;font:400 12px/16px var(--num);text-align:center;}
 .rd.s .side-badge{right:-4px;}
-.coin-pill{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--on-bg);font:400 22px/1 var(--num);height:36px;}
-.coin-pill .coin-ico{width:27px;height:27px;}
+.coin-pill{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--on-bg);font:400 26px/1 var(--num);height:36px;}
+.coin-pill .coin-ico{width:36px;height:36px;border-radius:50%;box-shadow:2px 2px 0 var(--shade);}
+.coin-pill:active .coin-ico{transform:translate(2px,2px);box-shadow:none;}
 .coin-pill b{font-weight:400;}
+.coin-pill.long{gap:5px;font-size:22px;}
+.coin-pill.longer{gap:4px;font-size:19px;}
 
 /* cards: the box is sized, the drawing fills it */
 .card{position:relative;display:block;flex:none;width:var(--card-w);height:var(--card-h);user-select:none;-webkit-user-select:none;}
@@ -152,17 +155,22 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .start-me .name-tag-lv{position:absolute;left:20px;top:calc(100% - 4px);padding:2px 6px 1px;border:2px solid #1A1423;border-radius:3px;background:#fff;color:var(--band,#5F586B);font-size:13px;}
 .top-cluster{flex:none;display:flex;align-items:flex-start;gap:10px;}
 /* room for the nickname: the operator button is one more, and small phones have less */
+@media (max-width:389px){.top-cluster{gap:6px;}}
 .top-cluster:has(#op-btn:not(.hidden)){gap:5px;}
 .top-cluster:has(#op-btn:not(.hidden)) .rd.s{min-width:34px;font-size:11.5px;}
 .top-cluster:has(#op-btn:not(.hidden)) .rd.s > b{width:33px;height:33px;}
-.top-cluster:has(#op-btn:not(.hidden)) .coin-pill{gap:4px;font-size:19px;}
-.top-cluster:has(#op-btn:not(.hidden)) .coin-pill .coin-ico{width:22px;height:22px;}
+.top-cluster:has(#op-btn:not(.hidden)) .coin-pill{gap:5px;height:33px;font-size:23px;}
+.top-cluster:has(#op-btn:not(.hidden)) .coin-pill.long{font-size:21px;}
+.top-cluster:has(#op-btn:not(.hidden)) .coin-pill.longer{gap:4px;font-size:18px;}
+.top-cluster:has(#op-btn:not(.hidden)) .coin-pill .coin-ico{width:33px;height:33px;}
 @media (max-width:359px){
   .top-cluster{gap:5px;}
   .top-cluster .rd.s{min-width:34px;font-size:11.5px;}
   .top-cluster .rd.s > b{width:33px;height:33px;}
-  .top-cluster .coin-pill{gap:4px;font-size:19px;}
-  .top-cluster .coin-pill .coin-ico{width:22px;height:22px;}
+  .top-cluster .coin-pill{gap:5px;height:33px;font-size:23px;}
+  .top-cluster .coin-pill.long{font-size:21px;}
+  .top-cluster .coin-pill.longer{gap:4px;font-size:18px;}
+  .top-cluster .coin-pill .coin-ico{width:33px;height:33px;}
 }
 .start-hero{--hero:min(300px,72vw,37vh);position:relative;flex:none;width:min(390px,100vw);height:calc(var(--hero)*1.12);}
 .hero-av{position:absolute;left:50%;top:0;width:var(--hero);height:var(--hero);margin-left:calc(var(--hero)/-2);}
@@ -374,6 +382,12 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .emoji-opt .ic{width:34px;height:34px;margin:0;}
 .emoji-opt span{white-space:nowrap;}
 .emoji-opt:active{background:var(--panel2);}
+.emote-pop{position:absolute;z-index:45;transform:translateX(-50%);pointer-events:none;}
+.ep-in{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:emote 2.4s linear both;}
+.emote-pop.mine .ep-in{transform-origin:50% 100%;}
+.ep-ic{width:92px;height:92px;padding:12px;margin:0;border:2px solid #1A1423;border-radius:50%;background:#fff;}
+.ep-in b{margin-top:-10px;padding:5px 11px;border:2px solid #1A1423;border-radius:4px;background:#fff;color:#1A1423;font:900 15px/1.1 var(--body);white-space:nowrap;}
+@keyframes emote{0%{opacity:0;transform:scale(.2) rotate(-20deg)}7%{opacity:1;transform:scale(1.16) rotate(9deg)}13%{transform:rotate(-9deg)}20%{transform:rotate(9deg)}27%{transform:rotate(-9deg)}34%{transform:rotate(9deg)}41%{transform:rotate(-9deg)}48%{transform:rotate(9deg)}55%{transform:rotate(-7deg)}62%{transform:rotate(5deg)}69%{transform:none}90%{opacity:1;transform:none}100%{opacity:0;transform:scale(.6)}}
 
 /* effects */
 .floor-slot .hit-pop{left:50%;top:50%;width:120%;height:auto;aspect-ratio:1;margin:-60% 0 0 -60%;z-index:3;fill:#fff;stroke:#1A1423;animation:hitPop .22s linear both;}

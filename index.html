@@ -10,12 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261227c">
-<link rel="stylesheet" href="art/themes.css?v=20261227c">
-<link rel="stylesheet" href="ui.css?v=20261227c">
+<link rel="stylesheet" href="art/borders.css?v=20261227d">
+<link rel="stylesheet" href="art/themes.css?v=20261227d">
+<link rel="stylesheet" href="ui.css?v=20261227d">
 </head>
 <body>
-<script src="art/kit.js?v=20261227c"></script>
+<script src="art/kit.js?v=20261227d"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -282,9 +282,9 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261227c"></script>
-<script src="art/avatars.js?v=20261227c"></script>
-<script src="art/patterns.js?v=20261227c"></script>
+<script src="art/icons.js?v=20261227d"></script>
+<script src="art/avatars.js?v=20261227d"></script>
+<script src="art/patterns.js?v=20261227d"></script>
 <script>Art.watchEmoji();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -2660,6 +2660,7 @@ function applyRemoteRoomState(data){
   state.isDraw = !!data.isDraw;
   var prevLog = state.log || [];
   state.log = data.log || [];
+  popNewEmotes(prevLog);
   if(state.log.some(function(m){ return /레디!/.test(m) && prevLog.indexOf(m)===-1; })) sfxReady();
   var idx = -1;
   for(var i=0;i<state.players.length;i++){ if(state.players[i].clientId===myClientId){ idx=i; break; } }
@@ -4678,7 +4679,10 @@ function renderWinProgress(){
 
 function renderCoinPills(){
   Array.prototype.forEach.call(document.querySelectorAll(".coin-pill"), function(p){
-    p.innerHTML = COIN_SVG+"<b>"+coinCount().toLocaleString()+"</b>";
+    p.innerHTML = COIN_SVG.replace("#b-coin", "#b-coin-l")+"<b>"+coinCount().toLocaleString()+"</b>";
+    // five digits and more: smaller figures, so the nickname and the title keep their room
+    p.classList.toggle("long", coinCount()>=10000);
+    p.classList.toggle("longer", coinCount()>=100000);
     p.classList.remove("hidden");
   });
   refreshMissionBadge();
@@ -5861,9 +5865,44 @@ function sendChatEmoji(emo){
   var player = state.players[state.myIndex];
   if(!player) return;
   pushLog(logName(player)+": "+emo);
+  popEmote(state.myIndex, emo.split(" ")[0], emo.slice(emo.indexOf(" ")+1));
   if(isMultiplayer() && fbDb && state.mpRoomCode){
     fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), { log: state.log, updatedAt: Date.now() }).catch(function(e){ console.error("이모지 전송 실패", e); });
   }
+}
+
+// The icon also jumps out big next to whoever sent it, shakes and goes; one per player.
+function popEmote(idx, emo, text){
+  var host = $("screen-game"), mine = idx===state.myIndex;
+  var at = mine ? $("score-body") : document.querySelector('.opponent-card[data-player-idx="'+idx+'"]');
+  if(!host || !at || host.classList.contains("hidden")) return;
+  var old = host.querySelector('.emote-pop[data-p="'+idx+'"]');
+  if(old) old.remove();
+  var pop = el("div","emote-pop"+(mine ? " mine" : ""), "<div class=\"ep-in\">"+Art.icon(Art.EMOJI[emo], "ep-ic")+"<b>"+text+"</b></div>");
+  pop.setAttribute("data-p", idx);
+  host.appendChild(pop);
+  var h = host.getBoundingClientRect(), r = at.getBoundingClientRect(), half = pop.offsetWidth/2+12;
+  // by the avatar of an opponent, right of the middle for me: the two never cover each other
+  var x = Math.min(Math.max(r.left-h.left+(mine ? r.width*.62 : Math.min(r.width/2, 60)), half), h.width-half);
+  pop.style.left = Math.round(x)+"px";
+  pop.style.top = Math.round((mine ? r.top-pop.offsetHeight+18 : r.bottom-18)-h.top)+"px";
+  setTimeout(function(){ pop.remove(); }, 2400);
+}
+// Lines that came in from the other players: the newest one of each.
+function popNewEmotes(prevLog){
+  if(!prevLog.length) return;
+  var muted = blockedChatPrefixes();
+  var count = function(list, m){ return list.filter(function(x){ return x===m; }).length; };
+  state.players.forEach(function(p, i){
+    if(!p || i===state.myIndex || muted.indexOf(logName(p)+": ")!==-1) return;
+    state.log.some(function(m){
+      return QUICK_CHAT.some(function(q){
+        if(m!==logName(p)+": "+q.emo+" "+q.text || count(state.log, m)<=count(prevLog, m)) return false;
+        popEmote(i, q.emo, q.text);
+        return true;
+      });
+    });
+  });
 }
 
 function closeEmojiPicker(){
