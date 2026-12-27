@@ -2518,6 +2518,19 @@ function sanitizeRoomData(data){
     return { n:Math.floor(Number(e.n)||0), by:String(e.by||"").slice(0,40), k:e.k,
       p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:typeof e.e==="string" && /^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
   }).filter(Boolean) : [];
+  var em = data.emote && typeof data.emote==="object" ? data.emote : {};
+  data.emote = {};
+  [0,1,2,3].forEach(function(i){
+    var e = em[i], q = e ? Math.floor(Number(e.i)) : -1;
+    if(QUICK_CHAT[q]) data.emote[i] = { n:Number(e.n)||0, i:q };
+  });
+  // Seats given up (forfeitOnline) carry a mark of their own as well, for the same reason.
+  var quit = data.quit && typeof data.quit==="object" ? data.quit : {};
+  data.endedByQuit = false;
+  if(data.phase==="playing" && !data.gameOver){
+    data.players.forEach(function(p, i){ if(quit[i]) giveUpSeat(data, i); });
+    data.endedByQuit = !!data.gameOver;
+  }
   var bl = data.balance || {};
   data.balance = { jokers:Math.max(0, Number(bl.jokers)||0), bombs:Math.max(0, Number(bl.bombs)||0), autoResets:Math.max(0, Number(bl.autoResets)||0) };
   return data;
@@ -2678,7 +2691,7 @@ function applyRemoteRoomState(data){
       clearInterval(pendingRemoteTimer); pendingRemoteTimer = null;
       var d = pendingRemoteState; pendingRemoteState = null;
       // Held back while a card moved: skip it when this device has played on since.
-      if(d && (state.gameOver || (d.turnSeq||0) >= (state.turnSeq||0))) applyRemoteRoomState(d);
+      if(d && (state.gameOver || d.gameOver || (d.turnSeq||0) >= (state.turnSeq||0))) applyRemoteRoomState(d);
     }, 120);
     return;
   }
@@ -2722,7 +2735,7 @@ function applyRemoteRoomState(data){
   state.isDraw = !!data.isDraw;
   var prevLog = state.log || [];
   state.log = data.log || [];
-  popNewEmotes(prevLog);
+  popNewEmotes(data.emote);
   if(state.log.some(function(m){ return /레디!/.test(m) && prevLog.indexOf(m)===-1; })) sfxReady();
   var idx = -1;
   for(var i=0;i<state.players.length;i++){ if(state.players[i].clientId===myClientId){ idx=i; break; } }
@@ -2732,6 +2745,8 @@ function applyRemoteRoomState(data){
     return;
   }
   state.myIndex = idx;
+  // A move of mine went over the end of the game: put it back.
+  if(data.endedByQuit && !wasOver && state.winnerIndex===idx) pushRoomState();
 
   var me = state.players[state.myIndex];
   if(me && me.hand && prevOrder.length){
@@ -2983,33 +2998,39 @@ function reclaimMySeat(){
 }
 // Surrendering online: an easy AI keeps the seat warm for the others, and it counts as a
 // 탈주 패배 for this account right away.
+// What a given-up seat means for the game (state, or room data that just came in).
+function giveUpSeat(g, seat){
+  var p = g.players[seat], one = g.turnOrder.length===2;
+  var other = g.turnOrder.filter(function(i){ return i!==seat; })[0];
+  var line = "🏳️ "+bareName(p.name)+"님이 항복했습니다. "+(one ? bareName(g.players[other].name)+"님의 승리!" : "AI(쉬움)가 이어서 둡니다.");
+  if(!p.isAI && g.log.indexOf(line)===-1) g.log.unshift(line);
+  p.isAI = true;
+  p.aiTakeover = true;
+  p.aiTurns = Math.max(p.aiTurns||0, 3);
+  if(one){
+    // One on one: the other player wins on the spot.
+    g.gameOver = true;
+    g.isDraw = false;
+    g.winnerIndex = other;
+    g.winnerStraight = null;
+  }
+  if((g.hostIndex||0)===seat){
+    var next = g.players.findIndex(function(q){ return q && !q.isAI && q.clientId; });
+    if(next>=0) g.hostIndex = next;
+  }
+}
 function forfeitOnline(){
   var me = state.players[state.myIndex];
-  if(!me) return Promise.resolve();
-  me.isAI = true;
-  me.aiTakeover = true;
-  me.aiTurns = Math.max(me.aiTurns||0, 3);
-  if(state.turnOrder.length===2){
-    // One on one: the other player wins on the spot.
-    var other = state.turnOrder.filter(function(i){ return i!==state.myIndex; })[0];
-    state.gameOver = true;
-    state.isDraw = false;
-    state.winnerIndex = other;
-    state.winnerStraight = null;
-    pushLog("🏳️ "+bareName(me.name)+"님이 항복했습니다. "+bareName(state.players[other].name)+"님의 승리!");
-  } else {
-    pushLog("🏳️ "+bareName(me.name)+"님이 항복했습니다. AI(쉬움)가 이어서 둡니다.");
-  }
-  if(iAmHost()){
-    var next = handlerOrder(state.myIndex)[0];
-    if(next!==undefined) state.hostIndex = next;
-  }
-  if(currentPlayerIdx()===state.myIndex) state.turnDeadline = serverNow();
+  if(!me || !state.mpRoomCode || !fbDb) return Promise.resolve();
+  giveUpSeat(state, state.myIndex);
   if(!state.statsRecorded){
     state.statsRecorded = true;
     recordAccountResult("loss", true, true);
   }
-  return pushRoomState();
+  // With more players the game goes on: only the mark is written, so nobody's move is undone.
+  var up = state.gameOver ? roomStatePayload() : { updatedAt:Date.now() };
+  up["quit."+state.myIndex] = serverNow();
+  return fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), up).catch(function(e){ console.error("항복 전송 실패", e); });
 }
 
 // Online seats take the character equipped in the collection — no picking step.
@@ -3104,7 +3125,9 @@ function reclaimSeat(ref, seat){
       p.clientId = myClientId; p.isAI = false; p.aiTakeover = false; p.timeoutStreak = 0;
       players[seat] = p;
       var log = [("✋ "+bareName(p.name)+"님이 돌아왔습니다!")].concat(data.log || []).slice(0,30);
-      tx.update(ref, { players: players, log: log, updatedAt: Date.now() });
+      var upd = { players: players, log: log, updatedAt: Date.now() };
+      upd["quit."+seat] = 0;
+      tx.update(ref, upd);
     });
   });
 }
@@ -3162,7 +3185,7 @@ function startOnlineGame(){
       var d = snap.exists() ? sanitizeRoomData(snap.data()) : null;
       if(!d || d.phase!=="lobby") return;
       dealOnlineGame(d.players.slice(), d.maxPlayers);
-      tx.update(ref, roomStatePayload());
+      tx.update(ref, Object.assign(roomStatePayload(), { quit:{}, emote:{} }));
     });
   }).catch(function(e){ console.error("게임 시작 실패", e); })
     .then(function(){ startingOnline = false; });
@@ -5953,7 +5976,11 @@ function sendChatEmoji(emo){
   pushLog(logName(player)+": "+emo);
   popEmote(state.myIndex, emo.split(" ")[0], emo.slice(emo.indexOf(" ")+1));
   if(isMultiplayer() && fbDb && state.mpRoomCode){
-    fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), { log: state.log, updatedAt: Date.now() }).catch(function(e){ console.error("이모지 전송 실패", e); });
+    // The log travels with every move, so a move made at the same moment writes over the line:
+    // the icon has a place of its own, one per seat.
+    var up = { log: state.log, updatedAt: Date.now() };
+    up["emote."+state.myIndex] = { n: serverNow(), i: QUICK_CHAT.findIndex(function(q){ return q.emo+" "+q.text===emo; }) };
+    fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), up).catch(function(e){ console.error("이모지 전송 실패", e); });
   }
 }
 
@@ -5974,20 +6001,18 @@ function popEmote(idx, emo, text){
   pop.style.top = Math.round((mine ? r.top-pop.offsetHeight+18 : r.bottom-18)-h.top)+"px";
   setTimeout(function(){ pop.remove(); }, 2400);
 }
-// Lines that came in from the other players: the newest one of each.
-function popNewEmotes(prevLog){
-  if(!prevLog.length) return;
+// Icons that came in from the other players. The first look at a room skips the old ones.
+var emotesSeen = { room:null, n:{} };
+function popNewEmotes(emotes){
+  var first = emotesSeen.room!==state.mpRoomCode;
+  if(first) emotesSeen = { room:state.mpRoomCode, n:{} };
   var muted = blockedChatPrefixes();
-  var count = function(list, m){ return list.filter(function(x){ return x===m; }).length; };
   state.players.forEach(function(p, i){
-    if(!p || i===state.myIndex || muted.indexOf(logName(p)+": ")!==-1) return;
-    state.log.some(function(m){
-      return QUICK_CHAT.some(function(q){
-        if(m!==logName(p)+": "+q.emo+" "+q.text || count(state.log, m)<=count(prevLog, m)) return false;
-        popEmote(i, q.emo, q.text);
-        return true;
-      });
-    });
+    var e = emotes[i];
+    if(!e || emotesSeen.n[i]===e.n) return;
+    emotesSeen.n[i] = e.n;
+    if((first && serverNow()-e.n>6000) || !p || i===state.myIndex || muted.indexOf(logName(p)+": ")!==-1) return;
+    popEmote(i, QUICK_CHAT[e.i].emo, QUICK_CHAT[e.i].text);
   });
 }
 
