@@ -18,6 +18,20 @@
 - 스토어 스크린샷은 `tools/store-shots/shots.mjs`로 다시 찍는다(`docs/store-listing/images.md`).
 - 지킬 것: 그림에 글자 없음(카드 숫자 · A만) · 햇살 줄무늬 없음 · 카지노 느낌 없음 · 평소에 움직이는 것은 화면마다 셋 이하.
 
+## 새 아이템 · 세트 · 언어 (2026-12-28)
+
+설계와 표는 `docs/2026-12-27-big-update.md`(짝 세트 · 이달의 아이템 · 표현 세트 · 이름 · 색 · 파일).
+
+- **그림 만드는 법**: 아바타는 `tools/art/av/<묶음>.mjs` → `node tools/art/avatars.mjs <묶음>`, 패턴은 `tools/art/patterns-<묶음>.mjs`, 테두리는 `tools/art/borders-<묶음>.mjs`, 표현은 `tools/art/cheers.mjs`. 눈으로 볼 때는 `node tools/art/sheet.mjs <png> avatar|pattern|border <아이디…>`.
+- **새 아이템을 넣는 자리**: `index.html`의 목록 → `firestore.rules`의 가격 목록 → 서버 판정 브랜치의 `functions/src/looks.js` → 번역 사전 넷.
+- **짝 세트**: 없는 것만 사고, 값은 남은 개수로 정한다(`SET_PRICES`).
+- **이달의 아이템**: 한국 시각의 달로 바뀐다. 지난달 것은 가진 사람만 쓰고, 다음 해 같은 달에 다시 판다.
+- **언어 다섯**: 한국어 · 영어 · 일본어 · 중국어 간체 · 번체. 처음에는 기기 언어를 따르고 설정에서 바꾼다. 코드에는 한국어만 쓰고 `i18n/i18n.js`가 화면에 뜬 글을 사전에서 찾아 바꾼다.
+  - 새 글을 넣으면 `node tools/i18n/extract.mjs check`로 빠진 번역을 찾아 사전 넷에 모두 채운다.
+  - 이름 뒤에 조사를 붙일 때는 `josa()` · `josaRo()`를 쓴다(이름만 따로 번역됨).
+  - 약관 · 개인정보 처리방침 · 우편과 공지 내용은 한국어 그대로다.
+- **이름 범위 점검**: `node tools/scope.mjs index.html`. 맨 위 단계의 코드가 `startGame` 안의 이름을 쓰면 실제로 눌렀을 때만 멈추므로(세트 구매가 그랬다) 고친 뒤 꼭 돌린다.
+
 ## 전체 플레이 점검 (2026-12-27)
 
 혼자하기 · 상점과 수집품 · 온라인을 나눠서 끝까지 플레이해 보고, 나온 것을 고쳐 올렸다.
