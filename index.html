@@ -2094,21 +2094,33 @@ function renderBgm(idx){
     t += track.stepSec * (track.swing ? (k%2===0 ? 1+track.swing : 1-track.swing) : 1);
   }
   var loopSec = t;
-  var ctx = new Off(1, Math.ceil((loopSec+tail)*rate), rate);
-  var noise = ctx.createBuffer(1, rate, rate), nd = noise.getChannelData(0);
+  var nd = new Float32Array(rate);
   for(var j=0;j<rate;j++) nd[j] = Math.random()*2-1;
-  for(var st=0; st<steps; st++) playBgmStep(ctx, ctx.destination, noise, track, st, times[st]);
-  var p = new Promise(function(res, rej){
-    ctx.oncomplete = function(e){ res(e.renderedBuffer); };
-    var r = ctx.startRendering();
-    if(r && r.then) r.then(res, rej);
-  }).then(function(full){
-    // Fold the notes ringing past the end back onto the start, so the loop seam is seamless.
-    var L = Math.round(loopSec*rate);
+  var L = Math.round(loopSec*rate), sum = new Float32Array(L), PART = 4;
+  // A few seconds at a time: a render can't be stopped, and a page that is closed (항복, 로그아웃)
+  // freezes until the one under way is done. Notes ringing past the end of a part are added onto
+  // the next one, and those past the end of the track onto its start, so no seam is heard.
+  var renderFrom = function(st){
+    if(st>=steps) return sum;
+    var at = Math.floor(times[st]*rate/128)*128, t0 = at/rate, end = st;   // sound is worked out 128 samples at a time
+    while(end<steps && times[end]-t0<PART) end++;
+    var ctx = new Off(1, Math.ceil(((end<steps ? times[end] : loopSec)-t0+tail)*rate), rate);
+    var noise = ctx.createBuffer(1, rate, rate);
+    noise.getChannelData(0).set(nd);
+    for(var s=st; s<end; s++) playBgmStep(ctx, ctx.destination, noise, track, s, times[s]-t0);
+    return new Promise(function(res, rej){
+      ctx.oncomplete = function(e){ res(e.renderedBuffer); };
+      var r = ctx.startRendering();
+      if(r && r.then) r.then(res, rej);
+    }).then(function(part){
+      var src = part.getChannelData(0);
+      for(var i=0, k=at%L; i<src.length; i++){ sum[k] += src[i]; if(++k===L) k = 0; }
+      return renderFrom(end);
+    });
+  };
+  var p = Promise.resolve(0).then(renderFrom).then(function(){
     var loop = audioCtx.createBuffer(1, L, rate);
-    var src = full.getChannelData(0), dst = loop.getChannelData(0);
-    dst.set(src.subarray(0, L));
-    for(var i=L; i<src.length && i-L<L; i++) dst[i-L] += src[i];
+    loop.getChannelData(0).set(sum);
     return loop;
   });
   p.catch(function(){ delete bgmBuffers[idx]; });
