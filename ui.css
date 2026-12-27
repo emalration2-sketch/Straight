@@ -555,7 +555,7 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 #screen-collection{gap:10px;}
 .coll-stage{flex:none;width:100%;max-width:480px;display:flex;flex-direction:column;gap:5px;}
 .coll-stage-table{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;height:clamp(148px,24vh,226px);padding:10px 18px 12px 12px;border:3px solid var(--line);border-radius:4px;background:var(--panel);color:var(--on-bg);box-shadow:5px 5px 0 var(--shade);overflow:hidden;}
-.coll-stage-hero{flex:none;height:78%;aspect-ratio:1;transform:rotate(-4deg);margin:-26px 0 0 8px;}
+.coll-stage-hero{flex:none;height:75%;aspect-ratio:1;transform:rotate(-4deg);margin:-30px 0 0 8px;}
 .coll-stage-side{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;}
 .coll-stage-floor{position:relative;display:flex;justify-content:center;}
 .coll-stage-floor .card.coll-card{--w:min(92px,22vw,12vh);width:var(--w);height:calc(var(--w)*1.394);transform-origin:50% 120%;}
@@ -1001,7 +1001,7 @@ html.board-skin-midnight .game-wrap > .status-panel{box-shadow:3px 3px 0 #5CBDEB
 /* collection */
 .coll-tabs{border-bottom-width:2px;}
 .coll-tabs{gap:3px;padding:0 2px;}
-.coll-tab{font:900 14px/1 var(--body);letter-spacing:-.03em;}
+.coll-tab{flex:1 1 auto;padding-left:2px;padding-right:2px;font:900 14px/1 var(--body);letter-spacing:-.03em;}
 .coll-tab.primary{font-size:15px;}
 .coll-item.locked::before{right:-6px;top:-7px;width:23px;height:23px;background-size:13px;}
 .coll-item.equipped::after{right:-8px;top:-9px;width:25px;height:25px;border-width:2px;}
@@ -1016,4 +1016,4 @@ html.board-skin-nacre #screen-game{background:url("art/bg/nacre-calm.svg") cente
 .login-gate:not(.loading) :is(.login-msg,.login-guest p,.login-card > .legal-links,.login-card > .legal-links a){color:var(--muted);}
 .login-gate:not(.loading) :is(.login-inapp,.login-nick,.login-consent){padding:0;border:0;background:none;box-shadow:none;}
 
-@media (max-width:359px){.coll-tab{font-size:12.5px;}.coll-tab.primary{font-size:13.5px;}.tab-border .coll-item .name-tag-text{font-size:.86em;letter-spacing:-.05em;}}
+@media (max-width:359px){.coll-tab{font-size:12.5px;letter-spacing:-.06em;}.coll-tab.primary{font-size:13px;}.coll-item-name{font-size:13px;letter-spacing:-.05em;}.tab-border .coll-item .name-tag-text{font-size:.86em;letter-spacing:-.05em;}}
