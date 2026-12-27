@@ -82,7 +82,7 @@ html.board-skin-nacre .login-gate{background:url("bg/nacre-menu.svg") center/cov
 html.board-skin-nacre body:has(#screen-start:not(.hidden)){background:url("bg/nacre-menu.svg") center/cover no-repeat,#14100E}
 html.board-skin-nacre #screen-game,html.board-skin-nacre .coll-stage-table,:root .coll-stage-table.board-skin-nacre,.theme-thumb.board-skin-nacre{background:url("bg/nacre-play.svg") center/cover no-repeat,#14100E}
 html.board-skin-nacre :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html.board-skin-nacre #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:2px 0px 0 #14100E,-2px 0px 0 #14100E,0px 2px 0 #14100E,0px -2px 0 #14100E,1.4px 1.4px 0 #14100E,-1.4px 1.4px 0 #14100E,1.4px -1.4px 0 #14100E,-1.4px -1.4px 0 #14100E}
-html.board-skin-nacre .start-hero::before{content:"";position:absolute;z-index:-1;left:50%;top:calc(var(--hero)*.52);width:calc(var(--hero)*1.387);aspect-ratio:1;transform:translate(-50%,-50%);background:url("bg/nacre-moon.svg") center/contain no-repeat;pointer-events:none}
+html.board-skin-nacre .start-hero::before{content:"";position:absolute;z-index:-2;left:50%;top:calc(var(--hero)*.52);width:calc(var(--hero)*1.387);aspect-ratio:1;transform:translate(-50%,-50%);background:url("bg/nacre-moon.svg") center/contain no-repeat;pointer-events:none}
 html.board-skin-nacre .board-row,.theme-thumb.board-skin-nacre .tt-floor{background:url("bg/nacre-floor.svg") 0 0/240px 9px repeat-x,url("bg/nacre-floor.svg") 0 100%/240px 9px repeat-x,#0E0B0A}
 .board-skin-gold,html.board-skin-gold{
   --on-bg:#1A1423;--on-bg-muted:#4A3A33;
