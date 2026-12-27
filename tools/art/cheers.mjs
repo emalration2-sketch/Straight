@@ -1,6 +1,7 @@
 // Draws the 표현 세트: four big faces a set (b-em-<set>-<1..4>) and the pieces of the win effects
 // (b-ew-<set>-<n>, moved by art/cheer-fx.js/css). Run: node tools/art/cheers.mjs  ->  art/cheers.js
 // Faces are drawn in the 240 box of the avatars and fitted into 120; the animals are those of tools/art/av/.
+import { lazy } from "./lazy.mjs";
 import { writeFileSync } from "node:fs"; import { fileURLToPath } from "node:url";
 import { K, W, fl, clip, circ, cloud, mi, box } from "./av-lib.mjs";
 const LW = 8, st = `stroke="${K}" stroke-width="${LW}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -515,7 +516,7 @@ const piece = (set, n, draw, { vb, bare } = {}) => {
 
 /* ---------- out ---------- */
 const tidy = (s) => s.replace(/\d*\.\d+/g, (n) => String(+(+n).toFixed(2))).replace(/\s{2,}/g, " ").replace(/ (?=\/?>)/g, "");
-const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${tidy(Object.values(EM).join("") + Object.values(EW).join(""))}</svg>`;
+const svg = tidy(Object.values(EM).join("") + Object.values(EW).join(""));
 if (/['\\]|NaN|undefined/.test(svg)) throw new Error("bad svg");
-writeFileSync(fileURLToPath(new URL("../../art/cheers.js", import.meta.url)), `/* Built by tools/art/cheers.mjs - do not edit by hand. */\ndocument.body.insertAdjacentHTML("afterbegin", '${svg}');\n`);
+writeFileSync(fileURLToPath(new URL("../../art/cheers.js", import.meta.url)), `/* Built by tools/art/cheers.mjs - do not edit by hand. */\n` + lazy(svg));
 console.log("cheers", (Buffer.byteLength(svg) / 1024).toFixed(1) + "KB", Object.keys(EM).length, "faces,", Object.keys(EW).length, "pieces");
