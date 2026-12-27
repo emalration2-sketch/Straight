@@ -1,0 +1,52 @@
+/* Motion of the card patterns of bundle b (art/pattern-fx-b.js). Rules of art/pattern-fx.css: only transform
+   and opacity move, the still card is whole, every round moves early and then rests.
+   Resting (reduced motion, low power, idle, off screen) is ruled for every element in ui.css. */
+
+.pb-beat{transform-origin:50% 62%;animation:pbBeat 3.8s ease-in-out infinite;}
+.pb-beat.big{animation-name:pbBeatBig;}
+@keyframes pbBeat{0%,4%{transform:none}9%{transform:scale(1.16)}14%{transform:none}19%{transform:scale(1.24)}30%,100%{transform:none}}
+@keyframes pbBeatBig{0%,3%{transform:none}5%{transform:scale(.92)}9%{transform:scale(1.2)}14%{transform:scale(.97)}19%{transform:scale(1.26)}27%{transform:scale(.97)}32%,100%{transform:none}}
+
+.pb-jaw{animation:pbJaw 4.4s ease-in-out infinite;}
+.pb-jaw.low{animation-name:pbJawLow;}
+@keyframes pbJaw{0%,4%{transform:none}8%{transform:translateY(-4%)}12%,14%{transform:translateY(13%)}19%{transform:translateY(-1%)}24%,34%{transform:translateY(13%)}26%,30%{transform:translateY(11%)}28%,32%{transform:translateY(14%)}42%{transform:translateY(-3%)}48%,100%{transform:none}}
+@keyframes pbJawLow{0%,4%{transform:none}8%{transform:translateY(3%)}12%,14%{transform:translateY(-10.5%)}19%{transform:translateY(1%)}24%,34%{transform:translateY(-10.5%)}42%{transform:translateY(2%)}48%,100%{transform:none}}
+
+.pt-slit.pb-wipe{--m:-22%;animation:pbWipe 5s linear infinite;}
+.pt-slit.pb-wipe svg{--m:39.7%;animation:pbWipeIn 5s linear infinite;}
+@keyframes pbWipe{0%,6%{opacity:1;transform:translateX(var(--a)) rotate(16deg);animation-timing-function:ease-out}18%,40%{opacity:1;transform:translateX(var(--m)) rotate(16deg);animation-timing-function:ease-in}52%{opacity:1;transform:translateX(var(--b)) rotate(16deg)}52.1%,100%{opacity:0;transform:translateX(var(--b)) rotate(16deg)}}
+@keyframes pbWipeIn{0%,6%{transform:rotate(-16deg) translateX(var(--a));animation-timing-function:ease-out}18%,40%{transform:rotate(-16deg) translateX(var(--m));animation-timing-function:ease-in}52%,100%{transform:rotate(-16deg) translateX(var(--b))}}
+.pb-look{animation:pbLook 5s ease-in-out infinite;}
+@keyframes pbLook{0%,4%{transform:none}9%,14%{transform:translate(-15%,6%)}20%,24%{transform:translate(0,-15%)}30%,36%{transform:translate(15%,4%)}43%{transform:translate(2%,15%)}50%,100%{transform:none}}
+
+.pb-roll{animation:pbRoll 4.8s linear infinite;}
+.pb-roll .pb-spin{animation:pbSpin 4.8s linear infinite;}
+@keyframes pbRoll{0%,4%{transform:none}8%{transform:translateX(-6%);animation-timing-function:ease-in}22%{opacity:1;transform:translateX(112%)}22.1%{opacity:0;transform:translateX(112%)}22.2%{opacity:0;transform:translateX(-112%)}22.3%{opacity:1;transform:translateX(-112%);animation-timing-function:ease-out}38%{transform:translateX(5%)}43%{transform:translateX(-2%)}47%,100%{opacity:1;transform:none}}
+@keyframes pbSpin{0%,4%{transform:none}8%{transform:rotate(-14deg);animation-timing-function:ease-in}22%{transform:rotate(270deg)}22.3%{transform:rotate(90deg);animation-timing-function:ease-out}38%{transform:rotate(372deg)}43%{transform:rotate(355deg)}47%,100%{transform:rotate(360deg)}}
+.pb-froth{transform-origin:50% 100%;animation:pbFroth 4.8s ease-in-out infinite;}
+@keyframes pbFroth{0%,8%{transform:none}16%{transform:scale(1.03,.94)}24%{transform:scale(.99,1.03)}33%{transform:scale(1.03,.95)}42%,100%{transform:none}}
+
+/* ---------- marks ---------- */
+.pb-swell{opacity:0;transform-origin:50% 56%;animation:pbSwell .34s linear both;}
+@keyframes pbSwell{0%{opacity:1;transform:scale(.3)}40%{opacity:1;transform:scale(1.02)}60%{opacity:1;transform:scale(.92)}99%{opacity:1;transform:scale(1.24)}100%{opacity:0;transform:scale(1.24)}}
+.pb-half{opacity:0;animation:pbHalf 1.08s linear both;}
+@keyframes pbHalf{0%,31%{opacity:0;transform:scale(1.2)}31.1%{opacity:1;transform:scale(1.2);animation-timing-function:cubic-bezier(.1,.8,.4,1)}58%{opacity:1;transform:translate(var(--x),-6%) rotate(var(--r));animation-timing-function:ease-in}76%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.2),34%) rotate(calc(var(--r)*1.7)) scale(.9)}}
+
+.pb-bite{animation:pbBite 1.05s linear both;--y:-1;}
+.pb-bite.low{--y:1;}
+@keyframes pbBite{0%{opacity:0;transform:translateY(calc(var(--y)*50%)) scale(.7)}10%{opacity:1;transform:translateY(calc(var(--y)*42%))}20%{transform:translateY(calc(var(--y)*46%));animation-timing-function:ease-in}30%{transform:translateY(calc(var(--y)*-6%))}35%{transform:translateY(calc(var(--y)*-1%)) rotate(-3deg)}43%{transform:translateY(calc(var(--y)*-5%)) rotate(4deg)}51%{transform:translateY(calc(var(--y)*-5%)) rotate(-4deg)}59%{transform:translateY(calc(var(--y)*-5%)) rotate(3deg)}68%{opacity:1;transform:translateY(calc(var(--y)*-5%))}86%{opacity:1;transform:translateY(calc(var(--y)*36%))}100%{opacity:0;transform:translateY(calc(var(--y)*52%)) scale(.8)}}
+
+.pb-lick{transform:rotate(-52deg);transform-origin:0 50%;}
+.pb-lick > span{inset:0;overflow:hidden;}
+.pb-lick > span svg{transform:translateX(-100%);animation:pbLick 1.05s linear both;}
+@keyframes pbLick{0%,14%{transform:translateX(-100%)}26%{transform:none}31%{transform:translateX(-5%)}36%{transform:none;animation-timing-function:ease-in}50%,100%{transform:translateX(-100%)}}
+.pb-prey{opacity:0;animation:pbPrey 1.05s linear both;}
+@keyframes pbPrey{0%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:rotate(38deg) scale(1.1)}14%{transform:rotate(66deg)}20%{transform:rotate(40deg)}26%{transform:rotate(52deg) scale(.8)}31%{transform:translateX(-18%) rotate(52deg)}36%{opacity:1;transform:rotate(52deg);animation-timing-function:ease-in}49%{opacity:1;transform:translateX(-300%) rotate(52deg) scale(.8)}50%,100%{opacity:0;transform:translateX(-300%)}}
+.pb-gulp{transform-origin:40% 92%;animation:pbGulp 1.05s linear both;}
+@keyframes pbGulp{0%{transform:translateY(20%) scale(.2)}9%{transform:scale(1.12)}14%{transform:scale(1.04,.94)}20%,46%{transform:none}53%{transform:scale(1.2,.88)}62%{transform:scale(.92,1.12)}70%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(24%) scale(.6)}}
+
+.pb-stamp{animation:pbStamp 1.12s linear both;}
+@keyframes pbStamp{0%{opacity:0;transform:scale(1.7) rotate(-20deg)}10%{opacity:1;transform:scale(.94)}16%{transform:scale(1.05)}22%,74%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+
+/* coarse screens: see the end of art/pattern-fx.css */
+@media (max-resolution:1.9dppx){.pt-live [class*="pb-"]{will-change:transform;}}
