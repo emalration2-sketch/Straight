@@ -759,10 +759,11 @@ function buyItemWithCoins(kind, id){
   });
 }
 // 짝 세트: what is still missing of the three, in one go.
-function buySetWithCoins(id){
+var SET_PRICES = { 1:220, 2:330, 3:490 };   // by how many of its pieces are still missing
+function buySetWithCoins(id, keys){
   return walletTx(function(w){
     if(!w) throw new Error("coins");
-    var add = setParts(id).map(function(s){ return s.kind+":"+id; }).filter(function(k){ return w.items.indexOf(k)===-1 && account.items.indexOf(k)===-1; });
+    var add = keys.filter(function(k){ return w.items.indexOf(k)===-1 && account.items.indexOf(k)===-1; });
     if(!add.length) return null;
     if(w.coins < SET_PRICES[add.length]) throw new Error("coins");
     var next = readWallet(w);
@@ -1789,7 +1790,6 @@ function activeCheer(){ var c = cheerById(getActiveCheer()); return c && isCheer
 // 짝 세트: the avatar, the pattern and the border that share an id. Sold together for less; what is
 // already owned is not paid for again. Prices must match setPrice() in firestore.rules.
 var PAIR_SETS = ["tiger","hippo","bear","rabbit","octopus","crab","shrimp","whale","sheep","cow","mouse","snake","deer","croc","chameleon","alpaca","parrot","rooster","bee","spider","toast","peacock","camel"];
-var SET_PRICES = { 1:220, 2:330, 3:490 };
 function setParts(id){
   return ["avatar","pattern","border"].map(function(kind){
     var list = presetListFor(kind);
@@ -8349,7 +8349,7 @@ function openBuySetModal(id, onDone){
     (enough ? "<p class=\"buy-have\">보유 <b>"+w.coins.toLocaleString()+"</b> → 구매 후 <b>"+(w.coins-price).toLocaleString()+"</b></p>"
             : "<p class=\"buy-have lack\">보유 "+w.coins.toLocaleString()+" · "+(price-w.coins).toLocaleString()+"코인 부족해요</p>"+(coinStore ? "" : "<p class=\"buy-have\">"+COIN_EARN_NOTE+"</p>")),
     (enough ? [{ label:"🛍️ "+price+"코인으로 구매", primary:true,
-       onClick:function(btn){ walletAction(btn, function(){ return buySetWithCoins(id); }, function(bought){
+       onClick:function(btn){ walletAction(btn, function(){ return buySetWithCoins(id, parts.map(function(s){ return s.kind+":"+id; })); }, function(bought){
          coinToast(bought ? "🛍️ <b>"+parts[0].name+"</b> 세트 구매 완료!" : "이미 보유한 아이템이에요");
          tryParts(parts);
          if(onDone) onDone();
