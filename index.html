@@ -12,7 +12,7 @@
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
 <link rel="stylesheet" href="art/borders.css?v=20261227d">
 <link rel="stylesheet" href="art/themes.css?v=20261227d">
-<link rel="stylesheet" href="ui.css?v=20261227d">
+<link rel="stylesheet" href="ui.css?v=20261227e">
 <link rel="stylesheet" href="art/pattern-fx.css?v=20261227d">
 <link rel="stylesheet" href="art/motion.css?v=20261227d">
 </head>
@@ -728,6 +728,64 @@ function limitNickWidth(str){
 // Same name regardless of letter case or spaces.
 function nickKey(nick){ return String(nick).toLowerCase().replace(/\s+/g,""); }
 function cleanNick(s){ return limitNickWidth(String(s==null?"":s).replace(/[<>&"'`]/g,"").trim()); }
+// Our own yes/no and notice windows, in place of the browser's. Each one gets its own layer, so
+// it lies over an open window without clearing it. Back, outside tap and Esc all mean "no".
+function askWindow(o){
+  return new Promise(function(done){
+    var el = function(tag, cls, html){ var e = document.createElement(tag); e.className = cls || ""; if(html!==undefined) e.innerHTML = html; return e; };
+    var layer = el("div","ask-layer"), box = el("div","modal-box ask-box"+(o.art ? " has-art" : ""));
+    var from = document.activeElement, opened = Date.now(), closed = false, watcher = null;
+    box.setAttribute("role","dialog");
+    box.setAttribute("aria-modal","true");
+    box.setAttribute("aria-label", o.title);
+    if(o.art) box.appendChild(el("div","ask-art", o.art));
+    var h = el("h2"); h.textContent = o.title; box.appendChild(h);
+    if(o.body){ var p = el("p","ask-body"); p.textContent = o.body; box.appendChild(p); }
+    var field = null;
+    if(o.field){ field = el("textarea","ask-field"); field.readOnly = true; field.rows = 5; field.value = o.field; box.appendChild(field); }
+    function close(answer){
+      if(closed) return;
+      closed = true;
+      layer.remove();
+      document.removeEventListener("keydown", onKey, true);
+      if(watcher) watcher.destroy();
+      if(from && from.isConnected && from!==document.body) from.focus({ preventScroll:true });
+      done(answer);
+    }
+    // A double tap on whatever opened the window must not answer it.
+    function press(e, answer){ if(e.detail && Date.now()-opened<350) return; close(answer); }
+    function button(cls, label, answer){
+      var b = el("button","btn "+cls); b.textContent = label;
+      b.addEventListener("click", function(e){ press(e, answer); });
+      row.appendChild(b);
+      return b;
+    }
+    function onKey(e){
+      if(layer!==document.body.lastElementChild) return;
+      if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(false); }
+      else if(e.key==="Tab"){
+        var all = Array.prototype.slice.call(box.querySelectorAll("button,textarea"));
+        e.preventDefault();
+        all[(all.indexOf(document.activeElement) + (e.shiftKey ? all.length-1 : 1)) % all.length].focus();
+      }
+    }
+    var row = el("div","ask-actions");
+    var no = o.cancel ? button(o.art ? "primary big ask-no" : "ask-no", o.cancel, false) : null;
+    var yes = button("ask-yes"+(o.danger ? " danger" : no ? " primary" : " primary ask-only"), o.ok, true);
+    box.appendChild(row);
+    layer.appendChild(box);
+    layer.addEventListener("click", function(e){ if(e.target===layer) press(e, false); });
+    document.addEventListener("keydown", onKey, true);
+    // The phone's back button (and Esc) where the browser supports it.
+    if(window.CloseWatcher){ try{ watcher = new window.CloseWatcher(); watcher.onclose = function(){ close(false); }; }catch(e){} }
+    document.body.appendChild(layer);
+    if(field){ field.focus(); field.select(); } else (no || yes).focus({ preventScroll:true });
+  });
+}
+function askModal(o){
+  return askWindow({ title:o.title, body:o.body, ok:o.ok || "확인", cancel:o.cancel || "취소", danger:o.danger, art:o.art });
+}
+function sayModal(title, body){ return askWindow({ title:title, body:body, ok:"확인" }); }
 function askNickname(defaultName, notice){
   showGate("nickname", "");
   if(notice) gateEl("login-nick-err").textContent = notice;
@@ -740,7 +798,9 @@ function askNickname(defaultName, notice){
     var nick = cleanNick(input.value);
     err.textContent = "";
     if(!nick){ input.focus(); return; }
-    if(!confirm("'"+nick+"'(으)로 정할까요?\n닉네임은 나중에 바꿀 수 없어요.")) return;
+    askModal({ title:"'"+nick+"'(으)로 정할까요?", body:"나중에 바꾸려면 코인이 필요해요.", ok:"정하기" }).then(function(yes){ if(yes) claim(nick); });
+  };
+  function claim(nick){
     btn.disabled = true;
     var F = fbFs;
     // nicknames/{key} is create-only in the rules, so the first account to claim a name keeps it.
@@ -764,7 +824,7 @@ function askNickname(defaultName, notice){
       console.error("닉네임 저장 실패", e);
       err.textContent = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
     });
-  };
+  }
 }
 // Players who picked a nickname before names were unique: reserve it now if it is free.
 // Resolves false when someone else already owns the name (they must pick a new one).
@@ -2456,7 +2516,7 @@ function sanitizeRoomData(data){
   data.fx = Array.isArray(data.fx) ? data.fx.slice(-6).map(function(e){
     if(!e || typeof e!=="object" || ["cap","bomb"].indexOf(e.k)===-1) return null;
     return { n:Math.floor(Number(e.n)||0), by:String(e.by||"").slice(0,40), k:e.k,
-      p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:/^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
+      p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:typeof e.e==="string" && /^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
   }).filter(Boolean) : [];
   var bl = data.balance || {};
   data.balance = { jokers:Math.max(0, Number(bl.jokers)||0), bombs:Math.max(0, Number(bl.bombs)||0), autoResets:Math.max(0, Number(bl.autoResets)||0) };
@@ -2472,8 +2532,8 @@ function handleRoomSnapshot(data){
       // Not in the room any more: the host sent us out.
       leaveRoom();
       stopLobbyTimers();
-      alert("방장이 방에서 내보냈어요.");
       switchScreen("online-choice");
+      sayModal("방에서 나왔어요", "방장이 방에서 내보냈어요.");
       return;
     }
     state.players = data.players || [];
@@ -2668,8 +2728,7 @@ function applyRemoteRoomState(data){
   for(var i=0;i<state.players.length;i++){ if(state.players[i].clientId===myClientId){ idx=i; break; } }
   if(idx<0){
     leaveRoom();
-    alert("이미 시작된 게임이라 함께하지 못했어요. 다른 방으로 다시 매칭해 주세요.");
-    location.reload();
+    sayModal("이미 시작된 게임이에요", "다른 방으로 다시 매칭해 주세요.").then(function(){ location.reload(); });
     return;
   }
   state.myIndex = idx;
@@ -3372,7 +3431,7 @@ $("create-room-btn").addEventListener("click", function(){
   var done = function(err){
     btn.disabled = false;
     btn.textContent = label;
-    if(err){ alert((quick ? "빠른 매칭 실패: " : "방 생성 실패: ")+err); return; }
+    if(err){ sayModal(quick ? "빠른 매칭에 실패했어요" : "방을 만들지 못했어요", String(err)); return; }
     switchScreen("lobby");
   };
   if(quick) quickMatch(chosenCreateCount, done); else createRoom(chosenCreateCount, done);
@@ -3402,7 +3461,7 @@ $("join-room-btn").addEventListener("click", function(){
 });
 
 function copyText(text, btn, label){
-  var showManual = function(){ window.prompt("아래 내용을 복사해 주세요", text); };
+  var showManual = function(){ askWindow({ title:"아래 내용을 복사해 주세요", field:text, ok:"닫기" }); };
   if(!navigator.clipboard || !navigator.clipboard.writeText){ showManual(); return; }
   navigator.clipboard.writeText(text).then(function(){
     var old = btn.textContent;
@@ -3467,14 +3526,13 @@ function renderLobby(data){
     var readyMark = (!isHostRow && p.ready && !data.public) ? "<span class=\"lobby-ready\">✔ 준비</span>" : "";
     row.innerHTML = "<span class=\"lobby-slot-no\">"+(seat+1)+"</span><span class=\"lobby-slot-tag\">"+playerTagHTML(p)+(isHostRow?" <span class=\"lobby-host\">방장</span>":"")+(isMe ? "<span class=\"lobby-host\">나</span>" : "")+readyMark+"</span><span></span>";
     if(data.hostClientId===myClientId && !isMe){
-      (function(clientId){
+      (function(clientId, name){
         var kick = el("button","btn lobby-kick","내보내기");
         kick.addEventListener("click", function(){
-          if(!confirm("이 플레이어를 내보낼까요?")) return;
-          kickPlayer(clientId);
+          askModal({ title:"내보낼까요?", body:name+"님을 방에서 내보내요.", ok:"내보내기", danger:true }).then(function(yes){ if(yes) kickPlayer(clientId); });
         });
         row.lastChild.appendChild(kick);
-      })(p.clientId);
+      })(p.clientId, bareName(p.name));
     }
     list.appendChild(row);
   }
@@ -3578,7 +3636,7 @@ setInterval(function(){
     // The older room wins: leave ours (it closes, being empty) and join theirs.
     return leaveLobby().then(function(){
       joinRoom(best.id, function(err){
-        if(err){ alert("빠른 매칭 실패: "+err); switchScreen("online-choice"); return; }
+        if(err){ switchScreen("online-choice"); sayModal("빠른 매칭에 실패했어요", String(err)); return; }
         switchScreen("lobby");
       });
     });
@@ -3662,7 +3720,7 @@ function rematch(){
         currentTurnPos:0, turnSeq:0, gameOver:false, winnerIndex:null, winnerStraight:null, isDraw:false,
         log:[], hostIndex:0, claimSeq:-1, turnDeadline:0, updatedAt:Date.now() });
     });
-  }).catch(function(e){ alert(e && e.message ? e.message : String(e)); })
+  }).catch(function(e){ sayModal("다시 시작하지 못했어요", e && e.message ? e.message : String(e)); })
     .then(function(){ $("rematch-btn").disabled = false; });
 }
 
@@ -4103,7 +4161,7 @@ function playWinCeremony(playerIdx, straight, cb){
 // 🏳️ The surrender flag waves over the table, then the result screen.
 function playSurrenderCeremony(done){
   var host = $("screen-game");
-  var flag = el("div","surrender-pop","<div class=\"surrender-flag\">🏳️</div><div>항복!</div>");
+  var flag = el("div","surrender-pop", waveFlagHTML()+"<b>항복</b>");
   host.appendChild(flag);
   sfxSelect();
   setTimeout(function(){ flag.remove(); done(); }, 1800);
@@ -4635,7 +4693,7 @@ function renderMissionBody(){
         renderCoinPills();
         if(gain>0) coinToast(COIN_SVG+" <b>+"+gain+"</b> 코인 받았어요!");
         renderMissionBody();
-      }).catch(function(e){ console.error("미션 보상 실패", e); btn.disabled = false; alert("받지 못했어요. 잠시 후 다시 눌러 주세요."); });
+      }).catch(function(e){ console.error("미션 보상 실패", e); btn.disabled = false; sayModal("받지 못했어요", "잠시 후 다시 눌러 주세요."); });
     });
   });
   refreshMissionBadge();
@@ -4993,17 +5051,19 @@ function openNicknameChangeModal(ticket){
     [{ label:"변경하기", primary:true, onClick:function(btn){
         var nick = cleanNick($("nick-new").value);
         if(!checked || checked!==nick){ $("nick-msg").textContent = "먼저 중복 확인을 해 주세요."; $("nick-msg").className = "nick-check-msg bad"; return; }
-        if(!confirm("닉네임을 '"+nick+"'(으)로 바꿀까요?\n"+(ticket ? "닉네임 변경권이 사용돼요." : NICK_CHANGE_COINS+"코인이 사용돼요."))) return;
         btn.disabled = true;
-        (ticket ? buyNicknameChange(nick, ticket) : buyNicknameChange(nick)).then(function(){
-          if(ticket && ticket.onDone) ticket.onDone();
-          chosenNickname = nick; closeModal(); renderCoinPills(); renderStartMe(); sfxCapture();
-          coinToast("✏️ 닉네임이 <b>"+cleanText(nick,16)+"</b>(으)로 바뀌었어요");
-        }).catch(function(e){
-          btn.disabled = false;
-          $("nick-msg").textContent = e && e.message==="taken" ? "방금 다른 사람이 가져갔어요. 다른 닉네임을 골라 주세요." : e && e.message==="coins" ? "코인이 부족해요." : "바꾸지 못했어요. 잠시 후 다시 시도해 주세요.";
-          $("nick-msg").className = "nick-check-msg bad";
-          console.error("닉네임 변경 실패", e);
+        askModal({ title:"'"+nick+"'(으)로 바꿀까요?", body:ticket ? "닉네임 변경권을 사용해요." : NICK_CHANGE_COINS+"코인을 사용해요.", ok:"변경" }).then(function(yes){
+          if(!yes){ btn.disabled = false; return; }
+          (ticket ? buyNicknameChange(nick, ticket) : buyNicknameChange(nick)).then(function(){
+            if(ticket && ticket.onDone) ticket.onDone();
+            chosenNickname = nick; closeModal(); renderCoinPills(); renderStartMe(); sfxCapture();
+            coinToast("✏️ 닉네임이 <b>"+cleanText(nick,16)+"</b>(으)로 바뀌었어요");
+          }).catch(function(e){
+            btn.disabled = false;
+            $("nick-msg").textContent = e && e.message==="taken" ? "방금 다른 사람이 가져갔어요. 다른 닉네임을 골라 주세요." : e && e.message==="coins" ? "코인이 부족해요." : "바꾸지 못했어요. 잠시 후 다시 시도해 주세요.";
+            $("nick-msg").className = "nick-check-msg bad";
+            console.error("닉네임 변경 실패", e);
+          });
         });
       } },
      { label:ticket ? "닫기" : "← 뒤로", onClick:ticket ? closeModal : openWalletModal }]);
@@ -5039,7 +5099,7 @@ function openBuyItemModal(kind, it, onDone){
   var enough = w.coins >= price;
   var kindLabel = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"캐릭터" }[kind];
   coinModal(it.name+"<div class=\"buy-kind\">"+kindLabel+"</div>",
-    "<div class=\"coin-buy-preview\">"+it.preview+"</div>"+
+    "<div class=\"coin-buy-preview\">"+(kind==="theme" ? themePreviewHTML(CARD_THEMES[it.idx], previewParts()) : it.preview)+"</div>"+
     "<div class=\"buy-price\">"+COIN_SVG+price+"<span>(영구)</span></div>"+
     (enough ? "<p class=\"buy-have\">보유 <b>"+w.coins.toLocaleString()+"</b> → 구매 후 <b>"+(w.coins-price).toLocaleString()+"</b></p>"
             : "<p class=\"buy-have lack\">보유 "+w.coins.toLocaleString()+" · "+(price-w.coins).toLocaleString()+"코인 부족해요</p>"+(coinStore ? "" : "<p class=\"buy-have\">"+COIN_EARN_NOTE+"</p>")),
@@ -5051,7 +5111,7 @@ function openBuyItemModal(kind, it, onDone){
     .concat([{ label:"👑 멤버십이면 무료로 사용", onClick:function(){ openMembershipModal(function(){ openBuyItemModal(kind, it, onDone); }); } },
      { label:"닫기" }]));
   var box = document.querySelector(".coin-modal");
-  if(box) box.classList.add("buy-modal");
+  if(box){ box.classList.add("buy-modal"); fitNameTags(box); }
 }
 // Developer only: pay last season's challenge 1~3위 once (seasonRewards/{season} is the ledger).
 function payLastSeasonRewards(btn){
@@ -6191,7 +6251,10 @@ function renderFriendsBox(){
       g[2].forEach(function(id){
         var x = el("button","fr-x","✕");
         x.title = "친구 삭제";
-        x.addEventListener("click", function(){ if(confirm("친구를 삭제할까요?")) removeFriend(id); });
+        x.addEventListener("click", function(){
+          var nick = (friendPresence[id] && friendPresence[id].nick) || myFriends[id].nick;
+          askModal({ title:"친구를 삭제할까요?", body:cleanText(nick||"",16)+"님이 친구 목록에서 빠져요.", ok:"삭제", danger:true }).then(function(yes){ if(yes) removeFriend(id); });
+        });
         var blk = el("button","fr-x","🚫");
         blk.title = "차단";
         blk.addEventListener("click", function(){ confirmBlock(id, (friendPresence[id] && friendPresence[id].nick) || myFriends[id].nick); });
@@ -6274,11 +6337,13 @@ function blockPlayer(id, nick){
   }, function(e){ console.error("차단 실패", e); coinToast("차단하지 못했어요. 잠시 후 다시 시도해 주세요."); return false; });
 }
 function confirmBlock(id, nick, after){
-  if(!confirm("'"+cleanText(nick||"",16)+"'님을 차단할까요?\n친구에서 빠지고, 친구 요청·초대·빠른 채팅을 받지 않아요.\n설정 > 차단 목록에서 언제든 풀 수 있어요.")) return;
-  blockPlayer(id, nick).then(function(ok){
-    if(!ok) return;
-    coinToast("🚫 <b>"+cleanText(nick||"",16)+"</b>님을 차단했어요.");
-    if(after) after();
+  askModal({ title:cleanText(nick||"",16)+"님을 차단할까요?", body:"친구에서 빠지고 요청·초대·빠른 채팅이 막혀요.\n설정의 차단 목록에서 풀 수 있어요.", ok:"차단", danger:true }).then(function(yes){
+    if(!yes) return;
+    blockPlayer(id, nick).then(function(ok){
+      if(!ok) return;
+      coinToast("🚫 <b>"+cleanText(nick||"",16)+"</b>님을 차단했어요.");
+      if(after) after();
+    });
   });
 }
 function unblockPlayer(id){
@@ -6323,7 +6388,7 @@ function acceptInvite(i){
   deleteInvite(i.id);
   var go = function(){
     joinRoom(i.data.room, function(err){
-      if(err){ alert("초대받은 방에 들어가지 못했어요: "+err); return; }
+      if(err){ sayModal("방에 들어가지 못했어요", String(err)); return; }
       switchScreen("lobby");
     });
   };
@@ -6481,7 +6546,7 @@ function claimMail(c, btn){
   }
   if(c.rewardKind==="membership"){
     var wm = account.wallet;
-    if(!wm){ btn.disabled = false; alert("지갑을 불러오는 중이에요. 잠시 후 다시 눌러 주세요."); return; }
+    if(!wm){ btn.disabled = false; sayModal("지갑을 불러오는 중이에요", "잠시 후 다시 눌러 주세요."); return; }
     var until = Math.max(wm.membershipUntil, serverNow()) + MEMBERSHIP_MS;
     var mb = F.writeBatch(fbDb);
     mb.set(mailRef, { reward:c.rewardId, at:F.serverTimestamp() });
@@ -6489,7 +6554,7 @@ function claimMail(c, btn){
     write = mb.commit().then(function(){ wm.membershipUntil = until; wm.lastBuy = "mail:"+c.id; renderCoinPills(); if(typeof renderStartMe==="function") renderStartMe(); });
   } else if(c.rewardKind==="coins"){
     var w = account.wallet;
-    if(!w){ btn.disabled = false; alert("코인 지갑을 불러오는 중이에요. 잠시 후 다시 눌러 주세요."); return; }
+    if(!w){ btn.disabled = false; sayModal("코인 지갑을 불러오는 중이에요", "잠시 후 다시 눌러 주세요."); return; }
     var batch = F.writeBatch(fbDb);
     batch.set(mailRef, { reward:c.rewardId, at:F.serverTimestamp() });
     batch.update(F.doc(fbDb,"wallets",account.uid), { coins:w.coins + Number(c.rewardCoins), lastBuy:"mail:"+c.id });
@@ -6503,7 +6568,7 @@ function claimMail(c, btn){
     refreshSocialUI();
     if(c.rewardKind==="notice") return;
     coinToast(c.rewardKind==="membership" ? "👑 멤버십 30일이 적용됐어요!" : "🎁 <b>"+cleanText(c.rewardName,20)+"</b> 받았어요!"+(isConsumableReward(c.rewardKind) ? "" : " 수집품에서 장착해 보세요."));
-  }).catch(function(e){ console.error("우편 받기 실패", e); btn.disabled = false; alert("받지 못했어요. 수령 기간이 지났을 수 있어요."); });
+  }).catch(function(e){ console.error("우편 받기 실패", e); btn.disabled = false; sayModal("받지 못했어요", "수령 기간이 지났을 수 있어요."); });
 }
 
 // 🛠 운영자 도구 (developer accounts only — the rules refuse event writes from anyone else):
@@ -6588,7 +6653,7 @@ var REPORT_REASONS = ["도배","불편한 닉네임","고의 탈주","버그 악
 function openReportModal(target){
   var targets = target ? [target] : (state.players||[]).filter(function(p, i){ return i!==state.myIndex && p.uid && !p.isAI; })
     .map(function(p){ return { uid:p.uid, nick:bareName(p.name) }; });
-  if(!targets.length){ alert("신고할 플레이어가 없어요."); return; }
+  if(!targets.length){ sayModal("신고할 플레이어가 없어요"); return; }
   var opts = function(list){ return list.map(function(x, i){ return "<option value=\""+i+"\">"+cleanText(typeof x==="string" ? x : x.nick, 20)+"</option>"; }).join(""); };
   coinModal("🚩 신고 · 차단",
     "<div class=\"op-form\"><label>대상<select class=\"nickname-input\" id=\"rep-target\">"+opts(targets)+"</select></label>"+
@@ -7259,6 +7324,13 @@ function loadOperatorList(){
 
 function closeModal(){ tooltipLayer.innerHTML = ""; }
 
+// The white surrender flag, pole and cloth apart so that the cloth can flutter.
+function waveFlagHTML(){
+  return "<span class=\"wflag\" aria-hidden=\"true\">"+
+    "<svg class=\"wf-pole\" viewBox=\"0 0 40 40\"><g fill=\"none\" stroke-linecap=\"round\"><path d=\"M8 5V37\" stroke=\"#fff\" stroke-width=\"9\"/><path d=\"M8 5V37\" stroke=\"#1A1423\" stroke-width=\"5.5\"/><path d=\"M8 5V37\" stroke=\"#F2A900\" stroke-width=\"2\"/></g></svg>"+
+    "<svg class=\"wf-cloth\" viewBox=\"0 0 40 40\"><g stroke-linejoin=\"round\"><path d=\"M9 6C16 1 23 11 36 5V24C23 30 16 20 9 25Z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"4.5\"/><path d=\"M9 6C16 1 23 11 36 5V24C23 30 16 20 9 25Z\" fill=\"#fff\" stroke=\"#1A1423\" stroke-width=\"1.8\"/><path d=\"M34.8 7V23C28 26 23 24.5 18 23C26 22 29 16 29 8Z\" fill=\"#DAD3E8\"/></g></svg></span>";
+}
+
 
 function buildRulebookPanel(){
   var panel = $("rulebook-panel");
@@ -7340,6 +7412,45 @@ function themeThumbHTML(t){
   return "<span class=\"theme-thumb "+t.skin+"\"><span class=\"tt-panel\"></span><span class=\"tt-floor\">"+floor+"</span><span class=\"tt-cta\"></span></span>";
 }
 
+// A theme shown in two pieces: a part of its main screen and a part of its table. Enough to
+// want it; the whole screen changes only for the owner.
+function themePreviewHTML(theme, parts){
+  var bg = function(kind){ return "<i class=\"tp-bg tp-bg-"+kind+"\" style=\"background-image:url(art/bg/"+theme.id+"-"+kind+".svg)\"></i>"; };
+  var floor = "";
+  [["PINK",3],["BLUE",7],["YELLOW",9],["GREEN",5]].forEach(function(cv){
+    floor += "<span class=\"card\">"+Art.face({ color:cv[0] }, String(cv[1]), patternArt(parts.pattern))+"</span>";
+  });
+  return "<div class=\"coll-stage-table tp "+theme.skin+"\">"+bg("menu")+bg("play")+
+    "<div class=\"theme-fx\" aria-hidden=\"true\"><i></i><i></i><i></i></div><i class=\"tp-cut\"></i>"+
+    "<div class=\"tp-menu\"><div class=\"tp-av\">"+avatarLive(avatarIconHTML(parts.ch))+"</div><span class=\"tp-btn tp-start\">게임 시작</span></div>"+
+    "<div class=\"tp-play\"><div class=\"tp-tag\">"+parts.tag+"</div><div class=\"tp-floor\">"+floor+"</div>"+
+    "<div class=\"tp-foot\"><span class=\"card tp-back pt-target\">"+liveBackHTML(parts.pattern)+"</span><span class=\"tp-btn\">턴 종료</span></div></div></div>";
+}
+// My own look (or what is being tried on), for the preview pictures.
+function previewParts(){
+  var ch = presetByName("avatar", collPartValue("avatar")) || CHARACTERS[0];
+  var titleId = collPartValue("title"), title = null;
+  TITLE_PRESETS.forEach(function(t){ if(t.id===titleId) title = t.name; });
+  var borderId = collPartValue("border"), border = "";
+  BORDER_PRESETS.forEach(function(b){ if(b.id===borderId) border = b.cls; });
+  var mf = myMemberFields();
+  return { ch:ch, pattern:CARD_BACK_PRESETS[collPartValue("pattern")] || CARD_BACK_PRESETS[0],
+    tag:playerTagHTML({ avatar:avatarIconHTML(ch), name:cleanNick(chosenNickname || ch.name), title:title, border:border, vip:mf.vip, medal:mf.medal, lv:myRankLabel() || seenLevel() }) };
+}
+// The capture mark of a pattern, shown once on the card back of the preview.
+function previewPatternHit(idx){
+  var p = CARD_BACK_PRESETS[idx], fx = p ? PatternFx.hit(p.id) : null;
+  var card = document.querySelector("#coll-stage .pt-target");
+  if(!fx || !card) return;
+  var host = card.closest(".coll-stage-table"), h = host.getBoundingClientRect(), r = card.getBoundingClientRect();
+  var w = card.offsetWidth, hh = card.offsetHeight;
+  var mark = el("div","pt-hit pt-hit-"+p.id, fx.html);
+  mark.style.cssText = "left:"+(r.left+r.width/2-w/2-h.left-host.clientLeft)+"px;top:"+(r.top+r.height/2-hh/2-h.top-host.clientTop)+"px;width:"+w+"px;height:"+hh+"px";
+  Array.prototype.forEach.call(host.querySelectorAll(".pt-hit"), function(m){ m.remove(); });
+  host.appendChild(mark);
+  setTimeout(function(){ mark.remove(); }, fx.ms);
+}
+
 // Collection try-on: one pick per part (avatar, title, border, pattern, theme) — owned or
 // not — shown together on a mini table at the top. Owned picks also equip; locked ones are
 // only previewed until 되돌리기 or leaving the screen.
@@ -7360,21 +7471,15 @@ function renderCollectionStage(){
   var stage = $("coll-stage");
   if(!stage) return;
   var theme = CARD_THEMES[collPartValue("theme")] || CARD_THEMES[0];
-  var pattern = CARD_BACK_PRESETS[collPartValue("pattern")] || CARD_BACK_PRESETS[0];
-  var ch = presetByName("avatar", collPartValue("avatar")) || CHARACTERS[0];
-  var titleId = collPartValue("title"), title = null;
-  TITLE_PRESETS.forEach(function(t){ if(t.id===titleId) title = t.name; });
-  var borderId = collPartValue("border"), border = "";
-  BORDER_PRESETS.forEach(function(b){ if(b.id===borderId) border = b.cls; });
-  var mf = myMemberFields();
-  var tag = playerTagHTML({ avatar:avatarIconHTML(ch), name:cleanNick(chosenNickname || ch.name), title:title, border:border, vip:mf.vip, medal:mf.medal, lv:myRankLabel() || seenLevel() });
+  var parts = previewParts(), pattern = parts.pattern, ch = parts.ch, tag = parts.tag;
   var cards = "";
   [["BLUE",4],["PINK",5]].forEach(function(cv){
     cards += "<span class=\"card coll-card\">"+Art.face({ color:cv[0] }, String(cv[1]), patternArt(pattern))+"</span>";
   });
   var trying = Object.keys(collTry).length>0;
-  stage.innerHTML = "<div class=\"coll-stage-table "+theme.skin+"\">"+
-    "<div class=\"coll-stage-hero\">"+avatarLive(avatarIconHTML(ch))+"</div><div class=\"coll-stage-side\"><div class=\"coll-stage-floor\">"+cards+"<span class=\"card coll-card\">"+liveBackHTML(pattern)+"</span></div></div><div class=\"coll-stage-tag\">"+tag+"</div></div>"+
+  var themed = collectionActiveTab==="theme" || collTry.theme!==undefined;
+  stage.innerHTML = (themed ? themePreviewHTML(theme, parts) : "<div class=\"coll-stage-table "+theme.skin+"\">"+
+    "<div class=\"coll-stage-hero\">"+avatarLive(avatarIconHTML(ch))+"</div><div class=\"coll-stage-side\"><div class=\"coll-stage-floor\">"+cards+"<span class=\"card coll-card pt-target\">"+liveBackHTML(pattern)+"</span></div></div><div class=\"coll-stage-tag\">"+tag+"</div></div>")+
     "<div class=\"coll-stage-bar\">"+(trying ? "<span>👀 미리보기 중 · 보유하지 않은 아이템 포함</span><button class=\"btn coll-stage-reset\">되돌리기</button>"
       : "<span>아이템을 눌러 조합해 보세요</span>")+"</div>";
   var reset = stage.querySelector(".coll-stage-reset");
@@ -7510,7 +7615,7 @@ function renderCollectionScreen(){
       var strip = el("div","coll-event-strip");
       list.forEach(function(it){
         var ev = el("div","coll-event-item", "<div class=\"coll-item-preview\">"+it.preview+"</div><p>"+(tab==="title" ? "" : it.name)+"</p>");
-        ev.addEventListener("click", function(){ collTry[tab] = collItemValue(tab, it); sfxSelect(); renderCollectionStage(); });
+        ev.addEventListener("click", function(){ collTry[tab] = collItemValue(tab, it); sfxSelect(); renderCollectionStage(); if(tab==="pattern") previewPatternHit(it.idx); });
         strip.appendChild(ev);
         collSeen.observe(ev);
       });
@@ -7558,6 +7663,7 @@ function renderCollectionScreen(){
         collTry[tab] = collItemValue(tab, it);
         sfxSelect();
         refreshEquipped();
+        if(tab==="pattern") previewPatternHit(it.idx);
       });
     }
     // Owned items equip on tap; the lock corner and the ✓ badge carry the state.
@@ -7572,6 +7678,7 @@ function renderCollectionScreen(){
         delete collTry[tab];
         sfxSelect();
         refreshEquipped();
+        if(tab==="pattern") previewPatternHit(it.idx);
         if(tipText) showCollTip(card, tipText, 1600);
       });
     }
@@ -7872,8 +7979,7 @@ function openDeleteAccountModal(){
   var go = el("button","btn danger","계정 삭제");
   go.addEventListener("click", function(){
     if(!check.querySelector("input").checked){ coinToast("삭제 내용을 확인했다고 체크해 주세요"); return; }
-    if(!confirm("정말 계정을 삭제할까요?\n로그인한 계정을 한 번 더 확인한 뒤 바로 삭제돼요.")) return;
-    runAccountDeletion(go);
+    askModal({ title:"계정을 삭제할까요?", body:"로그인한 계정을 한 번 더 확인한 뒤 바로 삭제해요.", ok:"삭제", danger:true }).then(function(yes){ if(yes) runAccountDeletion(go); });
   });
   actions.appendChild(cancel);
   actions.appendChild(go);
@@ -7952,8 +8058,7 @@ function openSettingsModal(){
   logoutBtn.style.width = "100%";
   logoutBtn.addEventListener("click", function(){
     if(!account){ closeModal(); restoreScreenBgm(); needsLogin("로그인하면 기록이 저장되고 온라인 대전도 할 수 있어요."); return; }
-    if(!confirm("로그아웃할까요?")) return;
-    saveProgressNow().then(signOutAndReload);
+    askModal({ title:"로그아웃할까요?", ok:"로그아웃" }).then(function(yes){ if(yes) saveProgressNow().then(signOutAndReload); });
   });
   logoutRow.appendChild(logoutBtn);
 
@@ -7965,13 +8070,20 @@ function openSettingsModal(){
     var quitBtn = el("button","btn","🏳️ 항복하고 메인으로");
     quitBtn.style.width = "100%";
     quitBtn.addEventListener("click", function(){
-      if(!confirm("게임을 포기하고 메인 화면으로 나가시겠습니까?")) return;
-      if(isMultiplayer() && !state.gameOver){
-        forfeitOnline().then(function(){ leaveRoom(); location.reload(); }, function(){ leaveRoom(); location.reload(); });
-        return;
-      }
-      if(isMultiplayer()) leaveRoom();
-      location.reload();
+      var leave = function(){
+        quitBtn.disabled = true;
+        if(isMultiplayer() && !state.gameOver){
+          forfeitOnline().then(function(){ leaveRoom(); location.reload(); }, function(){ leaveRoom(); location.reload(); });
+          return;
+        }
+        if(isMultiplayer()) leaveRoom();
+        location.reload();
+      };
+      // What leaving costs depends on the game (see forfeitOnline and startDailyChallenge).
+      var cost = isMultiplayer() ? (state.turnOrder.length===2 ? "상대가 승리하고, 탈주 패배로 기록돼요." : "AI가 이어서 두고, 탈주 패배로 기록돼요.")
+        : state.daily ? "오늘의 챌린지는 다시 도전할 수 없어요." : "이번 판은 전적에 남지 않아요.";
+      if(state.gameOver){ leave(); return; }
+      askModal({ title:"항복할까요?", body:cost, ok:"항복", cancel:"계속하기", danger:true, art:waveFlagHTML() }).then(function(yes){ if(yes) leave(); });
     });
     quitRow.appendChild(quitBtn);
     if(isMultiplayer() && account){
