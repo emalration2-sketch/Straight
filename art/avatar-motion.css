@@ -1,0 +1,64 @@
+/* How the pieces of an avatar move (Art.moving, tools/art/av-lib.mjs). Only transform and opacity.
+   A piece names one of these and gives its own size: --r turn, --x --y way (240 = the whole box),
+   --s scale. Every loop moves early and rests for more than half of its round. */
+.av-fit{display:block;width:100%;height:100%;}
+.avl{position:absolute;inset:0;width:100%;height:100%;overflow:visible;--r:10deg;--x:0%;--y:0%;--s:1.12;animation:none 4.4s ease-in-out infinite;}
+span.avl{display:block;}
+.avx{opacity:0;}
+
+/* pieces that stay on the sticker */
+.am-wag{animation-name:am-wag;}      /* a tail, an ear, a held thing: side to side, dying out */
+@keyframes am-wag{0%,6%,48%,100%{transform:none}13%{transform:rotate(var(--r))}22%{transform:rotate(calc(var(--r)*-.9))}31%{transform:rotate(calc(var(--r)*.6))}40%{transform:rotate(calc(var(--r)*-.35))}}
+.am-sway{animation-name:am-sway;}    /* slow and steady, never quite still */
+@keyframes am-sway{0%,100%{transform:rotate(calc(var(--r)*-.5))}50%{transform:rotate(calc(var(--r)*.5))}}
+.am-nod{animation-name:am-nod;}      /* a head: down twice */
+@keyframes am-nod{0%,6%,46%,100%{transform:none}14%{transform:translate(var(--x),var(--y)) rotate(var(--r))}22%{transform:none}31%{transform:translate(var(--x),var(--y)) rotate(var(--r))}39%{transform:rotate(calc(var(--r)*-.15))}}
+.am-tilt{animation-name:am-tilt;}    /* leans over, stays a moment, comes back */
+@keyframes am-tilt{0%,6%,54%,100%{transform:none}15%,38%{transform:translate(var(--x),var(--y)) rotate(var(--r))}46%{transform:rotate(calc(var(--r)*-.2))}}
+.am-shake{animation-name:am-shake;}  /* no, no: left and right */
+@keyframes am-shake{0%,6%,46%,100%{transform:none}11%{transform:translateX(var(--x)) rotate(var(--r))}19%{transform:translateX(calc(var(--x)*-1)) rotate(calc(var(--r)*-1))}27%{transform:translateX(var(--x)) rotate(var(--r))}36%{transform:translateX(calc(var(--x)*-.7)) rotate(calc(var(--r)*-.7))}}
+.am-tremble{animation-name:am-tremble;} /* small and fast: a cramp, a shout, held-up arms */
+@keyframes am-tremble{0%,8%,44%,100%{transform:none}10%,16%,22%,28%,34%,40%{transform:translate(var(--x),var(--y)) rotate(var(--r))}13%,19%,25%,31%,37%{transform:translate(calc(var(--x)*-1),calc(var(--y)*-1)) rotate(calc(var(--r)*-1))}}
+.am-hop{animation-name:am-hop;}      /* jumps by --y, squashed when it lands */
+@keyframes am-hop{0%,6%{transform:none}10%{transform:scale(1.05,.92)}18%{transform:translate(var(--x),var(--y)) scale(.97,1.05) rotate(var(--r))}26%{transform:scale(1.06,.93)}32%{transform:translate(0,calc(var(--y)*.4)) rotate(calc(var(--r)*-.5))}38%{transform:scale(1.03,.97)}44%,100%{transform:none}}
+.am-lift{animation-name:am-lift;}    /* goes to --x --y --r, holds, returns: a shrug, a salute, a stretch */
+@keyframes am-lift{0%,7%,58%,100%{transform:none}17%{transform:translate(calc(var(--x)*1.12),calc(var(--y)*1.12)) rotate(calc(var(--r)*1.12))}22%,44%{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.am-tap{animation-name:am-tap;}      /* the same way, four quick times: a clap, scissors, a claw, feet */
+@keyframes am-tap{0%,8%,17%,26%,35%,44%,100%{transform:none}12.5%,21.5%,30.5%,39.5%{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.am-flap{animation-name:am-flap;}    /* a wing: --s squeezes it across, --r turns it */
+@keyframes am-flap{0%,6%,42%,100%{transform:none}9%,15%,21%,27%,33%{transform:rotate(var(--r)) scaleX(var(--s))}12%,18%,24%,30%,36%{transform:rotate(calc(var(--r)*-.4))}}
+.am-swell{animation-name:am-swell;}  /* blows up slowly, holds, lets go with a wobble */
+@keyframes am-swell{0%,5%{transform:none}30%,42%{transform:scale(var(--s))}47%{transform:scale(.96)}52%{transform:scale(1.03)}57%,100%{transform:none}}
+.am-beat{animation-name:am-beat;}    /* a heart, a sore cheek: two beats, twice */
+@keyframes am-beat{0%,6%,17%,28%,39%,50%,100%{transform:none}10%,32%{transform:scale(var(--s))}21%,43%{transform:scale(calc(1 + (var(--s) - 1)*.6))}}
+.am-stretch{animation-name:am-stretch;} /* longer along its own axis (a tongue, honey, a neck): pivot at the root */
+@keyframes am-stretch{0%,7%,48%,100%{transform:none}16%{transform:rotate(var(--r)) scaleY(var(--s))}24%{transform:rotate(calc(var(--r)*-.5)) scaleY(calc(1 + (var(--s) - 1)*.4))}34%{transform:rotate(calc(var(--r)*.6)) scaleY(var(--s))}42%{transform:scaleY(.95)}}
+.am-spin{animation-name:am-spin;}    /* once round */
+@keyframes am-spin{0%,8%{transform:none}40%{transform:rotate(380deg)}46%{transform:rotate(355deg)}50%,100%{transform:rotate(360deg)}}
+.am-look{animation-name:am-look;}    /* pupils: to --x --y, across to the other side, back */
+@keyframes am-look{0%,8%,60%,100%{transform:none}14%,28%{transform:translate(var(--x),var(--y))}36%,52%{transform:translate(calc(var(--x)*-1),var(--y))}}
+.am-blink{animation-name:am-blink;}  /* eyes shut twice; pivot on the eye line */
+@keyframes am-blink{0%,10%,16%,20%,26%,100%{transform:none}13%,23%{transform:scaleY(.08)}}
+.am-breathe{animation-name:am-breathe;} /* asleep: up and down without a rest */
+@keyframes am-breathe{0%,100%{transform:none}50%{transform:translateY(var(--y)) scale(var(--s))}}
+
+/* sparks, steam and the like: unseen at rest, so they need class avx (fx in av-lib) */
+.am-pop{animation-name:am-pop;}      /* springs up on the spot and shrinks away */
+@keyframes am-pop{0%,8%{opacity:0;transform:scale(0) rotate(calc(var(--r)*-1))}8.1%{opacity:1;transform:scale(0) rotate(calc(var(--r)*-1))}16%{opacity:1;transform:scale(1.15)}22%,38%{opacity:1;transform:none}46%{opacity:1;transform:scale(0) rotate(var(--r))}46.1%,100%{opacity:0;transform:scale(0)}}
+.am-rise{animation-name:am-rise;}    /* floats away by --x --y and fades: steam, notes, z */
+@keyframes am-rise{0%,8%{opacity:0;transform:scale(.4)}16%{opacity:1}40%{opacity:1}56%,100%{opacity:0;transform:translate(var(--x),var(--y)) scale(var(--s)) rotate(var(--r))}}
+.am-fly{animation-name:am-fly;}      /* thrown by --x --y and gone: sweat, dust, crumbs */
+@keyframes am-fly{0%,10%{opacity:0;transform:none}10.1%{opacity:1;transform:none;animation-timing-function:ease-out}26%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}30%,100%{opacity:0;transform:translate(calc(var(--x)*1.1),calc(var(--y)*1.05)) rotate(var(--r))}}
+.am-ring{animation-name:am-ring;}    /* sound lines: out from the source, twice */
+@keyframes am-ring{0%,9.9%{opacity:0;transform:scale(.7)}10%{opacity:1;transform:scale(.7)}20%{opacity:1;transform:scale(var(--s))}22%,25.9%{opacity:0;transform:scale(var(--s))}26%{opacity:1;transform:scale(.7)}36%{opacity:1;transform:scale(var(--s))}39%,100%{opacity:0;transform:scale(var(--s))}}
+.am-flash{animation-name:am-flash;}  /* a light, a jolt */
+@keyframes am-flash{0%,9.9%{opacity:0}10%,13%{opacity:1}14%,17%{opacity:.15}18%,34%{opacity:1}42%,100%{opacity:0}}
+.am-glow{animation-name:am-glow;}    /* comes and goes softly */
+@keyframes am-glow{0%,6%{opacity:0}20%,34%{opacity:1}50%,100%{opacity:0}}
+.am-drift{animation-name:am-drift;}  /* passes by, from --x on one side to the other */
+@keyframes am-drift{0%,4%{opacity:0;transform:translate(calc(var(--x)*-1),var(--y))}14%{opacity:1}44%{opacity:1}56%,100%{opacity:0;transform:translate(var(--x),var(--y))}}
+
+/* rest */
+.offscreen .avl{animation-play-state:paused !important;}
+html:is(.fx-rest,.low-power) .avl{animation:none !important;}
+@media (prefers-reduced-motion:reduce){.avl{animation:none !important;}}

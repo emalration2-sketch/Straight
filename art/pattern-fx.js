@@ -100,6 +100,9 @@ var PatternFx = (function(){
   };
   function of(map, id){ return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : null; }
   return {
+    // more patterns from art/pattern-fx-*.js: add("id", { live, hit, rain }), drawn with these tools
+    tools:{ RIMMED:RIMMED, BARE:BARE, CARD:CARD, spot:spot, bit:bit, slit:slit, spark:spark, pane:pane, ground:ground, fly:fly, twinkle:twinkle },
+    add:function(id, o){ if(o.live) LIVE[id] = o.live; if(o.hit) HIT[id] = o.hit; if(o.rain) RAIN[id] = o.rain; },
     live:function(id){ var h = of(LIVE, id); return h ? "<span class=\"pt-live pt-live-"+id+"\" aria-hidden=\"true\">"+h+"</span>" : ""; },
     hit:function(id){ return of(HIT, id); },
     rain:function(id){ return of(RAIN, id); }

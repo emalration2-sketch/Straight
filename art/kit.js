@@ -68,6 +68,28 @@ window.Art = (function(){
       "<rect class=\"card-veil\" width=\"32\" height=\"44\" rx=\"5.5\" fill=\"#fff\"/></svg>";
   }
   function avatar(key){ return "<svg class=\"av\" aria-hidden=\"true\"><use href=\"#b-av-"+key+"\"/></svg>"; }
+  // Filled by art/avatars*.js. FIT: [x %, y %, scale] that centres a sticker in its box.
+  // MOVE: { l: layers bottom to top (a number stands still, a list moves), x: sparks and steam, b: the whole sticker }.
+  var FIT = {}, MOVE = {};
+  function mvAttr(q){
+    var v = q[4], s = "transform-origin:"+q[1][0]+"% "+q[1][1]+"%;animation-duration:"+q[2]+"s";
+    if(q[3]) s += ";animation-delay:"+q[3]+"s";
+    for(var k in v) s += ";--"+k+":"+(k==="r" ? v[k]+"deg" : k==="x" || k==="y" ? (v[k]/2.4).toFixed(2)+"%" : v[k]);
+    return " am-"+q[0]+"\" style=\""+s;
+  }
+  // The avatar cut into layers that move (art/avatar-motion.css). "" when it has none.
+  function moving(key){
+    var m = MOVE[key];
+    if(!m) return "";
+    function svg(cls, n){ return "<svg class=\"avl"+cls+"\" viewBox=\"0 0 240 240\" aria-hidden=\"true\"><use href=\"#b-avl-"+key+"-"+n+"\"/></svg>"; }
+    var h = m.l.map(function(q){ return Array.isArray(q) ? svg(mvAttr(q.slice(1)), q[0]) : svg("", q); }).join("")+
+      m.x.map(function(q){ return svg(" avx"+mvAttr(q.slice(1)), q[0]); }).join("");
+    return "<span class=\"av-live\"><span class=\"avl"+(m.b ? mvAttr(m.b) : "")+"\">"+h+"</span></span>";
+  }
+  function fit(key, html){
+    var f = FIT[key] || [0,0,1];
+    return "<span class=\"av-fit\" style=\"transform:translate("+f[0]+"%,"+f[1]+"%) scale("+f[2]+")\">"+html+"</span>";
+  }
   function icon(name, cls){ return "<svg class=\"ic"+(cls ? " "+cls : "")+"\" aria-hidden=\"true\"><use href=\"#b-i-"+name+"\"/></svg>"; }
   function sticker(name, cls, style){ return "<svg class=\"stk"+(cls ? " "+cls : "")+"\""+(style ? " style=\""+style+"\"" : "")+" aria-hidden=\"true\"><use href=\"#b-"+name+"\"/></svg>"; }
   // The title lettering, five steps climbing like a straight. plate: on a yellow plate, no white rim.
@@ -127,5 +149,5 @@ window.Art = (function(){
       });
     }).observe(document.body, { childList:true, characterData:true, subtree:true });
   }
-  return { SUITS:SUITS, use:use, face:face, back:back, mini:mini, avatar:avatar, icon:icon, sticker:sticker, logo:logo, watchEmoji:watchEmoji, EMOJI:EMOJI };
+  return { SUITS:SUITS, use:use, face:face, back:back, mini:mini, avatar:avatar, moving:moving, fit:fit, FIT:FIT, MOVE:MOVE, icon:icon, sticker:sticker, logo:logo, watchEmoji:watchEmoji, EMOJI:EMOJI };
 })();
