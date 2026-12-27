@@ -1,6 +1,9 @@
 // Draws the 25 card patterns: node tools/art/patterns.mjs -> art/patterns.js
 // b-pt-<id> is the card back (66 x 92, the kit cuts the corners and inks the edge),
 // b-pf-<id> is the single-colour overlay for the face (the caller sets fill and color).
+// A pattern that moves is cut up: b-pb-<id> is its ground and b-pm-<id>-<n> the things that move,
+// drawn where they stand on the card. b-pt puts them back together; art/pattern-fx.js moves them.
+// b-ph-<id> is the mark a capture leaves, b-s-<name> a sticker that falls on the winning screen.
 import { writeFileSync } from "node:fs";
 
 const K = "#1A1423", W = "#fff", f1 = (n) => +n.toFixed(2);
@@ -33,7 +36,9 @@ const flake = (r, plain) => { let d = ""; for (let i = 0; i < 6; i++) { const a 
 const crown = (w, h) => `M${-w} ${h}L${f1(-w * 1.12)} ${f1(-h * .5)}L${f1(-w * .5)} ${f1(h * .12)}L0 ${-h}L${f1(w * .5)} ${f1(h * .12)}L${f1(w * 1.12)} ${f1(-h * .5)}L${w} ${h}Z`;
 const cloud = "M-15 7C-21 7 -22 -1 -16 -2C-17 -9 -8 -12 -5 -7C-2 -14 9 -13 9 -5C16 -8 21 1 15 7Z";
 
-const out = [];
+const out = [], bits = [];
+const cut = (id, body) => { bits.push(`<g id="b-${id}">${body}</g>`); return `<use href="#b-${id}"/>`; };
+const light = (c, k = .55) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, "0")).join("").toUpperCase();
 const add = (id, back, face) => out.push(`<symbol id="b-pt-${id}" viewBox="0 0 66 92" overflow="visible" stroke-linejoin="round" stroke-linecap="round">${back}</symbol><g id="b-pf-${id}"${face.attr ? " " + face.attr : ""}>${face.body ?? face}</g>`);
 const strokes = (w, body) => ({ attr: `fill="none" stroke="currentColor" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`, body });
 
@@ -83,7 +88,7 @@ const strokes = (w, body) => ({ attr: `fill="none" stroke="currentColor" stroke-
 { const swirl = [["M-4 -4H40C44 6 36 12 30 9C32 18 22 22 17 17C16 27 4 28 -4 22Z", "#C23BD8"], ["M-4 -4H26C28 3 22 8 17 5C17 12 8 14 -4 11Z", "#FF4F93"], ["M70 96H18C14 86 22 79 29 83C28 73 40 69 46 76C48 66 60 63 70 68Z", "#C23BD8"], ["M70 96H34C32 88 40 84 45 88C46 79 58 77 70 82Z", "#FF4F93"], ["M70 26C62 28 56 22 60 16C54 14 54 6 60 4L70 0Z", "#7CC8FF"], ["M-4 62C5 60 10 67 6 72C12 75 11 83 4 84L-4 85Z", "#7CC8FF"]];
   const planetFace = (x, y, r, a) => at(x, y, a, `<circle r="${r}"/><path d="M${-r * 1.75} 0A${r * 1.75} ${f1(r * .5)} 0 0 0 ${r * 1.75} 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`);
   const ringBack = `<path d="M-27 0A27 8.500 0 0 1 27 0"`, ringFront = `<path d="M-27 0A27 8.500 0 0 0 27 0"`, r2 = (p) => `${p} fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/>${p} fill="none" stroke="#FFE27A" stroke-width="4" stroke-linecap="round"/>`;
-  add("nebula", base("#4A22A8") + shade("#381787") + `<g fill="${W}">${dots([[50, 8, 1.4], [58, 40, 1.2], [9, 36, 1.4], [14, 52, 1], [44, 62, 1], [24, 72, 1.3], [52, 56, 1.4]])}</g>` + swirl.map(([d, c]) => P(d, c, S)).join("") + line("M6 5C10 8 14 6 16 2M58 90C56 86 60 84 63 86M34 78C37 75 41 77 41 80", W, 2.4) + at(34, 45, -20, r2(ringBack) + `<circle r="16.500" fill="#FF9A2E" ${S}/><path d="M11.700 -11.700A16.500 16.500 0 0 1 -11.700 11.700C2 12 11 2 11.700 -11.700Z" fill="#E2660A"/>` + line("M-15 -3C-8 0 0 -1 6 -4M-13 7C-6 9 2 7 8 4", "#FFD400", 3) + `<circle r="16.500" fill="none" ${S}/>` + line("M-9 -9L-5 -12.500", W, 3) + r2(ringFront)) + at(47, 20, 0, P(spark(7), W, s2(2)), 1) + at(15, 34, 0, P(spark(5), "#FFE27A")) + at(17, 66, 12, P(star(6.5), "#FFD400", s2(2.5))),
+  add("nebula", cut("pb-nebula", base("#4A22A8") + shade("#381787") + `<g fill="${W}">${dots([[50, 8, 1.4], [58, 40, 1.2], [9, 36, 1.4], [14, 52, 1], [44, 62, 1], [24, 72, 1.3], [52, 56, 1.4]])}</g>` + swirl.map(([d, c]) => P(d, c, S)).join("") + line("M6 5C10 8 14 6 16 2M58 90C56 86 60 84 63 86M34 78C37 75 41 77 41 80", W, 2.4) + at(15, 34, 0, P(spark(5), "#FFE27A"))) + cut("pm-nebula-1", at(34, 45, -20, r2(ringBack))) + cut("pm-nebula-2", at(34, 45, -20, `<circle r="16.500" fill="#FF9A2E" ${S}/><path d="M11.700 -11.700A16.500 16.500 0 0 1 -11.700 11.700C2 12 11 2 11.700 -11.700Z" fill="#E2660A"/>` + line("M-15 -3C-8 0 0 -1 6 -4M-13 7C-6 9 2 7 8 4", "#FFD400", 3) + `<circle r="16.500" fill="none" ${S}/>` + line("M-9 -9L-5 -12.500", W, 3))) + cut("pm-nebula-3", at(34, 45, -20, r2(ringFront))) + cut("pm-nebula-4", at(47, 20, 0, P(spark(7), W, s2(2)))) + cut("pm-nebula-5", at(17, 66, 12, P(star(6.5), "#FFD400", s2(2.5)))),
     `${planetFace(50, 18, 7, -20)}${planetFace(57, 58, 5, -20)}<path d="M-4 96V66C2 60 11 64 9 71C16 67 23 74 18 80C26 78 31 85 27 90C34 87 38 91 37 96Z"/>${at(10, 44, 0, `<path d="${spark(8)}"/>`)}${at(57, 38, 0, `<path d="${spark(6)}"/>`)}`); }
 
 { // fireworks are rings of dots, a heart and one little rocket: never straight rays from one point
@@ -100,18 +105,22 @@ const strokes = (w, body) => ({ attr: `fill="none" stroke="currentColor" stroke-
   const leaf = (x, y, a) => at(x, y, a, `<path d="M0 0C-4.500 -3 -4.500 -9 0 -12C4.500 -9 4.500 -3 0 0Z" fill="${GOLD}" ${s2(2)}/>`);
   const laurel = [[24, 78.500, -78], [17.500, 74.500, -52], [13.500, 68, -26], [12.500, 61, -4]].map(([x, y, a]) => leaf(x, y, a) + leaf(66 - x, y, -a)).join("");
   const small = (x, y, k = 1) => at(x, y, 0, `<path d="${crown(6.5, 5)}"/><path d="M-6.500 6.800H6.500V9H-6.500Z"/>`, k);
-  add("goldfoil", base("#B0123F") + shade("#8A0B33") + line(lat.join(""), "#D9384F", 1.6) + laurel + at(33, 76, 0, P(star(7), GOLD, s2(2.4))) + at(0, -7, 0, P("M20 42C20 28 46 28 46 42L48 56H18Z", "#6B1FA8", S) + at(33, 46, 0, P(crown(18, 15), GOLD, S)) + `<rect x="14" y="59" width="38" height="9" rx="2" fill="#FFD86B" ${S}/><path d="M15.500 65.500H50.500" stroke="#F2A900" stroke-width="2.500"/>` + [[12.800, 38, "#FF4F93"], [33, 29.5, "#7CC8FF"], [53.200, 38, "#17B26A"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.200" fill="${c}" ${s2(2.5)}/>`).join("") + P("M33 42L38.500 49L33 56L27.500 49Z", W, s2(2.4)) + line("M23 63.500H25M32 63.500H34M41 63.500H43", K, 3.4)) + at(33, 14, 0, P(spark(4.5), "#FFF3B8")) + at(16, 17, 0, P(spark(5), "#FFD86B")) + at(50, 17, 0, P(spark(5), "#FFD86B")) + goldEdge,
+  add("goldfoil", base("#B0123F") + shade("#8A0B33") + line(lat.join(""), "#D9384F", 1.6) + laurel + at(33, 76, 0, P(star(7), GOLD, s2(2.4))) + cut("pm-goldfoil-1", at(0, -7, 0, P("M20 42C20 28 46 28 46 42L48 56H18Z", "#6B1FA8", S) + at(33, 46, 0, P(crown(18, 15), GOLD, S)) + `<rect x="14" y="59" width="38" height="9" rx="2" fill="#FFD86B" ${S}/><path d="M15.500 65.500H50.500" stroke="#F2A900" stroke-width="2.500"/>` + [[12.800, 38, "#FF4F93"], [33, 29.5, "#7CC8FF"], [53.200, 38, "#17B26A"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.200" fill="${c}" ${s2(2.5)}/>`).join("") + P("M33 42L38.500 49L33 56L27.500 49Z", W, s2(2.4)) + line("M23 63.500H25M32 63.500H34M41 63.500H43", K, 3.4))) + at(33, 14, 0, P(spark(4.5), "#FFF3B8")) + at(16, 17, 0, P(spark(5), "#FFD86B")) + at(50, 17, 0, P(spark(5), "#FFD86B")) + goldEdge,
     small(51, 26) + small(13, 48) + small(15, 74) + small(54, 58) + small(43, 13, .8) + small(35, 80, .8) + `<path d="${[[32, 24], [10, 32], [56, 42], [10, 62], [56, 74], [26, 78]].map(([x, y]) => `M${x} ${y - 4}L${x + 3} ${y}L${x} ${y + 4}L${x - 3} ${y}Z`).join("")}"/>`); }
 
 /* ---------- shop: hologram rim and a picture of its own ---------- */
 { const crack = ["M-2 20L18 26L14 34L40 18L44 26L68 8", "M-2 66L14 60L18 70L36 74L42 66L68 74", "M20 94L26 80L18 70M44 -2L40 18M68 44L54 40L44 26M-2 44L14 34"];
   const gem = `<path d="M24 34H42L51 44L33 65L15 44Z" fill="${HOLO}" ${S}/><path d="M15 44H51M24 34L27 44L33 65L39 44L42 34" fill="none" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M21 43L25.5 37" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
-  add("onyx", base("#2B2433") + `<path d="M0 0H44L40 18L14 34L18 26L0 20ZM0 66L14 60L18 70L26 80L20 92H0ZM44 26L66 10V44L54 40ZM42 66L66 74V92H20L26 80L18 70L36 74Z" fill="#4A3F5C"/>` + crack.map((d) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>`).join("") + gem + holoEdge,
+  cut("pm-onyx-2", ((d) => line(d, "#8CF5FF", 4.8) + line(d, W, 2.6))(crack.join(""))); // the cracks with light in them
+  cut("pm-onyx-3", P("M24 34H42L39 44H27ZM15 44H27L33 65Z", W, s2(2)));
+  add("onyx", base("#2B2433") + `<path d="M0 0H44L40 18L14 34L18 26L0 20ZM0 66L14 60L18 70L26 80L20 92H0ZM44 26L66 10V44L54 40ZM42 66L66 74V92H20L26 80L18 70L36 74Z" fill="#4A3F5C"/>` + crack.map((d) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>`).join("") + cut("pm-onyx-1", gem) + holoEdge,
     { attr: 'fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"', body: `<path d="${crack.join("")}"/>` }); }
 
 { const seeds = [[12, 9], [38, 6], [58, 16], [28, 24], [8, 32], [48, 34], [24, 44], [62, 50], [40, 54], [8, 60], [26, 68], [54, 72], [10, 86], [38, 88]], col = ["#FF4F93", "#BFEFFF", "#FFC21A", "#2D7BFF", "#17B26A", "#FF4F93", "#FFC21A", "#17B26A", "#FFFFFF", "#2D7BFF", "#FF4F93", "#2D7BFF", "#FFC21A", "#17B26A"];
-  const cut = (Q, a, b) => { const res = [], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [b[0] - a[0], b[1] - a[1]], s = (p) => (p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1]; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], u = s(p), v = s(q); if (u <= 0) res.push(p); if (u * v < 0) { const t = u / (u - v); res.push([f1(p[0] + (q[0] - p[0]) * t), f1(p[1] + (q[1] - p[1]) * t)]); } }); return res; };
-  const cells = seeds.map((a, i) => seeds.reduce((Q, b, j) => i === j ? Q : cut(Q, a, b), [[-2, -2], [68, -2], [68, 94], [-2, 94]]));
+  const slice = (Q, a, b) => { const res = [], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [b[0] - a[0], b[1] - a[1]], s = (p) => (p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1]; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], u = s(p), v = s(q); if (u <= 0) res.push(p); if (u * v < 0) { const t = u / (u - v); res.push([f1(p[0] + (q[0] - p[0]) * t), f1(p[1] + (q[1] - p[1]) * t)]); } }); return res; };
+  const cells = seeds.map((a, i) => seeds.reduce((Q, b, j) => i === j ? Q : slice(Q, a, b), [[-2, -2], [68, -2], [68, 94], [-2, 94]]));
+  const lit = (list) => list.map((i) => P(poly(cells[i]), light(col[i], .62), s2(3)) + `<path d="M${seeds[i][0] - 4} ${seeds[i][1] + 4}L${seeds[i][0] + 3} ${seeds[i][1] - 6}" stroke="#fff" stroke-width="4.5"/>`).join("");
+  cut("pm-stained-1", lit([1, 4, 7, 10])); cut("pm-stained-2", lit([3, 5, 9, 11])); cut("pm-stained-3", lit([2, 6, 8, 13]));
   add("stained", cells.map((Q, i) => `<path d="${poly(Q)}" fill="${col[i]}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`).join("") + seeds.map(([x, y], i) => `<path d="M${x - 3} ${y + 2.5}L${x + 1.5} ${y - 4}" stroke="${col[i] === "#FFFFFF" ? "#BFEFFF" : "#fff"}" stroke-width="2.6" stroke-linecap="round"/>`).join("") + holoEdge,
     { attr: 'fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"', body: `<path d="${cells.map(poly).join("")}"/>` }); }
 
@@ -119,26 +128,36 @@ const strokes = (w, body) => ({ attr: `fill="none" stroke="currentColor" stroke-
   for (let j = -1; j < 7; j++) for (let i = -1; i < 4; i++) { const x = x0 + hw + i * 17 + (j % 2 ? hw : 0) , y = y0 + hh + (j - 1) * hh + hh; const c = (i * 2 + j * 3 + 20) % 7; cells.push(P(poly([[x, y - hh], [x + hw, y], [x, y + hh], [x - hw, y]]), c === 5 ? HOLO : c === 6 ? W : col[c % 5])); fd.push(poly([[x, y - hh], [x + hw, y], [x, y + hh], [x - hw, y]])); if (c < 3) fb.push(poly([[x, y - hh * .52], [x + hw * .52, y], [x, y + hh * .52], [x - hw * .52, y]])); bells.push([x, y - hh, 2.6]); }
   const bell = (x, y, r = 5.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFD400" ${s2(2.5)}/><path d="M${x} ${y + .5}V${y + r - 1}" ${s2(2)}/><path d="M${x - 2.4} ${y - 1}L${x - .8} ${y - 2.800}" stroke="${W}" stroke-width="1.800" stroke-linecap="round"/>`;
   const mask = "M16 32C26 28 40 28 50 32C53 51 45 67 33 67C21 67 13 51 16 32Z";
-  add("harlequin", base("#FF4F93") + `<g stroke="${K}" stroke-width="2.200" stroke-linejoin="round">${cells.join("")}</g>` + P(mask, W, s2(10)) + P(mask, W, `stroke="${W}" stroke-width="6"`) + P("M33 29C39 29 45 30 50 32C53 51 45 67 33 67Z", "#2D7BFF") + P("M44 30.300C46 30.700 48 31.300 50 32C53 51 45 67 33 67C43 60 47 46 44 30.300Z", "#1557D6") + P(mask, "none", S) + line("M18 43C20 38 26 38 28 43", K, 3) + at(42, 42, 0, P(star(7, .46), "#FFD400", s2(2.2))) + P("M21 53C28 56 38 56 45 53C44 61 39 64.500 33 64.500C27 64.500 22 61 21 53Z", "#FF3B30", s2(2.5)) + P("M23.500 54.200C29 56 37 56 42.500 54.200L42 57C37 58.500 29 58.500 24 57Z", W) + `<circle cx="19.500" cy="50" r="2.600" fill="#FF9DB4"/>` + bell(14, 28) + bell(52, 28) + bell(33, 72, 5) + holoEdge,
+  add("harlequin", cut("pb-harlequin", base("#FF4F93") + `<g stroke="${K}" stroke-width="2.200" stroke-linejoin="round">${cells.join("")}</g>`) + cut("pm-harlequin-1", P(mask, W, s2(10)) + P(mask, W, `stroke="${W}" stroke-width="6"`) + P("M33 29C39 29 45 30 50 32C53 51 45 67 33 67Z", "#2D7BFF") + P("M44 30.300C46 30.700 48 31.300 50 32C53 51 45 67 33 67C43 60 47 46 44 30.300Z", "#1557D6") + P(mask, "none", S) + line("M18 43C20 38 26 38 28 43", K, 3) + P("M21 53C28 56 38 56 45 53C44 61 39 64.500 33 64.500C27 64.500 22 61 21 53Z", "#FF3B30", s2(2.5)) + P("M23.500 54.200C29 56 37 56 42.500 54.200L42 57C37 58.500 29 58.500 24 57Z", W) + `<circle cx="19.500" cy="50" r="2.600" fill="#FF9DB4"/>` + bell(14, 28) + bell(52, 28) + bell(33, 72, 5)) + cut("pm-harlequin-2", at(42, 42, 0, P(star(7, .46), "#FFD400", s2(2.2)))) + holoEdge,
     { attr: "", body: `<path d="${fb.join("")}"/>${dots(bells)}<path d="${fd.join("")}" fill="none" stroke="currentColor" stroke-width="2"/>` }); }
 
 { const tube = (d, c, w = 4.4) => line(d, K, w + 5.2) + line(d, c, w) + line(d, W, 1.2);
   const PINK = "#FF2FB9", SKY = "#22D3FF";
   const neck = "M42 21C41 12 28 12 28 21C28 31 44 32 44 45C44 57 30 61 20 54C15 50 14 44 17 39C22 46 30 46 35 42", leg = "M33 59V77M33 68L26 63";
   const zig = "M9 28L16 20L15 29L23 21", w1 = "M11 78C15 74 19 74 22 78S29 82 33 78S40 74 44 78S51 82 55 78", zz = (y) => "M-6 " + y + [...Array(12)].map((_, i) => `L${f1(-6 + 7 * (i + 1))} ${i % 2 ? y : y - 9}`).join(""), curl = (y) => `M-8 ${y}` + [...Array(6)].map((_, i) => `c9 0 13 -4 13 -8s-8 -4 -8 1c0 5 4 7 9 7`).join(""), face1 = [zz(16), curl(37), zz(58), curl(79)];
-  add("neon", base("#E6FF3D") + P("M66 34L66 92L8 92Z", "#C9EE1C") + tube("M50 49L54.500 44L55 51L59 46", SKY, 3.4) + tube(zig, SKY, 3.6) + tube(w1, SKY, 4) + tube(leg, PINK, 3.6) + tube(neck, PINK, 5) + P("M40.500 18C46 18 51 22 51 30C46 30 41.500 28 40 25Z", "#FFD400", s2(2.8)) + P("M47 25L51 30L45.500 29.300Z", K, s2(1)) + holoEdge,
+  const beak = cut("pm-neon-0", P("M40.500 18C46 18 51 22 51 30C46 30 41.500 28 40 25Z", "#FFD400", s2(2.8)) + P("M47 25L51 30L45.500 29.300Z", K, s2(1)));
+  const dim = "#8E2474", hot = (d, c, w) => line(d, K, w + 5.2) + line(d, c, w + .6) + line(d, W, w * .55);
+  cut("pm-neon-1", line(leg, dim, 3.8) + line(neck, dim, 5.2) + beak); // the tube when it is out
+  cut("pm-neon-2", line(neck + leg, "#FF8FE0", 17) + hot(leg, "#FF7AD8", 3.6) + hot(neck, "#FF7AD8", 5) + beak);
+  cut("pm-neon-3", ["M50 49L54.500 44L55 51L59 46", zig, w1].map((d) => line(d, "#8CF0FF", 13)).join("") + hot("M50 49L54.500 44L55 51L59 46", SKY, 3.4) + hot(zig, SKY, 3.6) + hot(w1, SKY, 4));
+  add("neon", base("#E6FF3D") + P("M66 34L66 92L8 92Z", "#C9EE1C") + tube("M50 49L54.500 44L55 51L59 46", SKY, 3.4) + tube(zig, SKY, 3.6) + tube(w1, SKY, 4) + tube(leg, PINK, 3.6) + tube(neck, PINK, 5) + beak + holoEdge,
     strokes(4, `<path d="${face1.join("")}"/>`)); }
 
-{ const w = (y) => `M-4 ${y}C8 ${y - 14} 18 ${y - 12} 28 ${y}S50 ${y + 12} 70 ${y - 8}`, st = (x, y, r, a) => `<path d="${poly([...Array(10)].map((_, i) => pt(x, y, i % 2 ? r * .52 : r, a - 90 + i * 36)))}" fill="#fff" ${S}/>`;
-  add("aurora", base("url(#b-holo)") + [26, 50, 74].map((y) => `<path d="${w(y)}" fill="none" stroke="${K}" stroke-width="7"/><path d="${w(y)}" fill="none" stroke="#fff" stroke-width="2"/>`).join("") + st(44, 17, 10, 8) + st(17, 58, 11, -10) + st(48, 72, 9, 12) + whiteEdge,
+{ const w = (y) => `M-4 ${y}C8 ${y - 14} 18 ${y - 12} 28 ${y}S50 ${y + 12} 70 ${y - 8}`, st = (x, y, r, a) => `<use href="#b-pm-aurora-2" transform="translate(${x} ${y}) rotate(${a}) scale(${r / 10})"/>`;
+  // the band repeats every 64, so it can flow round and round
+  const long = (y) => `M-4 ${y}` + [0, 64].map((x) => `C${x + 8} ${y - 14} ${x + 18} ${y - 12} ${x + 28} ${y}S${x + 50} ${y + 12} ${x + 60} ${y}`).join("");
+  cut("pm-aurora-2", P(star(10, .52), W, S));
+  add("aurora", base("url(#b-holo)") + cut("pm-aurora-1", ((d) => line(d, K, 7) + line(d, W, 2))([26, 50, 74].map(long).join(""))) + st(44, 17, 10, 8) + st(17, 58, 11, -10) + st(48, 72, 9, 12) + whiteEdge,
     { attr: 'fill="none" stroke="currentColor" stroke-width="6"', body: `<path d="${[14, 34, 54, 74, 94].map(w).join("")}"/>` }); }
 
-{ const T = ["M-2 8L24 13L20 18L36 25L14 25L17 20L-2 18Z", "M68 20L44 24L47 30L30 37L52 38L50 32L68 31Z", "M-2 37L18 40L15 46L27 52L8 53L11 47L-2 47Z", "M68 49L50 52L53 58L42 64L60 65L57 59L68 59Z", "M-2 66L22 69L19 75L36 82L12 82L15 76L-2 76Z", "M68 76L48 78L51 84L40 91L62 92L58 86L68 86Z"], H = ["M44 5L60 7L50 14Z", "M6 28L18 30L8 34Z", "M56 40L64 42L58 47Z", "M6 57L20 58L10 63Z", "M48 69L62 70L54 74Z", "M20 86L30 87L23 91Z"], claw = (x) => `<path d="M${x} 30C${x + 4} 42 ${x + 1} 54 ${x - 7} 64C${x - 5} 52 ${x - 5} 40 ${x} 30Z" fill="#fff" ${S}/>`;
-  add("tiger", base("#FF8A1F") + shade("#E2660A") + `<path d="${H.join("")}" fill="${HOLO}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="${T.join("")}" fill="${K}"/>` + claw(27) + claw(38) + claw(49) + holoEdge, `<path d="${T.join("")}"/>`); }
+{ const T = ["M-2 8L24 13L20 18L36 25L14 25L17 20L-2 18Z", "M68 20L44 24L47 30L30 37L52 38L50 32L68 31Z", "M-2 37L18 40L15 46L27 52L8 53L11 47L-2 47Z", "M68 49L50 52L53 58L42 64L60 65L57 59L68 59Z", "M-2 66L22 69L19 75L36 82L12 82L15 76L-2 76Z", "M68 76L48 78L51 84L40 91L62 92L58 86L68 86Z"], H = ["M44 5L60 7L50 14Z", "M6 28L18 30L8 34Z", "M56 40L64 42L58 47Z", "M6 57L20 58L10 63Z", "M48 69L62 70L54 74Z", "M20 86L30 87L23 91Z"], claw = (x, fill = W) => `<path d="M${x} 30C${x + 4} 42 ${x + 1} 54 ${x - 7} 64C${x - 5} 52 ${x - 5} 40 ${x} 30Z" fill="${fill}" ${S}/>`;
+  cut("pm-tiger-2", [27, 38, 49].map((x) => claw(x, "#FFE66B")).join(""));
+  add("tiger", cut("pb-tiger", base("#FF8A1F") + shade("#E2660A") + `<path d="${H.join("")}" fill="${HOLO}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="${T.join("")}" fill="${K}"/>`) + cut("pm-tiger-1", claw(27) + claw(38) + claw(49)) + holoEdge, `<path d="${T.join("")}"/>`); }
 
 { const b = (x, y, a, l, r, fill = W, w = 2.5) => at(x, y, a, P(bone(l, r), fill, s2(w)));
   const fb = (x, y, a, l = 9, r = 3.9) => at(x, y, a, `<path d="${bone(l, r)}"/>`);
-  add("bone", base("#A8643A") + P("M0 52C14 46 26 56 40 50S58 46 66 50V92H0Z", "#8A4B28") + P("M0 72C16 66 24 76 40 70S58 68 66 72V92H0Z", "#6B3619") + line("M0 52C14 46 26 56 40 50S58 46 66 50M0 72C16 66 24 76 40 70S58 68 66 72", K, 2.5) + dots([[14, 40, 1.6], [52, 58, 1.8], [18, 62, 1.6], [24, 80, 1.8], [48, 34, 1.5], [54, 42, 1.4]], "#5A2B12") + P("M8 60L14 57L18 62L13 66Z", HOLO, s2(2)) + P("M48 25L54 23L57 28L51 31Z", HOLO, s2(2)) + P("M36 80L41 76L46 80L42 84Z", HOLO, s2(2)) + b(18, 32, 24, 7, 3.4) + b(52, 64, -50, 7, 3.4) + b(20, 77, -14, 8, 3.4) + at(33, 48, -32, P(bone(25, 8), W, `stroke="${K}" stroke-width="3.500" stroke-linejoin="round"`) + P("M-12.500 1.500H12.500V5H-12.500Z", "#D9D3E6") + line("M-17 -6L-14 -8.500M-7 -1.500H-1", "#BFEFFF", 2.6) + line("M4 -4.500L6.500 0L4 4.500", K, 2.2)) + P("M0 0H66V18L60 24L56 18L51 25L46 18L41 23L36 17L30 25L25 18L20 24L15 18L10 23L6 17L0 22Z", "#17B26A", S) + P("M0 0H66V11H0Z", "#5FD98F") + holoEdge,
+  const turf = P("M0 0H66V18L60 24L56 18L51 25L46 18L41 23L36 17L30 25L25 18L20 24L15 18L10 23L6 17L0 22Z", "#17B26A", S) + P("M0 0H66V11H0Z", "#5FD98F");
+  add("bone", cut("pb-bone", base("#A8643A") + P("M0 52C14 46 26 56 40 50S58 46 66 50V92H0Z", "#8A4B28") + P("M0 72C16 66 24 76 40 70S58 68 66 72V92H0Z", "#6B3619") + line("M0 52C14 46 26 56 40 50S58 46 66 50M0 72C16 66 24 76 40 70S58 68 66 72", K, 2.5) + dots([[14, 40, 1.6], [52, 58, 1.8], [18, 62, 1.6], [24, 80, 1.8], [48, 34, 1.5], [54, 42, 1.4]], "#5A2B12") + P("M8 60L14 57L18 62L13 66Z", HOLO, s2(2)) + P("M48 25L54 23L57 28L51 31Z", HOLO, s2(2)) + P("M36 80L41 76L46 80L42 84Z", HOLO, s2(2)) + b(18, 32, 24, 7, 3.4) + b(52, 64, -50, 7, 3.4) + b(20, 77, -14, 8, 3.4) + turf) + cut("pm-bone-1", at(33, 48, -32, P(bone(25, 8), W, `stroke="${K}" stroke-width="3.500" stroke-linejoin="round"`) + P("M-12.500 1.500H12.500V5H-12.500Z", "#D9D3E6") + line("M-17 -6L-14 -8.500M-7 -1.500H-1", "#BFEFFF", 2.6) + line("M4 -4.500L6.500 0L4 4.500", K, 2.2))) + holoEdge,
     fb(54, 32, -40) + fb(11, 46, 40) + fb(45, 11, 15) + fb(15, 76, -30) + fb(54, 62, 35) + fb(37, 84, 10)); }
 
 { const stalk = (x, w, nodes) => { let g = `<rect x="${x}" y="-3" width="${w}" height="98" fill="#2FC47A" ${S}/><rect x="${x + w * .62}" y="-1" width="${f1(w * .38 - 1)}" height="94" fill="#0B8A4E"/><rect x="${x + 2.6}" y="-1" width="1.800" height="94" fill="#A8F0C6"/>`; for (const y of nodes) g += `<rect x="${x - 1.5}" y="${y}" width="${w + 3}" height="4.500" rx="2" fill="#17B26A" ${s2(2.4)}/>`; return g; };
@@ -147,14 +166,14 @@ const strokes = (w, body) => ({ attr: `fill="none" stroke="currentColor" stroke-
   const fl = (x, y, a) => at(x, y, a, '<path d="M0 0C-5 -4 -5 -12 0 -18C5 -12 5 -4 0 0Z"/>');
   const panda = `<circle cx="21" cy="44" r="6.500" fill="${K}"/><circle cx="45" cy="44" r="6.500" fill="${K}"/><path d="M16 56C16 44 24 40 33 40C42 40 50 44 50 56C50 68 43 73 33 73C23 73 16 68 16 56Z" fill="${W}" ${S}/><path d="M50 56C50 68 43 73 33 73C30 73 27 72.500 24.500 71.500C38 71 46 64 47.500 48C49 50 50 53 50 56Z" fill="#D9D3E6"/><path d="M16 56C16 44 24 40 33 40C42 40 50 44 50 56C50 68 43 73 33 73C23 73 16 68 16 56Z" fill="none" ${S}/><ellipse cx="26" cy="56" rx="4.400" ry="5.400" fill="${K}" transform="rotate(24 26 56)"/><ellipse cx="40" cy="56" rx="4.400" ry="5.400" fill="${K}" transform="rotate(-24 40 56)"/><circle cx="26.800" cy="55" r="1.900" fill="${W}"/><circle cx="39.200" cy="55" r="1.900" fill="${W}"/><ellipse cx="33" cy="61.500" rx="2.600" ry="1.800" fill="${K}"/>${line("M30 66C31.500 67.500 34.500 67.500 36 66", K, 2)}`;
   const grip = (x, y) => `<rect x="${x}" y="${y}" width="17" height="8" rx="4" fill="${K}" stroke="${W}" stroke-width="1"/>`;
-  add("bamboo", base("#E9F9B4") + P("M66 34L66 92L8 92Z", "#CFEB82") + `<g transform="translate(29 0)" opacity=".55"><rect y="-3" width="8" height="98" fill="#8FD98A"/><path d="M0 22H8M0 34H8" stroke="${K}" stroke-width="2"/></g>` + panda + stalk(8.5, 11, [24, 50, 78]) + stalk(46.5, 11, [16, 40, 68]) + grip(6, 63) + grip(43, 60) + leaf(20, 24, 62, "#17B26A") + leaf(19, 26, 100, HOLO, .9) + leaf(46, 18, -58, HOLO) + leaf(47, 20, -98, "#17B26A", .9) + leaf(33, 90, 40, "#17B26A", .9) + leaf(33, 90, -36, HOLO, .9) + holoEdge,
+  add("bamboo", cut("pb-bamboo", base("#E9F9B4") + P("M66 34L66 92L8 92Z", "#CFEB82") + `<g transform="translate(29 0)" opacity=".55"><rect y="-3" width="8" height="98" fill="#8FD98A"/><path d="M0 22H8M0 34H8" stroke="${K}" stroke-width="2"/></g>`) + cut("pm-bamboo-1", panda) + cut("pm-bamboo-2", stalk(8.5, 11, [24, 50, 78]) + grip(6, 63) + leaf(20, 24, 62, "#17B26A") + leaf(19, 26, 100, HOLO, .9)) + cut("pm-bamboo-3", stalk(46.5, 11, [16, 40, 68]) + grip(43, 60) + leaf(46, 18, -58, HOLO) + leaf(47, 20, -98, "#17B26A", .9) + leaf(33, 90, 40, "#17B26A", .9) + leaf(33, 90, -36, HOLO, .9)) + holoEdge,
     `<path d="${fs(3, 9, [26, 54, 80])}${fs(53, 9, [16, 42, 70])}${fs(29, 7, [14, 78])}"/>` + fl(13, 40, 62) + fl(13, 42, 108) + fl(52, 56, -62) + fl(52, 58, -108) + fl(37, 12, 78) + fl(28, 88, -78)); }
 
 /* ---------- events: white sticker rim and a picture of its own ---------- */
 { const pane = (d, c, inner, id) => `<clipPath id="b-ptc-f${id}"><path d="${d}"/></clipPath>${P(d, c)}<g clip-path="url(#b-ptc-f${id})">${inner}</g>${P(d, "none", s2(2.5))}`;
   const jag = (x, y, r, k, n) => poly([...Array(n * 2)].map((_, i) => { const [a, b] = pt(0, 0, (i % 2 ? r * k : r) * (i % 4 ? 1 : .86), -80 + i * 180 / n); return [x + a * 1.25, y + b]; }));
   const a = "M7 7H35L28 31L7 34Z", b = "M39 7H59V27L32 31Z", c = "M7 38L59 31V60L7 55Z", d = "M7 59L30 61.500V85H7Z", e = "M34 62L59 64.500V85H34Z";
-  add("framecut", base(W) + pane(a, "#BFEFFF", line("M4 14H20M4 20H31M4 26H16M22 26H34M24 12H40", K, 2.4), 1) + pane(b, "#FFD400", `<path d="M36 22C41 12 51 12 57 20C52 27 42 28 36 22Z" fill="${W}" ${s2(2.5)}/><circle cx="47" cy="20" r="4.600" fill="${K}"/><circle cx="48.500" cy="18.400" r="1.500" fill="${W}"/>` + line("M36 13L56 9", K, 3.4), 2) + pane(c, "#FF4F93", P(jag(33, 46, 13.5, .66, 9), "#FFD400", S) + P(jag(33, 46, 6.5, .62, 8), W, s2(2)), 3) + pane(d, "#17B26A", P("M11 66H26V76H20L15 82V76H11Z", W, s2(2.4)) + dots([[14.6, 71, 1.4], [18.6, 71, 1.4], [22.6, 71, 1.4]], K), 4) + pane(e, "#2D7BFF", P("M49 60L39 74H46L42 88L55 71H48L52 60Z", "#FFD400", s2(2.5)), 5) + `<rect x="6.500" y="6.500" width="53" height="79" rx="3.500" fill="none" stroke="${K}" stroke-width="2"/>`,
+  add("framecut", base(W) + pane(a, "#BFEFFF", line("M4 14H20M4 20H31M4 26H16M22 26H34M24 12H40", K, 2.4), 1) + cut("pm-framecut-1", pane(b, "#FFD400", `<path d="M36 22C41 12 51 12 57 20C52 27 42 28 36 22Z" fill="${W}" ${s2(2.5)}/><circle cx="47" cy="20" r="4.600" fill="${K}"/><circle cx="48.500" cy="18.400" r="1.500" fill="${W}"/>` + line("M36 13L56 9", K, 3.4), 2)) + cut("pm-framecut-2", pane(c, "#FF4F93", P(jag(33, 46, 13.5, .66, 9), "#FFD400", S) + P(jag(33, 46, 6.5, .62, 8), W, s2(2)), 3)) + pane(d, "#17B26A", P("M11 66H26V76H20L15 82V76H11Z", W, s2(2.4)) + dots([[14.6, 71, 1.4], [18.6, 71, 1.4], [22.6, 71, 1.4]], K), 4) + cut("pm-framecut-3", pane(e, "#2D7BFF", P("M49 60L39 74H46L42 88L55 71H48L52 60Z", "#FFD400", s2(2.5)), 5)) + `<rect x="6.500" y="6.500" width="53" height="79" rx="3.500" fill="none" stroke="${K}" stroke-width="2"/>`,
     { attr: "", body: `<path d="M35 -2L27 32M-2 36L68 28M-2 57L68 63M31 60V94" fill="none" stroke="currentColor" stroke-width="4"/><path d="M40 7H70M46 13H70M42 19H60M-2 42H12M-2 48H8M52 38H70M56 44H70M50 50H66" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="${jag(15, 75, 9, .6, 8)}"/>` }); }
 
 { // a shard: tall prism with three flat facets
@@ -162,30 +181,99 @@ const strokes = (w, body) => ({ attr: `fill="none" stroke="currentColor" stroke-
   const ice = [W, "#A6ECFF", "#3FB2F2"], rose = ["#FFE0EE", "#FF8AD1", "#D92E73"], lime = ["#E6FFF2", "#7CF2B4", "#17B26A"];
   const chip = (x, y, a, k, c) => at(x, y, a, P("M0 -9L5 0L0 9L-5 0Z", c[1], s2(2.4)) + P("M0 -7L0 7L-3.500 0Z", W), k);
   const fsh = (x, y, a, w, h) => at(x, y, a, `<path d="M-1 ${f1(-h * .94)}V${h}L${-w} ${f1(h * .45)}V${f1(-h * .5)}ZM1 ${-h}L${w} ${f1(-h * .55)}V${f1(h * .6)}L1 ${f1(h * .95)}Z"/>`);
+  cut("pm-crystal-1", at(33, 90, 2, P("M-10 -48.840L-1 -66L10 -48.840L-2.500 -44.550Z", "#FFF6C2", s2(2.4)) + line("M-2.500 -44.550L-1 -66", K, 2.4)));
   add("crystal", base("#B79CFF") + shade("#9A78F2") + shard(18, 84, -26, 6.5, 40, rose) + shard(50, 86, 24, 6.5, 42, lime) + shard(33, 90, 2, 10, 66, ice) + shard(22, 92, -10, 7, 42, ice) + shard(46, 92, 12, 6.5, 36, ice) + shard(34, 93, 0, 6, 26, rose) + chip(15, 24, 18, 1, ice) + chip(52, 34, -20, .8, rose) + at(50, 17, 0, P(spark(6), W)) + at(16, 42, 0, P(spark(4), W)) + whiteEdge,
     fsh(54, 30, 18, 6, 15) + fsh(11, 46, -14, 6, 16) + fsh(42, 9, 62, 4.5, 10) + fsh(17, 76, 24, 6, 13) + fsh(57, 61, -16, 5, 11) + fsh(37, 84, 74, 4.5, 11)); }
 
 { const bloom = (x, y, r, a, c = "#FFF0F6") => at(x, y, a, P(cherry(r), c, s2(2.6)) + dots([...Array(5)].map((_, i) => [...pt(0, 0, r * .44, -90 + i * 72), r * .085]), "#FF4F93") + `<circle r="${f1(r * .22)}" fill="#FFC21A" ${s2(1.6)}/>`), fall = (x, y, a, r) => at(x, y, a, P(petal(r), W, s2(2)));
   const twig = "M62 14C48 14 42 24 30 26C20 28 14 24 4 30M40 21C38 32 44 40 40 50M24 27C20 34 22 40 16 46";
+  cut("pm-sakura-1", P(petal(7), "#FFF0F6", s2(2.4)) + line("M0 3V-1", "#FF8AB8", 1.8));
   add("sakura", base("#FFB3D1") + shade("#FF95BE") + line(twig, K, 8) + line(twig, "#8A4B28", 3) + bloom(22, 24, 12.5, -8) + bloom(43, 47, 14, 14, W) + bloom(50, 20, 9.5, 20, "#FFD9E8") + bloom(15, 50, 9, -20, "#FFD9E8") + fall(22, 68, 30, 5) + fall(50, 72, -40, 5.5) + fall(34, 80, 80, 4.5) + whiteEdge,
     [[54, 34, 10, 10], [10, 46, 10, -14], [44, 8, 8, 30], [20, 78, 11, 8], [56, 62, 7, -10]].map(([x, y, r, a]) => at(x, y, a, `<path d="${cherry(r)}"/>`)).join("") + [[10, 30, 40], [30, 20, -30], [40, 84, 60], [8, 64, 20], [58, 50, -20]].map(([x, y, a]) => at(x, y, a, `<path d="${petal(4)}"/>`)).join("")); }
 
 { const fl = (x, y, r, w, a = 0) => at(x, y, a, line(flake(r, r < 9), K, w + 4.6) + line(flake(r, r < 9), W, w));
-  add("snowflake", base("#4FB4FF") + shade("#2D8FEA") + P("M4 74C14 66 24 76 34 71S54 66 64 73V92H4Z", W, S) + P("M4 84C18 78 30 88 44 82S58 80 64 82V92H4Z", "#BFEFFF") + fl(33, 41, 21, 4.6, 8) + `<circle cx="33" cy="41" r="4" fill="#BFEFFF" ${s2(2)}/>` + fl(14, 16, 5.5, 2.6) + fl(53, 66, 5.5, 2.6, 14) + fl(52, 14, 4.2, 2.4, 10) + dots([[36, 13, 2], [12, 62, 2.2], [56, 50, 1.8], [10, 38, 1.8]] , W) + whiteEdge,
+  add("snowflake", cut("pb-snowflake", base("#4FB4FF") + shade("#2D8FEA") + P("M4 74C14 66 24 76 34 71S54 66 64 73V92H4Z", W, S) + P("M4 84C18 78 30 88 44 82S58 80 64 82V92H4Z", "#BFEFFF") + fl(14, 16, 5.5, 2.6) + fl(53, 66, 5.5, 2.6, 14) + fl(52, 14, 4.2, 2.4, 10) + dots([[36, 13, 2], [12, 62, 2.2], [56, 50, 1.8], [10, 38, 1.8]] , W)) + cut("pm-snowflake-1", fl(33, 41, 21, 4.6, 8) + `<circle cx="33" cy="41" r="4" fill="#BFEFFF" ${s2(2)}/>`) + whiteEdge,
     { attr: 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"', body: `<g stroke-width="3.4">${at(55, 33, 0, `<path d="${flake(12)}"/>`)}${at(11, 60, 10, `<path d="${flake(13)}"/>`)}${at(38, 84, 5, `<path d="${flake(9)}"/>`)}</g><g stroke-width="2.6">${at(44, 9, 12, `<path d="${flake(6.5, 1)}"/>`)}${at(9, 34, 12, `<path d="${flake(6, 1)}"/>`)}${at(57, 64, 0, `<path d="${flake(6, 1)}"/>`)}</g>` }); }
 
 { const [pad, toes] = pawPads(11), arm = "M20 96C20 78 21 66 19 60C15 48 22 40 33 40C44 40 51 48 47 60C45 66 46 78 46 96Z";
-  add("pawprint", base("#FFE8B8") + P("M66 34L66 92L8 92Z", "#FFD98F") + [[15, 76, -16, 5.2], [16, 52, 6, 5.2], [23, 24, 22, 5.4], [43, 18, 30, 5.4]].map(([x, y, a, r]) => at(x, y, a, paw(r, "#8A4B28"))).join("") + at(4, 2, 0, P(arm, "#3B3148", S) + P("M47 60C45 66 46 78 46 96H36C39 84 40 70 42 58C44 50 42 44 39 41C46 43 50 51 47 60Z", "#241C31") + P(arm, "none", S) + at(33, 54, 0, `<path d="${pad}" fill="#FF8AB8" ${s2(2.4)}/>` + toes.map(([x, y, r]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 1.02)}" fill="#FF8AB8" ${s2(2.4)}/>`).join("") + line("M-3.500 2L-.5 1", W, 2), 1.02) + line("M21.500 48L23.500 44.500", W, 2.4)) + at(54, 34, 0, P(spark(5), W, s2(1.8))) + whiteEdge,
+  add("pawprint", cut("pb-pawprint", base("#FFE8B8") + P("M66 34L66 92L8 92Z", "#FFD98F") + [[15, 76, -16, 5.2], [16, 52, 6, 5.2], [23, 24, 22, 5.4], [43, 18, 30, 5.4]].map(([x, y, a, r]) => at(x, y, a, paw(r, "#8A4B28"))).join("") + at(54, 34, 0, P(spark(5), W, s2(1.8)))) + cut("pm-pawprint-1", at(4, 2, 0, P(arm, "#3B3148", S) + P("M47 60C45 66 46 78 46 96H36C39 84 40 70 42 58C44 50 42 44 39 41C46 43 50 51 47 60Z", "#241C31") + P(arm, "none", S) + at(33, 54, 0, `<path d="${pad}" fill="#FF8AB8" ${s2(2.4)}/>` + toes.map(([x, y, r]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 1.02)}" fill="#FF8AB8" ${s2(2.4)}/>`).join("") + line("M-3.500 2L-.5 1", W, 2), 1.02) + line("M21.500 48L23.500 44.500", W, 2.4))) + whiteEdge,
     [[54, 32, 18, 7.5], [11, 44, -12, 7.5], [44, 11, 24, 6], [15, 76, 10, 7.5], [56, 62, -10, 6], [37, 83, 16, 6]].map(([x, y, a, r]) => at(x, y, a, paw(r))).join("")); }
 
 { const bars = [[8, 3], [13, 1.6], [16.5, 4.4], [23, 1.6], [26.5, 3], [31.5, 1.6], [35, 5], [42, 1.8], [45.5, 3.4], [51, 1.6], [54.5, 3.4]], b = (y, h) => bars.map(([x, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("");
   const fbars = [[3, 5], [10.5, 2], [15, 3.4], [21, 2], [26, 6], [35, 2], [39.5, 3.4], [45.5, 2], [50, 5.4], [58, 2], [62, 3]];
   const head = "M22 46C22 38 27 34 33 34C39 34 44 38 44 46C44 56 41 62 41 68C41 76 38 80 33 80C28 80 25 76 25 68C25 62 22 56 22 46Z";
   const ear = (m) => P(`M${33 - m * 9} 40C${33 - m * 17} 38 ${33 - m * 19} 30 ${33 - m * 16} 24C${33 - m * 10} 27 ${33 - m * 7} 32 ${33 - m * 6} 37Z`, W, S);
-  add("barcode", base(W) + `<g fill="${K}">${b(8, 76)}</g>` + P("M7.500 17H58.500V21H7.500Z", "#FF3B30") + P(head, W, `stroke="${W}" stroke-width="9" stroke-linejoin="round"`) + ear(1) + ear(-1) + P(head, W, S) + `<path d="M29.500 34.500L33 49L36.500 34.500ZM22 45L29 49L22.300 50ZM44 45L37 49L43.700 50ZM23 55L28.500 57L24.500 60ZM43 55L37.500 57L41.500 60Z" fill="${K}"/><path d="M25 67C28 64 38 64 41 67C41 76 38 80 33 80C28 80 25 76 25 67Z" fill="${K}"/><circle cx="30" cy="70.500" r="1.500" fill="${W}"/><circle cx="36" cy="70.500" r="1.500" fill="${W}"/>${line("M30 75.500C32 76.800 34 76.800 36 75.500", W, 1.6)}<circle cx="27" cy="53.500" r="2.200" fill="${K}"/><circle cx="39" cy="53.500" r="2.200" fill="${K}"/>` + whiteEdge,
+  add("barcode", cut("pb-barcode", base(W) + `<g fill="${K}">${b(8, 76)}</g>` + P(head, W, `stroke="${W}" stroke-width="9" stroke-linejoin="round"`) + ear(1) + ear(-1) + P(head, W, S) + `<path d="M29.500 34.500L33 49L36.500 34.500ZM22 45L29 49L22.300 50ZM44 45L37 49L43.700 50ZM23 55L28.500 57L24.500 60ZM43 55L37.500 57L41.500 60Z" fill="${K}"/><path d="M25 67C28 64 38 64 41 67C41 76 38 80 33 80C28 80 25 76 25 67Z" fill="${K}"/><circle cx="30" cy="70.500" r="1.500" fill="${W}"/><circle cx="36" cy="70.500" r="1.500" fill="${W}"/>${line("M30 75.500C32 76.800 34 76.800 36 75.500", W, 1.6)}<circle cx="27" cy="53.500" r="2.200" fill="${K}"/><circle cx="39" cy="53.500" r="2.200" fill="${K}"/>`) + cut("pm-barcode-1", P("M7.500 17H58.500V21H7.500Z", "#FF3B30")) + whiteEdge,
     fbars.map(([x, w]) => `<rect x="${x}" width="${w}" height="92"/>`).join("")); }
 
-const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${out.join("")}</svg>`
+/* ---------- pieces for the marks and the falling stickers (art/pattern-fx.js) ---------- */
+{ // a sticker of the kit's kind: white rim, ink edge, flat dark side
+  const sticker = (name, d, fill, inner = "", ink = 2.2) => bits.push(`<symbol id="b-s-${name}" viewBox="0 0 24 24" overflow="visible" stroke-linejoin="round" stroke-linecap="round">${line(d, K, 7.2, 'transform="translate(1 1)"')}${P(d, K, s2(7.2))}${P(d, W, `stroke="${W}" stroke-width="5.800"`)}${P(d, fill)}${inner}${line(d, K, ink)}</symbol>`);
+  const glint = (d) => line(d, W, 2);
+  const move = (d, x, y, k = 1) => { let i = 0; return d.replace(/[MLCQHVAZ]|-?\d*\.?\d+/g, (m) => /[A-Z]/.test(m) ? m : f1(+m * k + (i++ % 2 ? y : x)) + " "); };
+  // onyx: the gem and a chip of the black stone
+  sticker("gem", "M5.500 4H18.500L23 10L12 22L1 10Z", HOLO, line("M1 10H23M5.500 4L8.500 10L12 22L15.500 10L18.500 4", K, 1.6) + glint("M5.500 9L7.500 6.500"));
+  sticker("chip", "M3 8L11 2L21 6L19 16L10 22L4 17Z", "#4A3F5C", P("M21 6L19 16L10 22L12 11Z", "#2B2433") + line("M3 8L12 11L21 6M12 11L10 22", K, 1.6) + glint("M7 7L10.500 4.800"));
+  // stained: four panes that broke out of the window
+  [["M4 3L21 7L15 21L3 15Z", "#FF4F93", "#D92E73", "M21 7L15 21L10 18Z", "M7 7L9.500 11"], ["M12 1L22 14L9 22L3 10Z", "#2D7BFF", "#1557D6", "M22 14L9 22L13 12Z", "M9 9L12 5.500"], ["M3 6L14 2L21 12L18 21L5 18Z", "#FFC21A", "#E09A00", "M21 12L18 21L5 18Z", "M6.500 8L11 6"], ["M2 5L22 3L12 22Z", "#17B26A", "#0B8A4E", "M22 3L12 22L13 9Z", "M7 7H11"]].forEach(([d, c, dark, s, g], i) => sticker("glass" + (i + 1), d, c, P(s, dark) + glint(g)));
+  // harlequin: diamonds
+  [["#FF4F93", "#D92E73"], ["#FFC21A", "#E09A00"], ["#7CC8FF", "#2D7BFF"]].forEach(([c, dark], i) => sticker("dia" + (i + 1), "M12 0L20.500 12L12 24L3.500 12Z", c, P("M12 0L20.500 12L12 24Z", dark) + glint("M8 10.500L10.500 7")));
+  // neon: bits of lit tube
+  [["M12 20.500L4 12C0 6.500 7.500 1 12 7C16.500 1 24 6.500 20 12Z", "#FF2FB9"], ["M2 14C5 7 9 7 12 12S19 17 22 10", "#22D3FF"], [move(star(11.5, .52), 12, 13), "#7DFF4A"]].forEach(([d, c], i) => bits.push(`<symbol id="b-s-tube${i + 1}" viewBox="0 0 24 24" overflow="visible" stroke-linejoin="round" stroke-linecap="round">${line(d, K, 12.4) + line(d, W, 10.6) + line(d, K, 8.4) + line(d, c, 4.8) + line(d, W, 1.5)}</symbol>`));
+  // aurora: a white star and one cut from the foil
+  const st = move(star(12, .52), 12, 12.8);
+  sticker("wstar", st, W, P("M12 .8L15.700 7.800L23.400 9.100L18 14.800L19 22.500L12 19Z", "#BFEFFF"));
+  sticker("hstar", st, HOLO, glint("M9 9.500L11 6"));
+  // tiger: three claw marks, black in a white tear, and the same in orange
+  const slash = (x, y) => `M${x} ${y}C${x + 4.6} ${y + 7} ${x + 1.6} ${y + 15} ${x - 6} ${y + 22}C${x - 4.6} ${y + 15} ${x - 5.2} ${y + 7} ${x} ${y}Z`, claws = slash(7, 2) + slash(15, 0) + slash(23, 1);
+  bits.push(`<symbol id="b-s-claw" viewBox="0 0 24 24" overflow="visible" stroke-linejoin="round">${P(claws, K, s2(7.6)) + P(claws, W, `stroke="${W}" stroke-width="5.4"`) + P(claws, "#FF8A1F", s2(1.7))}</symbol>`);
+  // bone, bamboo leaf, planet, gold
+  const bn = `translate(12 12) rotate(-38)`, bd = bone(13, 4.6);
+  bits.push(`<symbol id="b-s-bone" viewBox="0 0 24 24" overflow="visible" stroke-linejoin="round" stroke-linecap="round"><g transform="${bn}">${P(bd, K, s2(7.2)) + P(bd, W, `stroke="${W}" stroke-width="5.800"`) + P(bd, W, s2(2.4)) + P("M-5 1H5.500V3H-5Z", "#D9D3E6") + line("M-9 -3.500L-7.500 -5", "#BFEFFF", 2)}</g></symbol>`);
+  const lf = "M2 22C0 12 7 3 22 2C23 15 14 24 2 22Z";
+  [["#2FC47A", "#0B8A4E"], [HOLO, ""]].forEach(([c, dark], i) => sticker("bleaf" + (i + 1), lf, c, (dark ? P("M2 22C0 12 7 3 22 2Z", "#5FD98F") + P("M22 2C23 15 14 24 2 22Z", dark) : "") + line("M2 22L15 9", K, 1.8)));
+  const ring = "M1.500 17C-3 24 27 11 22.500 6.500";
+  bits.push(`<symbol id="b-s-planet" viewBox="0 0 24 24" overflow="visible" stroke-linecap="round"><circle cx="12" cy="12" r="8.500" fill="${K}" stroke="${K}" stroke-width="6.500"/>${line(ring, K, 9.6)}<circle cx="12" cy="12" r="8.500" fill="${W}" stroke="${W}" stroke-width="5"/>${line(ring, W, 8)}<circle cx="12" cy="12" r="8" fill="#FF9A2E" ${s2(2)}/>${P("M17.700 6.300A8 8 0 0 1 6.300 17.700C13 18 18 13 17.700 6.300Z", "#E2660A") + line("M7 9L9.500 6.500", W, 2) + line(ring, K, 5.4) + line(ring, "#FFE27A", 2.6)}</symbol>`);
+  sticker("gold1", "M3 9L13 2L22 10L15 21L5 19Z", "#FFC21A", P("M3 9L13 2L12 11Z", "#FFF3B8") + P("M22 10L15 21L5 19L12 11Z", "#E09A00") + line("M3 9L12 11L22 10M13 2L12 11L15 21", K, 1.5));
+  sticker("gold2", move(crown(9, 7), 12, 11), GOLD, line("M4.500 15.500H19.500", K, 1.8) + `<circle cx="12" cy="11" r="1.900" fill="#FF4F93" ${s2(1.4)}/>`);
+
+  // the shared twinkle: takes the fill of whoever uses it
+  cut("ph-spark", `<path d="${spark(10)}" ${s2(2.6)}/>`);
+  // tiger: one long tear with ragged lips, standing up in a 26 x 124 box
+  const tear = (() => {
+    const rag = [0, 1, -.7, 1.5, -.2, -1, 1.7, .1, 1, -1.2, 1.4, -.4, 1, -.8, .6, 0], half = (u) => Math.pow(Math.sin(Math.PI * Math.pow(u, .8)), .8), bow = (y) => 15 - 6.5 * Math.sin(Math.PI * (y - 2) / 120);
+    const side = (w, k, trim, dir, off) => rag.map((_, i) => { const u = i / (rag.length - 1), y = 2 + trim + u * (120 - 2 * trim); return [bow(y) + dir * half(u) * (w + rag[(i * 7 + off) % 16] * k), y]; });
+    const shape = (w, k, trim, c) => P(poly([...side(w, k, trim, -1, 0), ...side(w, k, trim, 1, 5).reverse()]), c);
+    return shape(11.4, 1.5, 0, K) + shape(8.6, 1.5, 6, W) + shape(5.6, 1.1, 13, K) + shape(3.7, 1, 19, "#FF8A1F");
+  })();
+  cut("ph-tear", tear);
+  // onyx: the slab in four lumps, split along one crack
+  { const c = [35, 45], ray = { a: [[27, 27], [33, 15], [24, -4]], b: [[49, 40], [55, 28], [71, 24]], c: [[42, 60], [36, 72], [45, 96]], d: [[20, 52], [12, 47], [-5, 58]] };
+    const lump = (r1, r2, out, facet) => { const d = poly([c, ...r1, ...out, ...[...r2].reverse()]), crackLine = "M" + [...[...r1].reverse(), c, ...r2].map((p) => p.join(" ")).join("L"); return line(d, K, 9) + line(d, W, 7) + P(d, "#2B2433") + P(poly(facet), "#4A3F5C") + line(crackLine, "#8CF5FF", 5) + line(crackLine, W, 2.2) + line(d, K, 3.4); };
+    cut("ph-rock-1", lump(ray.d, ray.a, [[-3, 12], [5, -3]], [[-3, 12], [5, -3], [24, -4], [27, 14], [6, 28]]));
+    cut("ph-rock-2", lump(ray.a, ray.b, [[58, -4], [69, 6]], [[24, -4], [58, -4], [50, 12], [33, 15]]));
+    cut("ph-rock-3", lump(ray.b, ray.c, [[70, 82], [60, 95]], [[71, 24], [70, 82], [58, 66], [55, 34]]));
+    cut("ph-rock-4", lump(ray.c, ray.d, [[8, 95], [-4, 84]], [[-5, 58], [-4, 84], [8, 95], [16, 74]])); }
+  // harlequin: a paper streamer
+  cut("ph-ribbon", ((d) => line(d, K, 9.5) + line(d, "#FFC21A", 5) )("M5 44C-3 34 18 32 10 22S20 12 14 3"));
+  // neon: the big bolt, out and lit
+  { const d = "M40 -20L6 50H31L20 112L62 32H35L58 -20Z";
+    cut("ph-bolt-0", line(d, K, 12) + line(d, "#8E2474", 6.4));
+    cut("ph-bolt-1", line(d, "#FF9BE6", 24, 'opacity=".55"') + line(d, K, 12) + line(d, "#FF2FB9", 7) + line(d, W, 2.6)); }
+  // aurora: a foil ribbon, 200 long
+  cut("ph-band", ((d) => line(d, K, 47) + line(d, W, 39) + line(d, "url(#b-holo)", 27))("M-10 66C16 8 58 -4 92 40S158 104 210 26"));
+  // bone: the heap of earth it jumps out of, and a clod
+  cut("ph-heap", P("M-6 92C-4 80 6 82 10 76C16 68 26 74 32 70C40 66 48 70 52 76C60 76 70 82 72 92Z", "#8A4B28", s2(3.4)) + P("M14 92C16 84 26 84 32 82C40 80 50 84 54 92Z", "#6B3619") + line("M4 86L8 84M58 82L62 85", "#C98A5C", 2.6));
+  cut("ph-clod", P("M-6 -2L-1 -6L6 -3L5 4L-2 6L-7 3Z", "#8A4B28", s2(2.8)));
+  // a white sticker edge for the panda and the crown when they leave the card
+  const rim = (id, d) => cut(id, line(d, K, 9.5) + P(d, W, `stroke="${W}" stroke-width="6"`));
+  rim("ph-panda", "M16 56C16 44 24 40 33 40C42 40 50 44 50 56C50 68 43 73 33 73C23 73 16 68 16 56ZM14.500 44a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0 -13 0M38.500 44a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0 -13 0");
+  rim("ph-crown", "M15 54L12.800 31L24 40L33 24L42 40L53.200 31L51 54V60H15ZM18 49L20 35C20 21 46 21 46 35L48 49Z");
+  // nebula: the shooting star, flying to the lower left
+  cut("ph-comet", [["M8 -6L96 -46", "#FF4F93", 9], ["M10 0L122 -52", W, 9], ["M10 8L104 -32", "#22D3FF", 9]].map(([d, c, w]) => line(d, K, w + 5) + line(d, c, w)).join("") + at(0, 0, -14, P(star(22, .52), "#FFD400", s2(4)) + P("M0 -22L6.700 -9.300L20.900 -6.800L10.900 3.500L12.900 17.800L0 11.400Z", "#F2A900") + line(star(22, .52), K, 4) + line("M-9 -5L-5.500 -11", W, 3)));
+}
+
+const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${out.join("")}${bits.join("")}</svg>`
   .replace(/\d*\.\d{3,}/g, (n) => f1(+n)).replace(/(\d\.\d*?[1-9])0+(?=[^\d])/g, "$1").replace(/(\d)\.0+(?=\D)/g, "$1").replace(/ fill=""/g, "").replace(/>\s+</g, "><");
 writeFileSync(new URL("../../art/patterns.js", import.meta.url), "/* Built by tools/art/patterns.mjs - do not edit by hand. */\ndocument.body.insertAdjacentHTML(\"afterbegin\", " + JSON.stringify(svg).replace(/\\"/g, "'").replace(/^"|"$/g, '"') + ");\n");
 console.log(out.length, "patterns,", svg.length, "bytes");
