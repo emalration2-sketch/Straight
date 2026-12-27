@@ -12,17 +12,8 @@ const once = (body) => {
 };
 const add = (id, look, body) => add0(id, look, once(body)), piece = (id, el, w, at, anim, body, more) => piece0(id, el, w, at, anim, once(body), more);
 const flat = (d, ...more) => plate(d, ...more).replace(sh(d, K, 2), ""); // a plate without its shadow
-const css = (id, el, rules) => out(`.name-tag.border-${id} .${el}`, rules);
 // the part of a drawing left or right of x
 const cutL = (body, x) => `<clipPath id="q"><path d="M-400 -20H${x}V50H-400Z"/></clipPath><g clip-path="url(#q)">${body}</g>`, cutR = (body, x) => `<clipPath id="q"><path d="M${x} -20H60V50H${x}Z"/></clipPath><g clip-path="url(#q)">${body}</g>`;
-// a soft tube along points [x, y, half width]. seg(a, b) is a stretch of it, a and b from 0 to 1; g0 and g1 pick a lengthwise strip (-1 .. 1).
-const tube = (pts, n = 5) => {
-  const c = [], q = [pts[0], ...pts, pts.at(-1)];
-  for (let i = 1; i < q.length - 2; i++) for (let k = i > 1 ? 1 : 0; k <= n; k++) { const t = k / n, [a, b, d, e] = q.slice(i - 1, i + 3); c.push([0, 1, 2].map((m) => .5 * (2 * b[m] + (d[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * d[m] - e[m]) * t * t + (3 * b[m] - a[m] - 3 * d[m] + e[m]) * t ** 3))); }
-  const N = c.length - 1, on = (i, g) => { const a = c[Math.max(0, i - 1)], b = c[Math.min(N, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [c[i][0] - g * (b[1] - a[1]) / l * c[i][2], c[i][1] + g * (b[0] - a[0]) / l * c[i][2], Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; };
-  const seg = (a = 0, b = 1, g0 = -1, g1 = 1) => { const i0 = Math.round(a * N), i1 = Math.round(b * N), r = [...Array(i1 - i0 + 1)].map((_, i) => i0 + i), s = (i, g) => on(i, g).slice(0, 2).map(n1).join(" "), h = n1(c[N][2]); return `M${r.map((i) => s(i, g1)).join("L")}${b === 1 && g1 - g0 === 2 ? `A${h} ${h} 0 0 0 ` : "L"}${r.reverse().map((i) => s(i, g0)).join("L")}`; };
-  return { d: seg(), seg, on: (t, g) => on(Math.round(t * N), g), hw: (t) => c[Math.round(t * N)][2] };
-};
 
 /* ---------- 심장 박동 ---------- */
 { const d = `M${FAR} 1.250H-68L-64.500 -2.500L-61 1.250H-57L-51.500 -9.500L-46 5.500L-43 1.250H-8V30.750H${FAR}Z`, pull = 5;
@@ -54,7 +45,7 @@ const tube = (pts, n = 5) => {
 /* ---------- 라떼 ---------- */
 { const d = `M${FAR} 3.500H-13V17C-13 25 -18 30.750 -26 30.750H${FAR}Z`, pull = 5, grip = "M-14 9.500H-3C6.500 9.500 6.500 24.500 -5 24.500H-15", flip = 'transform="scale(-1 1)"';
   const ear = "M-7 -3C-11.500 -5 -13.500 -9 -12 -12C-8.500 -12.500 -5 -9.500 -4 -6Z", inner = "M-8 -5C-10 -6.500 -11 -8.500 -10.800 -10.300C-8.500 -9.800 -7 -8 -6 -6Z";
-  const pal = at(-43, 1.5, 0, P(ear, "#FFE3BE", ink(2)) + P(ear, "#FFE3BE", `${ink(2)} ${flip}`) + P(inner, "#FF9DB4") + P(inner, "#FF9DB4", flip) + P("M-8 8.500C-8 4 -10 -5 0 -5S8 4 8 8.500Z", "#FFE3BE", ink(2)) + `<ellipse cy="4.200" rx="5" ry="3.800" fill="${W}"/>` + P("M-7 -1H-2V1A2.500 2.500 0 0 1 -7 1ZM2 -1H7V1A2.500 2.500 0 0 1 2 1Z", W) + dot(-3.9, .8, 1.4, K) + dot(4.8, .8, 1.4, K) + line("M-7.200 -.800H-2M2 -.800H7.200", K, 1.700) + P("M-1.800 2.600H1.800L0 4.400Z", K, ink(.8)) + P("M-6 -2.500C-9.500 -3 -9 -7.500 -5.500 -7.300C-5 -10.800 -1.500 -11 0 -9.500C1.500 -11 5 -10.800 5.500 -7.300C9 -7.500 9.500 -3 6 -2.500C4.500 -1.300 3 -2 2 -3.300C1 -2 -1 -2 -2 -3.300C-3 -2 -4.500 -1.300 -6 -2.500Z", W, ink(1.800)));
+  const pal = at(-43, 1.5, 0, P(ear, "#FFE3BE", ink(2)) + P(ear, "#FFE3BE", `${ink(2)} ${flip}`) + P(inner, "#FF9DB4") + P(inner, "#FF9DB4", flip) + P("M-8 8.500C-8 4 -10 -5 0 -5S8 4 8 8.500Z", "#FFE3BE", ink(2)) + `<ellipse cy="4.200" rx="5" ry="3.800" fill="${W}"/>` + dot(-4.4, .4, 1.9, K) + dot(4.4, .4, 1.9, K) + dot(-5, -.3, .7, W) + dot(3.8, -.3, .7, W) + P("M-1.800 2.600H1.800L0 4.400Z", K, ink(.8)) + P("M-6 -2.500C-9.500 -3 -9 -7.500 -5.500 -7.300C-5 -10.800 -1.500 -11 0 -9.500C1.500 -11 5 -10.800 5.500 -7.300C9 -7.500 9.500 -3 6 -2.500C4.500 -1.300 3 -2 2 -3.300C1 -2 -1 -2 -2 -3.300C-3 -2 -4.500 -1.300 -6 -2.500Z", W, ink(1.800)));
   const foam = "M-76 4.500C-78 0 -74.500 -2.500 -71 -1C-69.500 -4.500 -63.500 -4 -62 -.800C-57.500 -1.500 -56 1.500 -57 4C-54 4 -53 6.500 -50 6.500S-46 5.500 -43 5.500S-38 6.500 -35.500 6.500S-31 5 -29 4.500C-29.500 .500 -26 -2 -22.500 -.800C-21 -4.500 -14.500 -4.500 -13 -.500C-8 -1.500 -4.500 2.500 -6.500 6.500C-8 9.500 -11.500 9.500 -13 8C-15 14 -21 13 -21.500 8.500H-58C-61 8.500 -62 7.500 -64 7.500C-67 8.500 -74.500 8.500 -76 4.500Z";
   add("alpaca", { pull, halo: "#FFE3BE", title: "#7A4420", pad: 32 }, line(grip, K, 8, 'transform="translate(2.200 2.200)"') + line(grip, K, 8) + line(grip, HOLO, 3.800) + P(`M${FAR} 30H0C0 33 -4 34 -8 34H${FAR}Z`, "#4FC3A1", ink(2)) + plate(d, "#FFE3BE", P(`M${FAR} 23.500C-150 21.500 -120 26 -90 23.500S-40 22 -20 24S0 21 4 19V40H${FAR}Z`, "#C98650") + band(27.500, "#6B3F22") + P(`M${FAR} -3V7C-170 9.500 -150 5 -120 7.500S-84 9 -66 7V-3Z`, W) + line("M-18 16V20", W, 2.6)));
   piece("alpaca", "td-b", 94, [-43, 10], `tb-alpaca ${TT}`, pal, { pull });
@@ -109,7 +100,7 @@ const tube = (pts, n = 5) => {
 { const d = `M${FAR} 1.250H-14V30.750H${FAR}Z`, pull = 5, body = "M-9.500 9L-1.500 20L-4.500 32.500H-14.500L-17.500 20Z", head = "M-9.500 -2.500L-4 1.500L-6 9L-9.500 13L-13 9L-15 1.500Z", turn = [[-86, "#FF4F93"], [86, "#FF4F93"], [-43, "#FFC21A"], [43, "#FFC21A"], [0, "#00C2A8"]], q = "#5B2BD9";
   // a tail of folded paper: every feather is one sheet with a crease down the middle
   const paper = "M0 0L-6.500 -14.500L-3.800 -22.500H3.800L6.500 -14.500Z", g = (a, b) => `<g transform="translate(-9.500 14) rotate(${a})">${b}</g>`;
-  const fan = `<defs><path id="e" d="${paper}"/><g id="i"><path d="M0 0L6.500 -14.500L3.800 -22.500H0Z" fill="${K}" fill-opacity=".180"/><path d="M0 -20.500L3.800 -15.800L0 -11L-3.800 -15.800Z" fill="${q}" ${ink(1.300)}/></g></defs><g transform="translate(2.200 2)" ${ink(2)}>${turn.map(([a]) => `<use href="#e" transform="translate(-9.500 14) rotate(${a})"/>`).join("")}</g>` + turn.map(([a, c]) => g(a, `<use href="#e" fill="${c}" ${ink(2)}/><use href="#i"/>`)).join("");
+  const fan = `<defs><path id="e" d="${paper}"/><g id="i"><path d="M0 0L6.500 -14.500L3.800 -22.500H0Z" fill="${K}" fill-opacity=".180"/><path d="M0 -20.500L3.800 -15.800L0 -11L-3.800 -15.800Z" fill="${q}" ${ink(1.300)}/></g></defs><g transform="translate(2.200 2)" fill="${K}" ${ink(2)}>${turn.map(([a]) => `<use href="#e" transform="translate(-9.500 14) rotate(${a})"/>`).join("")}</g>` + turn.map(([a, c]) => g(a, `<use href="#e" fill="${c}" ${ink(2)}/><use href="#i"/>`)).join("");
   add("peacock", { pull, text: W, title: "#FFE27A", halo: "#005C66", pad: 36 }, P(d, "#FFC21A", `${ink(2)} transform="translate(-1 3.200)"`) + P("M-250 6L-23 -4L-20 8Z", "#FF4F93", ink(2)) + flat(d, "#00A6A6", band(25, "#007A84"), GOLD, 5));
   piece("peacock", "td-b", 60, [-9.5, 16], `tb-peacock ${TT}`, fan, { pull });
   shine("peacock", d, 4.4, { pull, bar: bar(BAR, "#FFF3B8") });
