@@ -68,13 +68,18 @@
   }
   // Pieces around the words: a picture before or after them, a colon or a dot at the end.
   var EDGE = [/^((?:\p{Extended_Pictographic}\uFE0F?|<\d\/>) )([^]+)()$/u, /^()([^]+?)( (?:\p{Extended_Pictographic}\uFE0F?|<\d\/>|·))$/u, /^()([^:]+)(:)$/];
-  function look(core, depth){
+  function exact(core){
     if(own(D, core)) return fill(D[core], []);
     var nums = [], key = core.replace(/\d(?:[\d,.]*\d)?/g, function(n, at){
       // the numbers of <0> … </0> are places, not values
       return /<\/?$/.test(core.slice(0, at)) ? n : "{"+(nums.push(n)-1)+"}";
     });
-    if(nums.length && own(D, key)) return fill(D[key], nums);
+    return nums.length && own(D, key) ? fill(D[key], nums) : null;
+  }
+  function look(core, depth){
+    var whole = exact(core), e = EDGE[0].exec(core);
+    if(whole===null && e && (whole = exact(e[2]))!==null) whole = e[1]+whole;
+    if(whole!==null) return whole;
     var r = patterns(core, depth, true), m;
     if(r!==null) return r;
     if(core.indexOf(" · ")!==-1){
@@ -160,6 +165,7 @@
   }
   var ATTR = ["placeholder","aria-label","title","alt"];
   function off(e){ return e.closest && e.closest("[data-ko],script,style,textarea"); }
+  function offAttr(e){ return e.closest && e.closest("[data-ko],script,style"); }
   function text(n){
     var p = n.parentNode;
     if(!p || !HAN.test(n.nodeValue) || off(p)) return;
@@ -179,9 +185,9 @@
   }
   function walk(root){
     if(root.nodeType===3){ if(root.parentNode && root.parentNode.nodeType===1 && !off(root.parentNode)) mixed(root.parentNode); text(root); return; }
-    if(root.nodeType!==1 || off(root)) return;
+    if(root.nodeType!==1 || offAttr(root)) return;
     var all = [root].concat(Array.prototype.slice.call(root.getElementsByTagName("*")));
-    all.forEach(function(e){ if(!off(e)){ attrs(e); mixed(e); } });
+    all.forEach(function(e){ if(!offAttr(e)) attrs(e); if(!off(e)) mixed(e); });
     if(!HAN.test(root.textContent)) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
     while(w.nextNode()) list.push(w.currentNode);
@@ -190,7 +196,7 @@
   function handle(muts){
     muts.forEach(function(m){
       if(m.type==="characterData"){ if(HAN.test(m.target.nodeValue || "")) walk(m.target); }
-      else if(m.type==="attributes") { if(!off(m.target)) attrs(m.target); }
+      else if(m.type==="attributes") { if(!offAttr(m.target)) attrs(m.target); }
       else Array.prototype.forEach.call(m.addedNodes, function(n){ if(n.isConnected) walk(n); });
     });
   }
@@ -211,7 +217,7 @@
   var css = "";
   if(FONT){
     document.write("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family="+FONT[0]+"&display=swap\">");
-    css = "html:root{--han:"+FONT[1]+",\"Black Han Sans\",sans-serif;--body:"+FONT[2]+",\"Gothic A1\",sans-serif;}html,body{word-break:normal;line-break:strict;overflow-wrap:anywhere;}";
-  } else css = "html:root{--han:\"Lilita One\",\"Black Han Sans\",sans-serif;}";
+    css = "html:root{--han:"+FONT[1]+",\"Black Han Sans\",sans-serif;--body:"+FONT[2]+",\"Gothic A1\",sans-serif;}html:root,html:root body{word-break:normal;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere;}html:root .coll-item:not(.set-card,.month-card) .coll-item-name{font-size:12.5px;letter-spacing:-.04em;white-space:nowrap;}@media (max-width:359px){html:root .coll-item:not(.set-card,.month-card) .coll-item-name{font-size:11px;}}";
+  } else css = "html:root{--han:\"Lilita One\",\"Black Han Sans\",sans-serif;}@media (max-width:389px){html:root .coll-tab{font-size:12px;letter-spacing:-.05em;}html:root .coll-tab.primary{font-size:13px;}html:root .coll-item:not(.set-card,.month-card) .coll-item-name{font-size:13.5px;}}@media (max-width:359px){html:root .ms-tab{font-size:12px;letter-spacing:-.03em;}html:root .ms-tabs{gap:5px;}html:root .coll-tab{font-size:11px;}html:root .coll-tab.primary{font-size:12px;}html:root .coll-item:not(.set-card,.month-card) .coll-item-name{font-size:12px;}}";
   document.write("<style>"+css+"</style><script src=\"i18n/"+lang+".js"+VER+"\"><\/script>");
 })();
