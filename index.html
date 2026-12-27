@@ -2563,22 +2563,17 @@ var roomUnsub = null;
 // refuse a number that is taken: a card played with no connection used to land minutes later, over a
 // game that had gone on without it. Writes go up one at a time; when one is refused, those waiting
 // behind it go too, and nothing is sent until the room as it is on the server is back (roomStale).
-var outbox = newOutbox(), roomStale = false;
-function newOutbox(){ return { last:Promise.resolve(), waiting:0 }; }
+var outbox = { last:Promise.resolve() }, roomStale = false;
 function newRevId(){ return Math.random().toString(36).slice(2, 12); }
 function pushRoomState(){
   if(!state.mpRoomCode || !fbDb || roomStale) return outbox.last;
   var box = outbox, b = fbFs.writeBatch(fbDb);
   state.rev = (state.rev||0) + 1;
   b.update(fbDoc(fbDb,"rooms",state.mpRoomCode), roomStatePayload());
-  box.waiting++;
-  box.last = box.last.then(function(){
-    box.waiting--;
-    if(box===outbox) return b.commit();
-  }).catch(function(e){
+  box.last = box.last.then(function(){ if(box===outbox) return b.commit(); }).catch(function(e){
     if(box!==outbox) return;
     console.error("동기화 실패", e);
-    outbox = newOutbox();
+    outbox = { last:Promise.resolve() };
     roomStale = true;
     lastResyncAt = 0;
     forceResync();
@@ -2755,8 +2750,8 @@ function handleRoomSnapshot(data){
   }
   stopLobbyTimers();
   if(data.game!==state.game) leaveOldGame(data);
-  // A move of mine is still waiting its turn to go up: this is the board before it.
-  else if(outbox.waiting && !roomStale) return;
+  // The board from before a move of mine that is on its way up.
+  else if(!roomStale && data.rev < (state.rev||0)) return;
   applyRemoteRoomState(data);
 }
 // The room has gone on to a lobby or to another game: what belongs to the old one ends here. A game
@@ -2891,7 +2886,7 @@ function applyRemoteRoomState(data){
       clearInterval(pendingRemoteTimer); pendingRemoteTimer = null;
       var d = pendingRemoteState; pendingRemoteState = null;
       // Held back while a card moved: skip it when this device has played on since.
-      if(d && (roomStale || state.gameOver || d.gameOver || (d.turnSeq||0) >= (state.turnSeq||0))) applyRemoteRoomState(d);
+      if(d && (roomStale || (d.rev >= (state.rev||0) && (state.gameOver || d.gameOver || (d.turnSeq||0) >= (state.turnSeq||0))))) applyRemoteRoomState(d);
     }, 120);
     return;
   }
@@ -2968,6 +2963,8 @@ function applyRemoteRoomState(data){
 
   var entering = $("screen-game").classList.contains("hidden");
   if(entering){
+    if($("invite-box")) closeModal();   // left open in the waiting room
+    closeAsks();
     switchScreen("game");
   }
   render();
@@ -3484,8 +3481,9 @@ function leaveRoom(){
   if(roomUnsub){ roomUnsub(); roomUnsub=null; }
   state.mpRoomCode = null;
   lastRoomData = null;
-  outbox = newOutbox();
+  outbox = { last:Promise.resolve() };
   roomStale = false;
+  state.game = state.rev = 0;
 }
 
 /* ---------------- avatar / count / start flow ---------------- */
@@ -3946,11 +3944,12 @@ setInterval(function(){
   F.getDocs(q).then(function(snap){
     var best = null;
     snap.forEach(function(doc){
-      var r = doc.data();
+      var r = doc.data(), n = (r.players||[]).length;
       if(doc.id===mine || !quickRoomOpen(doc.id, r)) return;
       var at = Number(r.createdAt)||0;
       var older = at < myAt || (at===myAt && doc.id < mine);
-      if(older && (!best || at < best.at)) best = { id:doc.id, at:at };
+      // A room where people already wait together stays, so the one alone goes there.
+      if((older || n>1) && (!best || n > best.n || (n===best.n && at < best.at))) best = { id:doc.id, at:at, n:n };
     });
     if(!best || state.mpRoomCode!==mine) return;
     // The older room wins: leave ours (it closes, being empty) and join theirs.
@@ -7918,7 +7917,7 @@ function collectionItemDetailText(kind, name){
   if(!m) return "";
   var unlocked = straightUnlocks.indexOf(m.id)!==-1;
   var core = m.detail(loadStats());
-  return unlocked ? (core+" 완료") : (core + (m.boolCond ? " 미완료" : " 남음"));
+  return unlocked ? (core+" 완료") : (core + (m.boolCond ? " 미완료" : ""));
 }
 var collTipTimer = null, collSeen = null;
 function showCollTip(card, text, ms){
