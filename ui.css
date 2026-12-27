@@ -734,6 +734,7 @@ html:not([lang=ko]) .title-sub{display:none;}
 .bgm-name{min-width:112px;text-align:center;font-weight:900;font-size:16px;}
 .bgm-arrow{min-width:44px;padding:6px 0;}
 .tutorial-box{position:relative;text-align:center;}
+.tutorial-box h2{padding:0 28px;text-wrap:balance;}
 .tutorial-close{position:absolute;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;}
 .tutorial-slide-body{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
 .tutorial-text{font-size:14.5px;line-height:1.6;text-align:left;}
@@ -744,7 +745,7 @@ html:not([lang=ko]) .title-sub{display:none;}
 .tutorial-dot{width:22px;height:7px;border:2px solid var(--line);border-radius:2px;}
 .tutorial-dot.active{background:var(--cta);}
 .tutorial-nav{display:flex;gap:10px;justify-content:center;margin-top:10px;padding:0 3px 3px 0;}
-.tutorial-nav .btn{flex:1;}
+.tutorial-nav .btn{flex:1;padding-inline:8px;white-space:nowrap;}
 .unlock-popup{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;z-index:100600;width:max-content;max-width:min(88vw,360px);padding:11px 18px;border:3px solid #1A1423;border-radius:12px;background:#fff;color:#1A1423;box-shadow:5px 5px 0 #1A1423;font-size:15px;line-height:1.45;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-14px) scale(1.1);transition:opacity .16s,transform .2s var(--pop);}
 .unlock-popup.show{opacity:1;transform:translate(-50%,0);}
 .unlock-popup b{font-weight:900;}
