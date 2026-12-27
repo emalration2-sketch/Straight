@@ -6561,7 +6561,7 @@ function openEmojiPicker(){
   var rect = btn.getBoundingClientRect();
   var panel = el("div","emoji-picker-panel");
   panel.id = "emoji-picker-panel";
-  QUICK_CHAT.concat(cheerEmotes(activeCheer())).forEach(function(q){
+  cheerEmotes(activeCheer()).concat(QUICK_CHAT).forEach(function(q){   // a set of one's own is the first row
     var b = el("button","emoji-opt"+(q.art ? " own" : ""),(q.art ? Art.cheer(q.art) : q.emo)+"<span>"+q.text+"</span>");
     b.addEventListener("click", function(ev){
       ev.stopPropagation();
