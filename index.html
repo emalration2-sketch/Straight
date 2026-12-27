@@ -4204,7 +4204,7 @@ function rematch(){
       var meFirst = humans.filter(function(p){ return p.clientId===myClientId; }).concat(humans.filter(function(p){ return p.clientId!==myClientId; }));
       var players = meFirst.map(function(p){
         return { clientId:p.clientId, uid:p.uid||null, name:p.name, characterName:p.characterName, avatar:p.avatar,
-          avatarPicked:true, title:p.title||null, border:p.border||null, vip:!!p.vip, master:!!p.master, medal:p.medal||0, lv:p.lv||null,
+          avatarPicked:true, title:p.title||null, border:p.border||null, cheer:p.cheer||"", vip:!!p.vip, master:!!p.master, medal:p.medal||0, lv:p.lv||null,
           ready:false, isAI:false, hand:[], score:[] };
       });
       tx.update(ref, { phase:"lobby", hostClientId:myClientId, players:players, floor:[], centerDeck:[], turnOrder:[],
