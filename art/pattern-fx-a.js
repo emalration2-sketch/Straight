@@ -36,4 +36,28 @@
     hit: { ms:1250, html: fly("octopus-cup","pa-stick",46,96,27,0,0,0,.42) + fly("octopus-cup","pa-stick",24,72,24,0,0,20,.47) + fly("octopus-cup","pa-stick",16,42,21,0,0,40,.52) + fly("octopus-cup","pa-stick",30,14,18,0,0,60,.57) + fly("octopus-cup","pa-stick",54,4,15,0,0,80,.62) + part("octopus-2","pa-hole",[4,86,80,28]) + "<span class=\"pa-cave\" style=\""+spot([-40,-50,160,152],C)+"\">"+bit("ph-octopus-1","pa-slap",[0,-18,86,150],[-40,-50,160,152])+"</span>" + part("octopus-3","pa-hole",[4,86,80,28]) },
     rain: ["octopus-ink","octopus-tip"]
   });
+  // the tide comes in over the sand and the crab ducks
+  PatternFx.add("crab", {
+    live: pane("crab", bit("pm-crab-4","pa-star",[36,27,28,28],R) + bit("pm-crab-1","pa-tide",[-8,-50,84,100],R) + bit("pm-crab-2","pa-duck",[4,46,58,34],R) + over("pm-crab-3")),
+    hit: { ms:1150, html: "<span class=\"pa-claw\" style=\""+spot([-20,-28,110,140],C)+"\">"+bit("ph-crab-2","pa-jaw",[0,-26,84,96],[-20,-28,110,140])+bit("ph-crab-1","",[-20,-28,110,140],[-20,-28,110,140])+"</span>" + twinkle(6,-6,15,"#FFE66B",.34) + twinkle(-10,16,11,"#fff",.4) + twinkle(32,-24,12,"#fff",.44) },
+    rain: ["crab-shell","crab-star"]
+  });
+  // the cradle swings, the stars twinkle
+  PatternFx.add("shrimp", {
+    live: pane("shrimp", bit("pm-shrimp-1","pa-cradle",[4,-8,58,92],R) + bit("pm-shrimp-2","pa-twink",[4,8,21,21],R,wait(.5)) + bit("pm-shrimp-3","pa-twink",[42,7,20,20],R,wait(1.1))),
+    hit: { ms:1250, html: part("shrimp-1","pa-flop",[-22,-2,110,88]) + fly("shrimp-feather","ph-leaf",10,34,34,-50,-26,-70,.1) + fly("shrimp-feather","ph-leaf",56,34,34,52,-30,60,.12) + fly("shrimp-feather","ph-leaf",26,26,28,-22,-62,40,.14) + fly("shrimp-feather","ph-leaf",42,26,30,24,-66,-50,.1) + fly("shrimp-feather","ph-leaf",16,58,28,-54,30,100,.13) + fly("shrimp-feather","ph-leaf",52,60,28,54,32,-110,.12) },
+    rain: ["shrimp-feather","shrimp-star"]
+  });
+  // the water sinks, shoots up again and throws the megaphone
+  PatternFx.add("whale", {
+    live: pane("whale", bit("pm-whale-1","pa-spout",[2,14,62,54],R) + bit("pm-whale-2","pa-toss",[16,1,34,30],R) + bit("pm-whale-3","pa-puff",[-4,58,74,38],R)),
+    hit: { ms:1150, html: part("whale-1","pa-geyser",[2,12,62,56]) + part("whale-3","pa-flip",[16,1,34,30]) + part("whale-2","pa-hole",[-16,62,98,38]) + fly("hippo-drop","ph-pop",33,40,18,-56,-66,-50,.1) + fly("hippo-drop","ph-pop",33,40,16,56,-70,50,.12) + fly("hippo-drop","ph-pop",33,50,20,-64,-24,-80,.08) + fly("hippo-drop","ph-pop",33,50,19,66,-28,80,.09) },
+    rain: ["whale-spray","whale-tail"]
+  });
+  // the wool swells, one ball after another
+  PatternFx.add("sheep", {
+    live: T.pane("", bit("pm-sheep-1","pa-swell",[12,20,24,24],R) + bit("pm-sheep-2","pa-swell",[30,20,24,24],R,wait(.25)) + bit("pm-sheep-3","pa-swell",[18,11,30,30],R,wait(.5))),
+    hit: { ms:1150, html: fly("sheep-wool","pa-poof",33,46,46,-54,-34,-40,.08) + fly("sheep-wool","pa-poof",33,46,42,54,-38,40,.12) + fly("sheep-wool","pa-poof",33,46,36,0,-68,20,.16) + fly("sheep-wool","pa-poof",33,46,40,-52,36,-80,.2) + fly("sheep-wool","pa-poof",33,46,44,52,32,80,.24) + part("sheep-1","pa-bounce",[4,10,58,68]) },
+    rain: ["sheep-wool","sheep-yarn"]
+  });
 })();
