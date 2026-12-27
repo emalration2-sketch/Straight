@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261227d">
-<link rel="stylesheet" href="art/themes.css?v=20261227d">
-<link rel="stylesheet" href="ui.css?v=20261227e">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261227d">
-<link rel="stylesheet" href="art/motion.css?v=20261227d">
+<link rel="stylesheet" href="art/borders.css?v=20261227f">
+<link rel="stylesheet" href="art/themes.css?v=20261227f">
+<link rel="stylesheet" href="ui.css?v=20261227f">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261227f">
+<link rel="stylesheet" href="art/motion.css?v=20261227f">
 </head>
 <body>
-<script src="art/kit.js?v=20261227d"></script>
+<script src="art/kit.js?v=20261227f"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -284,10 +284,10 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261227d"></script>
-<script src="art/avatars.js?v=20261227d"></script>
-<script src="art/patterns.js?v=20261227d"></script>
-<script src="art/pattern-fx.js?v=20261227d"></script>
+<script src="art/icons.js?v=20261227f"></script>
+<script src="art/avatars.js?v=20261227f"></script>
+<script src="art/patterns.js?v=20261227f"></script>
+<script src="art/pattern-fx.js?v=20261227f"></script>
 <script>Art.watchEmoji();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -1396,7 +1396,7 @@ function ownsItem(kind, id){
 }
 function isThemeOwned(theme){
   if(!theme) return false;
-  if(OPEN_TEST) return true;
+  if(OPEN_TEST || hasMailUnlock("theme", theme.id)) return true;
   var special = specialItemOwned("theme", theme);
   return special===null ? true : special;
 }
@@ -5097,7 +5097,7 @@ function openBuyItemModal(kind, it, onDone){
   if(!w) return;
   var price = COIN_PRICES[kind];
   var enough = w.coins >= price;
-  var kindLabel = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"캐릭터" }[kind];
+  var kindLabel = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"아바타" }[kind];
   coinModal(it.name+"<div class=\"buy-kind\">"+kindLabel+"</div>",
     "<div class=\"coin-buy-preview\">"+(kind==="theme" ? themePreviewHTML(CARD_THEMES[it.idx], previewParts()) : it.preview)+"</div>"+
     "<div class=\"buy-price\">"+COIN_SVG+price+"<span>(영구)</span></div>"+
@@ -6048,12 +6048,12 @@ var myBlocks = {};
 function isBlocked(id){ return !!(id && myBlocks[id]); }
 var pendingRequests = [], pendingInvites = [], mailItems = [], shownInvites = {};
 // Event rewards: any collection item. rewardId is "<kind>:<id>" and unlocks as "mail:<kind>:<id>".
-var REWARD_KINDS = [["coins","코인"],["membership","멤버십 30일권"],["nickchange","닉네임 변경권"],["title","칭호"],["border","테두리"],["pattern","패턴"],["avatar","캐릭터"]];
+var REWARD_KINDS = [["coins","코인"],["membership","멤버십 30일권"],["nickchange","닉네임 변경권"],["title","칭호"],["border","테두리"],["pattern","패턴"],["avatar","아바타"],["theme","테마"]];
 // Rewards used up on the spot (no collection unlock): coins, membership, nickname ticket.
 function isConsumableReward(kind){ return kind==="coins" || kind==="membership" || kind==="nickchange" || kind==="notice"; }
 function rewardItems(kind){
   if(kind==="avatar") return CHARACTERS.map(function(c){ return { id:c.name, name:c.name }; });
-  var list = kind==="title" ? TITLE_PRESETS : kind==="border" ? BORDER_PRESETS : CARD_BACK_PRESETS;
+  var list = presetListFor(kind);
   return list.map(function(p){ return { id:p.id, name:p.name }; });
 }
 function hasMailUnlock(kind, id){ return straightUnlocks.indexOf("mail:"+kind+":"+id)!==-1; }
@@ -6893,7 +6893,7 @@ function lastBuyText(v){
   if(!v) return "-";
   if(/^nick:/.test(v)) return "닉네임 변경 ("+fmtWhen(Number(v.split(":")[1]))+")";
   if(/^mail:/.test(v)) return "이벤트 보상 받기";
-  var p = v.split(":"), names = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"캐릭터" };
+  var p = v.split(":"), names = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"아바타" };
   return (names[p[0]]||p[0])+" 구매 ("+p.slice(1).join(":")+")";
 }
 

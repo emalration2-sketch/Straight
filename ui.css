@@ -629,7 +629,7 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .ask-layer{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(26,20,35,.62);}
 .ask-box{width:min(330px,100%);text-align:center;}
 .ask-box h2{margin:0;overflow-wrap:anywhere;}
-.ask-body{margin-top:10px;font-size:14.5px;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere;}
+.ask-body{margin-top:10px;font-size:14.5px;color:var(--muted);white-space:pre-line;word-break:keep-all;text-wrap:balance;overflow-wrap:break-word;}
 .ask-field{width:100%;margin-top:12px;resize:none;text-align:left;user-select:text;-webkit-user-select:text;touch-action:pan-y;}
 .ask-actions{display:flex;gap:10px;margin-top:18px;padding:0 3px 3px 0;}
 .ask-actions .btn{flex:1;min-width:0;min-height:48px;}
