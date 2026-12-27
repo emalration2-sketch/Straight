@@ -65,34 +65,32 @@ const tube = (pts, n = 5) => {
 /* ---------- 문어 다리 ---------- */
 { const d = `M${FAR} 1.250H-24C-13 2 -9 8 -9 17S-13 30.750 -24 30.750H${FAR}Z`, pull = 8;
   const t = tube([[-40, 16, 14.75], [-24, 16.1, 14.6], [-5, 19.8, 11], [8, 12, 8.6], [6, 0, 6.8], [-3.5, -4.200, 5.4], [-8.5, 3, 4]]), a = 1 / 6;
-  const cup = (x, y, r, w) => at(x, y, r, `<ellipse rx="${n1(w)}" ry="${n1(w * .62)}" fill="${HOLO}" ${ink(1.8)}/><ellipse rx="${n1(w * .4)}" ry="${n1(w * .24)}" fill="${K}"/>`);
-  add("octopus", { pull, halo: "#FF4F6E", title: "#7A0F2E", pad: 32 }, plate(d, "#FF4F6E", band(25.5, "#D92B52")) + `<g id="e">${cup(-31, 1.5, 0, 5)}</g>` + [...Array(14)].map((_, i) => `<use href="#e" x="${-17 - i * 17}"/>`).join(""));
+  const cup = (x, y, r, w) => at(x, y, r, `<ellipse rx="${n1(w)}" ry="${n1(w * .62)}" fill="${HOLO}" ${ink(1.8)}/><ellipse rx="${n1(w * .4)}" ry="${n1(w * .24)}" fill="#8E1036"/>`);
+  add("octopus", { pull, halo: "#FF4F6E", title: "#7A0F2E", pad: 32 }, plate(d, "#FF4F6E", band(25.5, "#D92B52")) + `<g id="e">${cup(-33, 1, 0, 6.6)}</g>` + [...Array(11)].map((_, i) => `<use href="#e" x="${-23 - i * 23}"/>`).join(""));
   piece("octopus", "td-c", 62, [-18, 17], `tb-octopus ${TT}`, `<g transform="translate(2.2 2.2)">${P(t.seg(a), K, ink(2))}</g>` + dot(0, 7, 5, K) + P(t.seg(a), "#FF4F6E") + P(t.seg(a, 1, .63, 1), "#D92B52") + line(t.seg(a), K, 2.2) + [.36, .56, .76].map((q) => { const [x, y, r] = t.on(q, -.7); return cup(x, y, n1(r), t.hw(q) * .47); }).join(""), { pull });
   shine("octopus", d, 4.6, { pull });
   keys("octopus", "0%,24%,72%,100%{transform:none}34%{transform:rotate(-20deg) scale(.92)}46%{transform:rotate(11deg) scale(1.03)}56%{transform:rotate(-9deg) scale(.97)}65%{transform:rotate(4deg)}"); }
 
 /* ---------- 집게 ---------- */
-{ const d = `M${FAR} 1.250H-30C-21 1.250 -17 7 -17 16S-21 30.750 -30 30.750H${FAR}Z`, pull = 8, thorn = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `M${-46 - i * 27} 3L${-39 - i * 27} -4.500L${-33 - i * 27} 3Z`).join("");
+{ const d = `M${FAR} 1.250H-30C-21 1.250 -17 7 -17 16S-21 30.750 -30 30.750H${FAR}Z`, pull = 8.5, thorn = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `M${-46 - i * 27} 3L${-39 - i * 27} -4.500L${-33 - i * 27} 3Z`).join("");
   const low = "M-20 18C-21 8 -12 3 -5 7C-4 10 -2 9.500 -1 12C0 14.500 2 13.500 3.500 16C7 17 12 14 14 7.500C20 18 16 33 0 33C-12 33 -19 27 -20 18Z", up = "M-17 11C-21 -2 -12 -10.800 0 -10.800C11 -10.800 17.500 -5 16.500 3C13 -1.500 9 -2 6 .500C4 .500 4 3 1.500 3.500C-1 4 -1 7 -4 10C-8 15 -15 16 -17 11Z";
-  add("crab", { pull, halo: "#FFD98A", title: "#A8280C", pad: 32 }, P(thorn, "#FF5A36", ink(2)) + plate(d, "#FFD98A", band(24.5, "#F5C060"), "#FF5A36", 6)
+  add("crab", { pull, halo: "#FFD98A", title: "#A8280C", pad: 32.5 }, P(thorn, "#FF5A36", ink(2)) + plate(d, "#FFD98A", band(24.5, "#F5C060"), "#FF5A36", 6)
     + sh(low) + P(low, "#FF5A36") + P("M14 7.500C20 18 16 33 0 33C-8 33 -14 30 -17.500 25C-4 30 12 24 14 7.500Z", "#D93A1C") + P("M14 7.500C17 13 17.300 19.500 15 24.500C12 22.500 9.500 19.500 9 15C11.200 13.400 13 11 14 7.500Z", HOLO, ink(1.6)) + line(low, K, 2.2));
   piece("crab", "td-c", 46, [-11, 8], `tb-crab ${TT}`, sh(up, K, 2, 1.8) + P(up, "#FF5A36") + P("M-17 11C-15 16 -8 15 -4 10C-1 7 -1 4 1.500 3.500C4 3 4 .500 6 .500L7 -3.500C0 -3 -4 2 -7 6C-10 9.500 -14 10.500 -17.500 8.500Z", "#D93A1C") + P("M16.500 3C17.300 -3 14 -7.800 8.500 -9.800C6.800 -6.500 6.500 -3 7 -.400C10 -2 13 -1.500 16.500 3Z", HOLO, ink(1.6)) + line("M-14 .500C-12.500 -4 -8 -6.700 -3 -7", W, 2.4) + line(up, K, 2.2), { pull });
   shine("crab", d, 4.2, { pull });
   keys("crab", "0%,26%,62%,100%{transform:none}32%{transform:rotate(-14deg)}36%,38%{transform:rotate(17deg)}44%{transform:rotate(-12deg)}48%,51%{transform:rotate(17deg)}"); }
 
 /* ---------- 베개 ---------- */
-{ const d = `M${FAR} -.500H-84C-56 -.500 -40 4.500 -17 1C-9 -.500 -3 -7 2 -5C7 -3 1 5 .500 16C.800 24 6.500 28.500 3.500 31.500C-1 34.500 -8 30 -15 29.500C-38 27.500 -56 32.500 -84 32.500H${FAR}Z`, pull = 6.5, t = "4.8s infinite";
+{ const d = `M${FAR} -.500H-36C-22 -.500 -11 -3 -3 -7.500C2 -9.500 6 -6 3.500 -1.500C-.500 7 -.500 22 3.500 28.500C6 32.500 2.500 35 -3 33.500C-11 32 -22 32.500 -36 32.500H${FAR}Z`, pull = 1, t = "4.8s infinite";
   const cap = "M-31 1C-29 -7 -20 -11 -9 -10C3 -9 11 -3 14 8L8.500 10C5 4 0 2 -4 5Z";
-  add("shrimp", { pull, halo: "#BFE3FF", title: "#2D2A6E", pad: 26.5 }, plate(d, "#BFE3FF", P(`M${FAR} 25H-84C-50 25 -24 26 -8 12C-4 8 0 4 6 2V40H${FAR}Z`, "#86C2FF"), HOLO, 5)
-    + at(-11, 17, 0, P("M2 -6.500A6.800 6.800 0 1 0 6.500 3A5.600 5.600 0 0 1 2 -6.500Z", "#FFE27A", ink(1.8)))
-    + sh(cap) + P(cap, "#2D2A6E") + P("M14 8C12 1 7 -4.500 0 -8C4 -3 6 3 8.500 10Z", "#1C1A4E") + dot(-20, -4.5, 1.7, "#FFE27A") + dot(-10, -5.5, 1.7, "#FFE27A") + dot(-2, -1.5, 1.7, "#FFE27A") + line(cap, K, 2.2) + P("M-35 1C-35 -2.500 -31 -3 -29 -2C-19 -1 -11 1 -3 4C1 5.500 .500 10.500 -4 10C-13 7 -22 5.500 -31 5C-34 5 -35 3 -35 1Z", W, ink(2.2)) + dot(12, 11.5, 5, W, 2.2));
+  add("shrimp", { pull, halo: "#BFE3FF", title: "#2D2A6E", pad: 21 }, plate(d, "#BFE3FF", P(`M${FAR} 25.500H-44C-24 25.500 -8 22 -4 2L10 -8V40H${FAR}Z`, "#86C2FF"), HOLO, 5) + line("M-3.500 -1L-8 4M-7.500 -.800L-11 2.500M-3.500 27.500L-7 23.500M-7.500 28.500L-10 26", K, 1.700)
+    + at(-10.500, 14.500, 0, P("M2 -6.500A6.800 6.800 0 1 0 6.500 3A5.600 5.600 0 0 1 2 -6.500Z", "#FFE27A", ink(1.8)))
+    + at(-30, -2.200, 0, sh(cap) + P(cap, "#2D2A6E") + P("M14 8C12 1 7 -4.500 0 -8C4 -3 6 3 8.500 10Z", "#1C1A4E") + dot(-20, -4.5, 1.7, "#FFE27A") + dot(-10, -5.5, 1.7, "#FFE27A") + dot(-2, -1.5, 1.7, "#FFE27A") + line(cap, K, 2.700) + P("M-35 1C-35 -2.500 -31 -3 -29 -2C-19 -1 -11 1 -3 4C1 5.500 .500 10.500 -4 10C-13 7 -22 5.500 -31 5C-34 5 -35 3 -35 1Z", W, ink(2.700)) + dot(12, 11.5, 5, W, 2.700), .8));
   css("shrimp", "td-a", `transform-origin:60% 90%;animation:tb-shrimp ${t}`);
   const feather = P("M-8 6C-9 0 -3 -6 8 -7C8 1 3 7 -4 6.500Z", W, ink(1.8)) + line("M-11 9L3 -3", K, 1.5);
-  piece("shrimp", "td-b", 90, [-52, -2], `tb-shrimp-b ${t}`, at(-52, -4, -20, feather, .8), { pull, more: ";opacity:0" });
-  piece("shrimp", "td-c", 60, [0, 10], `tb-shrimp-c ${t}`, at(6, 26, 40, feather, .72), { pull, more: ";opacity:0" });
+  piece("shrimp", "td-b", 104, [-72, -2], `tb-shrimp-b ${t}`, at(-72, -4, -20, feather, .8), { pull, more: ";opacity:0" });
   keys("shrimp", "0%,22%,60%,100%{transform:none}28%{transform:scale(1.02,.8)}36%{transform:scale(.99,1.1)}44%{transform:scale(1.006,.95)}52%{transform:scale(1,1.02)}");
-  keys("shrimp-b", "0%,27%{opacity:0;transform:none}28%{opacity:1;transform:none}40%{opacity:1;transform:translate(-6px,-13px) rotate(30deg)}52%{opacity:1;transform:translate(5px,-9px) rotate(-20deg)}64%,100%{opacity:0;transform:translate(-3px,-1px) rotate(15deg)}");
-  keys("shrimp-c", "0%,27%{opacity:0;transform:none}28%{opacity:1;transform:none}40%{opacity:1;transform:translate(6px,-14px) rotate(-30deg)}52%{opacity:1;transform:translate(0,-10px) rotate(20deg)}64%,100%{opacity:0;transform:translate(4px,0) rotate(-15deg)}"); }
+  keys("shrimp-b", "0%,27%{opacity:0;transform:none}28%{opacity:1;transform:none}40%{opacity:1;transform:translate(-6px,-13px) rotate(30deg)}52%{opacity:1;transform:translate(5px,-9px) rotate(-20deg)}64%,100%{opacity:0;transform:translate(-3px,-1px) rotate(15deg)}"); }
 
 /* ---------- 확성기 ---------- */
 { const pull = 1, d = `M${FAR} 3.500H-120L-46 1.500C-30 1 -18 -3 -6 -10L-6 34C-18 31 -30 30.500 -46 30.500L-120 29H${FAR}Z`;
@@ -101,7 +99,8 @@ const tube = (pts, n = 5) => {
   add("whale", { pull, text: W, title: "#FFE27A", halo: "#B3121A", pad: 25 }, P("M-84 29H-70L-72 37H-82Z", K, ink(2)) + sh(d) + cutL(cone, -25));
   piece("whale", "td-c", 48, [-26, 15], `tb-whale ${TT}`, P("M-5 -10L-1 -10.500C4 -8 7 2 7 12S4 33 -1 35H-4Z", K, ink(2)) + cutR(cone, -26) + lip, { pull });
   shine("whale", d, 4, { pull });
-  keys("whale", "0%,24%,64%,100%{transform:none}28%{transform:scale(1.16,1.1) rotate(-3deg)}32%{transform:scale(1.04) rotate(3deg)}36%{transform:scale(1.18,1.12) rotate(-3deg)}40%{transform:scale(1.05) rotate(3deg)}44%{transform:scale(1.18,1.12) rotate(-3deg)}48%{transform:scale(1.04) rotate(2deg)}54%{transform:scale(1.08) rotate(-1deg)}"); }
+  // scaleX and skewY only: the joint at x = -26 never opens
+  keys("whale", "0%,24%,64%,100%{transform:none}28%{transform:scaleX(1.24) skewY(-6deg)}32%{transform:scaleX(1.06) skewY(5deg)}36%{transform:scaleX(1.24) skewY(-6deg)}40%{transform:scaleX(1.08) skewY(5deg)}44%{transform:scaleX(1.22) skewY(-5deg)}48%{transform:scaleX(1.05) skewY(4deg)}54%{transform:scaleX(1.1) skewY(-2deg)}"); }
 
 /* ---------- 울타리 ---------- */
 { const d = `M${FAR} 4H-3L0 7V26L-3 29H${FAR}Z`, pull = 0;
