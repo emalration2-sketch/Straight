@@ -609,6 +609,8 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .coll-item.locked:not(.shop) .coll-item-preview{opacity:.55;}
 .offscreen *{animation-play-state:paused !important;}
 .coll-grid.tab-theme .coll-item .coll-item-preview{opacity:1;}
+.coll-item-preview:empty{height:var(--ph,62px);}
+.coll-event-item .coll-item-preview:empty{height:62px;}
 .coll-item-preview{display:flex;align-items:center;justify-content:center;max-width:100%;}
 .coll-item-name{font-weight:900;font-size:14px;line-height:1.2;}
 .coll-item-name:empty,.tab-border .coll-item-name{display:none;}

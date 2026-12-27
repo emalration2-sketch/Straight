@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs"; import { lazy } from "./lazy.mjs";
 // Shared helpers of the card pattern drawings (patterns.mjs, patterns-a.mjs, patterns-b.mjs).
 export const K = "#1A1423", W = "#fff", f1 = (n) => +n.toFixed(2);
 // caps and joins are round everywhere: the symbol sets them once
@@ -42,9 +42,9 @@ export const move = (d, x, y, k = 1) => { let i = 0; return d.replace(/[MLCQHVAZ
 
 // writes everything added so far to art/<name>.js
 export const emit = (name) => {
-  const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${out.join("")}${bits.join("")}</svg>`
+  const svg = (out.join("") + bits.join(""))
     .replace(/\d*\.\d{3,}/g, (n) => f1(+n)).replace(/(\d\.\d*?[1-9])0+(?=[^\d])/g, "$1").replace(/(\d)\.0+(?=\D)/g, "$1").replace(/ fill=""/g, "").replace(/>\s+</g, "><");
   if (/NaN|undefined/.test(svg)) throw new Error("bad svg");
-  writeFileSync(new URL(`../../art/${name}.js`, import.meta.url), `/* Built by tools/art/${name}.mjs - do not edit by hand. */\ndocument.body.insertAdjacentHTML("afterbegin", ` + JSON.stringify(svg).replace(/\\"/g, "'").replace(/^"|"$/g, '"') + ");\n");
+  writeFileSync(new URL(`../../art/${name}.js`, import.meta.url), `/* Built by tools/art/${name}.mjs - do not edit by hand. */\n` + lazy(svg));
   console.log(out.length, "patterns,", svg.length, "bytes");
 };

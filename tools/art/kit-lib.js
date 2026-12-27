@@ -164,5 +164,38 @@ window.Art = (function(){
       });
     }).observe(document.body, { childList:true, characterData:true, subtree:true });
   }
-  return { SUITS:SUITS, use:use, face:face, back:back, mini:mini, avatar:avatar, moving:moving, cheer:cheer, fit:fit, FIT:FIT, MOVE:MOVE, icon:icon, sticker:sticker, logo:logo, watchEmoji:watchEmoji, EMOJI:EMOJI };
+  // The drawings of the avatars, patterns and faces wait as text. One is built when something on the page
+  // first points at it: before the next picture is painted, so nobody sees it missing.
+  var WAIT = {}, INNER = {}, box = null;
+  function build(id, out){
+    if(!own(WAIT, id)) id = own(INNER, id) ? INNER[id] : "";
+    if(!id || !WAIT[id]) return;
+    var s = WAIT[id];
+    WAIT[id] = "";
+    out.push(s);
+    s.replace(/#(b-[\w-]+)/g, function(all, ref){ build(ref, out); });
+  }
+  function own(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
+  function need(root){
+    if(root.nodeType!==1) return;
+    var out = [], list = root.localName==="use" ? [root] : root.getElementsByTagName("use");
+    for(var i=0; i<list.length; i++) build((list[i].getAttribute("href") || "").slice(1), out);
+    if(!out.length) return;
+    if(!box){
+      box = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      box.setAttribute("width", 0); box.setAttribute("height", 0); box.setAttribute("aria-hidden", "true");
+      box.setAttribute("style", "position:absolute");
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+    box.insertAdjacentHTML("beforeend", out.join(""));
+  }
+  function defs(pieces, inner){
+    for(var k in pieces) WAIT[k] = pieces[k];
+    for(var j in inner) INNER[j] = inner[j];
+    need(document.documentElement);
+  }
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){ if(m.target!==box) Array.prototype.forEach.call(m.addedNodes, need); });
+  }).observe(document.documentElement, { childList:true, subtree:true });
+  return { defs:defs, SUITS:SUITS, use:use, face:face, back:back, mini:mini, avatar:avatar, moving:moving, cheer:cheer, fit:fit, FIT:FIT, MOVE:MOVE, icon:icon, sticker:sticker, logo:logo, watchEmoji:watchEmoji, EMOJI:EMOJI };
 })();

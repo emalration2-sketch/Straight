@@ -3663,11 +3663,13 @@ function leaveRoom(){
 /* ---------------- avatar / count / start flow ---------------- */
 
 function renderAvatarGrid(){
+  if($("screen-avatar").classList.contains("hidden")) return;   // drawn when it opens
   var avatarGrid = $("avatar-grid");
   avatarGrid.innerHTML = "";
   $("avatar-next-btn").disabled = !chosenCharacter;
-  CHARACTERS.forEach(function(ch){
-    var unlocked = isAvatarUnlocked(ch.name, straightUnlocks);
+  var open = function(ch){ return isAvatarUnlocked(ch.name, straightUnlocks); };
+  CHARACTERS.filter(open).concat(CHARACTERS.filter(function(ch){ return !open(ch); })).forEach(function(ch){
+    var unlocked = open(ch);
     var b = el("button","avatar-btn"+(unlocked?"":" locked"));
     b.innerHTML = "<span>"+avatarIconHTML(ch)+"</span><span class=\"nm\">"+ch.name+"</span>";
     if(!unlocked){
@@ -3689,7 +3691,6 @@ function renderMyEquipSummary(){
 }
 renderMyEquipSummary();
 renderStartMe();
-renderAvatarGrid();
 
 // BGM starts as soon as the app opens. Browsers hold sound until the first interaction, so
 // any first touch or key anywhere also starts it (startBgm ignores repeat calls).
@@ -3777,8 +3778,8 @@ $("count-next-btn").addEventListener("click", function(){
     return;
   }
   renderMyEquipSummary();
-  renderAvatarGrid();
   switchScreen("avatar");
+  renderAvatarGrid();
 });
 
 /* ---------------- mode / online screens ---------------- */
@@ -8187,6 +8188,9 @@ function renderCollectionScreen(){
   grid.innerHTML = "";
   var tab = collectionActiveTab;
   $("coll-cta").classList.add("hidden");
+  if(collSeen) collSeen.disconnect();
+  collSeen = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle("offscreen", !e.isIntersecting); }); }, { root:null });
+  startShelf(grid);
   if(tab==="set"){ renderSetTab(grid); renderCollectionStage(); return; }
   var items = collectionItemsFor(tab).filter(function(it){
     // an item of the month is on the shelf in its month, and always for its owner
@@ -8209,8 +8213,6 @@ function renderCollectionScreen(){
   // Equipping only flips the equipped state in place. A full re-render reset the grid's
   // scroll position and restarted every animated preview, so the other items twitched.
   var cards = [];
-  if(collSeen) collSeen.disconnect();
-  collSeen = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle("offscreen", !e.isIntersecting); }); }, { root:null });
   // The picked shop item gets one big button under the shelf.
   function refreshBuy(){
     var host = $("coll-cta"), it = items.filter(function(x){ return !x.unlocked && isTryingItem(x); })[0];
@@ -8249,7 +8251,8 @@ function renderCollectionScreen(){
     if(sec[0]==="event"){
       var strip = el("div","coll-event-strip");
       list.forEach(function(it){
-        var ev = el("div","coll-event-item", "<div class=\"coll-item-preview\">"+it.preview+"</div><p>"+(tab==="title" ? "" : it.name)+"</p>");
+        var ev = el("div","coll-event-item", "<div class=\"coll-item-preview\"></div><p>"+(tab==="title" ? "" : it.name)+"</p>");
+        shelve(ev.firstChild, it.preview);
         ev.addEventListener("click", function(){ collTry[tab] = collItemValue(tab, it); sfxSelect(); refreshEquipped(); if(tab==="pattern") previewPatternHit(it.idx); });
         strip.appendChild(ev);
         collSeen.observe(ev);
@@ -8269,7 +8272,7 @@ function renderCollectionScreen(){
       card.appendChild(el("span","unlock-lock","🔒"));
       revealed.push(itemMilestone.id);
     }
-    card.appendChild(el("div","coll-item-preview", it.preview));
+    var pv = card.appendChild(el("div","coll-item-preview"));
     card.appendChild(el("p","coll-item-name", tab==="title" ? "" : it.name));
     // Paid and not owned: the price sits on the card as a pill.
     if(!it.unlocked && account && (isPaidItem(tab, it.name) || isMemberItem(tab, it.name))){
@@ -8316,6 +8319,7 @@ function renderCollectionScreen(){
     }
     cards.push({ card:card, it:it });
     grid.appendChild(card);
+    shelve(pv, it.preview, cards.length<10);
     collSeen.observe(card);
   }
   var member = $("coll-member");
@@ -8325,6 +8329,28 @@ function renderCollectionScreen(){
   if(revealed.length) saveNewUnlocks(newIds.filter(function(id){ return revealed.indexOf(id)===-1; }));
   refreshBuy();
   renderCollectionStage();
+}
+
+// The pictures of the shelf are drawn shortly before they scroll into view; the first ones at once.
+var shelf = null;
+function startShelf(grid){
+  if(shelf) shelf.disconnect();
+  grid.style.removeProperty("--ph");
+  shelf = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) fillShelf(e.target); }); }, { root:grid, rootMargin:"500px 0px" });
+}
+function fillShelf(box){
+  shelf.unobserve(box);
+  if(box._late===undefined) return;
+  box.innerHTML = box._late;
+  delete box._late;
+  if(box.querySelector(".name-tag")) fitNameTags(box);
+}
+function shelve(box, html, now){
+  box._late = html;
+  if(!now){ shelf.observe(box); return; }
+  fillShelf(box);
+  var grid = box.closest(".coll-grid");   // the empty places keep the height of the first
+  if(!grid.style.getPropertyValue("--ph")) grid.style.setProperty("--ph", box.offsetHeight+"px");
 }
 
 /* ---------------- 세트 tab: the item of the month and the pair sets ---------------- */
@@ -8398,15 +8424,17 @@ function renderSetTab(grid){
   grid.appendChild(strip);
   setTimeout(function(){ var n = strip.querySelector(".now"); if(n) strip.scrollLeft = n.offsetLeft-strip.offsetLeft-strip.clientWidth/2+n.offsetWidth/2; }, 0);
   grid.appendChild(el("div","coll-section","짝 세트 <span>"+PAIR_SETS.length+"</span>"));
-  PAIR_SETS.forEach(function(id){
+  PAIR_SETS.forEach(function(id, n){
     var parts = setParts(id), left = setMissing(id), member = setIsMember(id);
     var card = el("div","coll-item set-card shop"+(left && !hasMembership() ? " locked" : "")+(setPicked==="set:"+id ? " trying" : ""),
-      "<p class=\"coll-item-name\">"+parts[0].name+"</p><div class=\"coll-item-preview set-row\">"+parts.map(function(s){ return "<span class=\"set-part set-"+s.kind+(ownsItem(s.kind, id) ? " have" : "")+"\">"+partPreviewHTML(s.kind, s.p)+"</span>"; }).join("")+"</div>");
+      "<p class=\"coll-item-name\">"+parts[0].name+"</p><div class=\"coll-item-preview set-row\"></div>");
+    var row = parts.map(function(s){ return "<span class=\"set-part set-"+s.kind+(ownsItem(s.kind, id) ? " have" : "")+"\">"+partPreviewHTML(s.kind, s.p)+"</span>"; }).join("");
     if(member){ if(hasMembership()) card.appendChild(el("em","set-have","사용 가능")); else if(account) pill(card, "👑 멤버십", openMembershipModal); }
     else if(!left) card.appendChild(el("em","set-have","보유"));
     else if(account) pill(card, (left>1 ? "<s>"+left*COIN_PRICES.avatar+"</s>" : "")+COIN_SVG+SET_PRICES[left], function(){ openBuySetModal(id, renderCollectionScreen); });
     pick(card, "set:"+id, parts);
     grid.appendChild(card); collSeen.observe(card);
+    shelve(card.querySelector(".set-row"), row, n<2);
   });
   fitNameTags(grid);
 }
