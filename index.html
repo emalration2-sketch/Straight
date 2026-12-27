@@ -6521,7 +6521,7 @@ function sendChatEmoji(q){
 function popEmote(idx, q){
   var host = $("screen-game"), mine = idx===state.myIndex;
   var at = mine ? $("score-body") : document.querySelector('.opponent-card[data-player-idx="'+idx+'"]');
-  if(!host || !at || host.classList.contains("hidden")) return;
+  if(!q || !host || !at || host.classList.contains("hidden")) return;   // a set this version does not know
   var old = host.querySelector('.emote-pop[data-p="'+idx+'"]');
   if(old) old.remove();
   var pop = el("div","emote-pop"+(mine ? " mine" : ""), "<div class=\"ep-in\">"+(q.art ? Art.cheer(q.art, "ep-art") : Art.icon(Art.EMOJI[q.emo], "ep-ic"))+"<b>"+q.text+"</b></div>");

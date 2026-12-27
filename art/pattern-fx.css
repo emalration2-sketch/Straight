@@ -82,7 +82,7 @@
 .ph-out{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:phOut .85s linear both;}
 @keyframes phOut{0%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.1,.8,.4,1)}1%{opacity:1;transform:scale(.4);animation-timing-function:cubic-bezier(.1,.8,.4,1)}45%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r));animation-timing-function:ease-in}75%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.12),calc(var(--y) + 60%)) rotate(calc(var(--r)*1.4)) scale(.8)}}
 .ph-pop{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:phPop 1.02s linear both;}
-@keyframes phPop{0%{opacity:1;transform:scale(.2);animation-timing-function:cubic-bezier(.1,.7,.4,1)}38%{opacity:1;transform:translate(calc(var(--x)*.8),var(--y)) rotate(var(--r));animation-timing-function:cubic-bezier(.5,0,.8,.6)}82%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.15),calc(var(--y) + 330%)) rotate(calc(var(--r)*2.4))}}
+@keyframes phPop{0%{opacity:0;transform:scale(.2);}1%{opacity:1;transform:scale(.2);animation-timing-function:cubic-bezier(.1,.7,.4,1)}38%{opacity:1;transform:translate(calc(var(--x)*.8),var(--y)) rotate(var(--r));animation-timing-function:cubic-bezier(.5,0,.8,.6)}82%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.15),calc(var(--y) + 330%)) rotate(calc(var(--r)*2.4))}}
 .ph-spark{animation:phSpark .5s linear both;}
 @keyframes phSpark{0%{transform:scale(0) rotate(-45deg)}35%{transform:scale(1.25)}55%{transform:scale(.95)}100%{transform:scale(0) rotate(45deg)}}
 
