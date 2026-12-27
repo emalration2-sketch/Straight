@@ -190,7 +190,25 @@ async function main() {
   is(await move({ coins: 628 + 5, missionWeekDone: [0, 2] }), true, "weekly mission");
   is(await move({ coins: 633 - 220, items: ["border:bolt", "theme:nacre", "pattern:tiger"], lastBuy: "pattern:tiger" }), true, "buying");
   is(await move({ coins: 413 - 330, membershipUntil: (await wallet(cat)).membershipUntil + DAY30 }), true, "membership for coins");
-  is(await move({ coins: 5000 }), false, "coins out of nowhere");
+  // sets and items of the month, still on the full wallet
+  await write(owner, set(`wallets/${cat.uid}`, { ...(await wallet(cat)), coins: 3000 }));
+  let have = (await wallet(cat)).items, left = 3000;
+  const buy2 = async (add, stamp, price) => { const r = await move({ coins: left - price, items: [...have, ...add], lastBuy: stamp }); if (r) { have = [...have, ...add]; left -= price; } return r; };
+  const trio = (id) => ["avatar", "pattern", "border"].map((k) => k + ":" + id);
+  is(await buy2(trio("hippo"), "set:hippo", 330), false, "set: three parts are not the price of two");
+  is(await buy2([...trio("hippo"), "border:owlmoon"], "set:hippo", 490), false, "set: nothing else comes along");
+  is(await buy2(["avatar:hippo", "avatar:hippo", "border:hippo"], "set:hippo", 490), false, "set: no part twice");
+  is(await buy2(["avatar:peacock", "pattern:peacock", "border:peacock"], "set:peacock", 490), false, "set: a member set is not sold");
+  is(await buy2(trio("hippo"), "set:hippo", 490), true, "set of three");
+  is(await buy2(["avatar:tiger", "border:tiger"], "set:tiger", 330), true, "set with one part already there");
+  is(await buy2(["avatar:tiger"], "set:tiger", 220), false, "set: not for a single part");
+  is([await buy2(["avatar:goat"], "avatar:goat", 220), await buy2(["cheer:duck"], "cheer:duck", 220), await buy2(["avatar:goat"], "avatar:goat", 220)], [true, true, false], "new items, once each");
+  is([await buy2(["avatar:peacock"], "avatar:peacock", 220), await buy2(["avatar:magpie"], "avatar:magpie", 220), await buy2(["pattern:goat"], "pattern:goat", 220)], [false, false, false], "member and event items, and items that do not exist, are not sold");
+  const months = ["avatar:puffer", "border:choco", "pattern:forsythia", "avatar:butterfly", "border:carnation", "pattern:umbrella", "avatar:melon", "border:bingsu", "pattern:songpyeon", "avatar:bat", "border:bungeo", "pattern:sock"], mo = new Date(Date.now() + 9 * 3600000).getUTCMonth();
+  is(await buy2([months[(mo + 1) % 12]], months[(mo + 1) % 12], 220), false, "next month's item");
+  is(await buy2([months[(mo + 11) % 12]], months[(mo + 11) % 12], 220), false, "last month's item");
+  is(await buy2([months[mo]], months[mo], 220), true, "this month's item");
+  is(await move({ coins: 9000 }), false, "coins out of nowhere");
   is(await move({ lastBuy: "mail:NOPE" }), false, "nor a stamp alone");
 
   // ---- reports, sanctions, bans ----

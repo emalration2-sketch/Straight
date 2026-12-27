@@ -88,6 +88,8 @@ window.Art = (function(){
     var f = FIT[key] || [0,0,1];
     return "<span class=\"av-fit\" style=\"transform:translate("+f[0]+"%,"+f[1]+"%) scale("+f[2]+")\">"+html+"</span>";
   }
+  // One of the four faces of a 표현 세트: "tiger-1" (art/cheers.js).
+  function cheer(name, cls){ return "<svg class=\"em"+(cls ? " "+cls : "")+"\" aria-hidden=\"true\"><use href=\"#b-em-"+name+"\"/></svg>"; }
   function icon(name, cls){ return "<svg class=\"ic"+(cls ? " "+cls : "")+"\" aria-hidden=\"true\"><use href=\"#b-i-"+name+"\"/></svg>"; }
   function sticker(name, cls, style){ return "<svg class=\"stk"+(cls ? " "+cls : "")+"\""+(style ? " style=\""+style+"\"" : "")+" aria-hidden=\"true\"><use href=\"#b-"+name+"\"/></svg>"; }
   // The title lettering, five steps climbing like a straight. plate: on a yellow plate, no white rim.
@@ -147,5 +149,5 @@ window.Art = (function(){
       });
     }).observe(document.body, { childList:true, characterData:true, subtree:true });
   }
-  return { SUITS:SUITS, use:use, face:face, back:back, mini:mini, avatar:avatar, moving:moving, fit:fit, FIT:FIT, MOVE:MOVE, icon:icon, sticker:sticker, logo:logo, watchEmoji:watchEmoji, EMOJI:EMOJI };
+  return { SUITS:SUITS, use:use, face:face, back:back, mini:mini, avatar:avatar, moving:moving, cheer:cheer, fit:fit, FIT:FIT, MOVE:MOVE, icon:icon, sticker:sticker, logo:logo, watchEmoji:watchEmoji, EMOJI:EMOJI };
 })();

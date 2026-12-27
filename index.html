@@ -10,14 +10,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261227g">
-<link rel="stylesheet" href="art/themes.css?v=20261227g">
-<link rel="stylesheet" href="ui.css?v=20261227g">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261227g">
-<link rel="stylesheet" href="art/motion.css?v=20261227g">
+<link rel="stylesheet" href="art/borders.css?v=20261228a">
+<link rel="stylesheet" href="art/borders-a.css?v=20261228a">
+<link rel="stylesheet" href="art/borders-b.css?v=20261228a">
+<link rel="stylesheet" href="art/themes.css?v=20261228a">
+<link rel="stylesheet" href="ui.css?v=20261228a">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261228a">
+<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261228a">
+<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261228a">
+<link rel="stylesheet" href="art/avatar-motion.css?v=20261228a">
+<link rel="stylesheet" href="art/cheer-fx.css?v=20261228a">
+<link rel="stylesheet" href="art/motion.css?v=20261228a">
 </head>
 <body>
-<script src="art/kit.js?v=20261227g"></script>
+<script src="art/kit.js?v=20261228a"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -285,10 +291,19 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261227g"></script>
-<script src="art/avatars.js?v=20261227g"></script>
-<script src="art/patterns.js?v=20261227g"></script>
-<script src="art/pattern-fx.js?v=20261227g"></script>
+<script src="art/icons.js?v=20261228a"></script>
+<script src="art/avatars.js?v=20261228a"></script>
+<script src="art/avatars-a.js?v=20261228a"></script>
+<script src="art/avatars-b.js?v=20261228a"></script>
+<script src="art/avatars-c.js?v=20261228a"></script>
+<script src="art/patterns.js?v=20261228a"></script>
+<script src="art/patterns-a.js?v=20261228a"></script>
+<script src="art/patterns-b.js?v=20261228a"></script>
+<script src="art/pattern-fx.js?v=20261228a"></script>
+<script src="art/pattern-fx-a.js?v=20261228a"></script>
+<script src="art/pattern-fx-b.js?v=20261228a"></script>
+<script src="art/cheers.js?v=20261228a"></script>
+<script src="art/cheer-fx.js?v=20261228a"></script>
 <script>Art.watchEmoji();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -433,7 +448,7 @@ function loadSeasonMedal(uid){
 }
 // localStorage keys that belong to the signed-in account (mirrored to users/{uid}.progress).
 var SYNCED_KEYS = ["straightStats","straightUnlocks","straightUnlocksVer","straightNewUnlocks",
-  "straightActiveTitle","straightActiveBorder","straightDefaultAvatar","straightArtPreset",
+  "straightActiveTitle","straightActiveBorder","straightActiveCheer","straightDefaultAvatar","straightArtPreset",
   "straightCardTheme","straightNickname","straightAiDifficulty",
   "straightMission:day","straightMission:week","straightMission:month"];
 // Two devices on one account, or games finished offline: progress is merged, never written over.
@@ -667,8 +682,8 @@ function loadAccount(user){
 // server adds them (functions/); here they are carried along and spent after the free ones.
 // Each write is one action — attendance, buying one item, buying membership, or a developer
 // grant — and the security rules recompute it (server clock, fixed prices), so the client
-// can't mint coins. Prices must match paidItems()/itemPrice() in firestore.rules.
-var COIN_PRICES = { pattern:220, border:220, theme:330, avatar:220 };
+// can't mint coins. Prices must match onSale()/itemPrice()/isBuySet() in firestore.rules.
+var COIN_PRICES = { pattern:220, border:220, theme:330, avatar:220, cheer:220 };
 var MEMBERSHIP_COINS = 330;
 var NICK_CHANGE_COINS = 490;
 var MEMBERSHIP_MS = 30*86400000;
@@ -737,6 +752,20 @@ function buyItemWithCoins(kind, id){
     next.coins -= COIN_PRICES[kind];
     next.items = w.items.concat([key]);
     next.lastBuy = key;
+    return next;
+  });
+}
+// 짝 세트: what is still missing of the three, in one go.
+function buySetWithCoins(id){
+  return walletTx(function(w){
+    if(!w) throw new Error("coins");
+    var add = setParts(id).map(function(s){ return s.kind+":"+id; }).filter(function(k){ return w.items.indexOf(k)===-1 && account.items.indexOf(k)===-1; });
+    if(!add.length) return null;
+    if(w.coins < SET_PRICES[add.length]) throw new Error("coins");
+    var next = readWallet(w);
+    next.coins -= SET_PRICES[add.length];
+    next.items = w.items.concat(add);
+    next.lastBuy = add.length===1 ? add[0] : "set:"+id;
     return next;
   });
 }
@@ -1123,14 +1152,42 @@ var CARD_BACK_PRESETS = [
   { id:"sakura", name:"벚꽃", event:true },
   { id:"snowflake", name:"눈송이", event:true },
   { id:"pawprint", name:"고양이 발자국", event:true },
-  { id:"barcode", name:"바코드", event:true }
+  { id:"barcode", name:"바코드", event:true },
+  // Shop, 2026-12-27: each goes with the avatar and the border of the same id (PAIR_SETS).
+  { id:"hippo", name:"퐁당", paid:true },
+  { id:"bear", name:"아이디어", paid:true },
+  { id:"rabbit", name:"당근밭", paid:true },
+  { id:"octopus", name:"빨판", paid:true },
+  { id:"crab", name:"바닷가", paid:true },
+  { id:"shrimp", name:"별잠", paid:true },
+  { id:"whale", name:"물보라", paid:true },
+  { id:"sheep", name:"양털", paid:true },
+  { id:"cow", name:"얼룩소", paid:true },
+  { id:"mouse", name:"치즈", paid:true },
+  { id:"snake", name:"박쥐 성", paid:true },
+  { id:"deer", name:"두근두근", paid:true },
+  { id:"croc", name:"악어 이빨", paid:true },
+  { id:"chameleon", name:"카멜레온", paid:true },
+  { id:"alpaca", name:"원두", paid:true },
+  { id:"parrot", name:"음표", paid:true },
+  { id:"rooster", name:"달걀 프라이", paid:true },
+  { id:"bee", name:"꿀단지", paid:true },
+  { id:"spider", name:"거미줄", paid:true },
+  { id:"toast", name:"식빵", paid:true },
+  { id:"peacock", name:"공작 깃", member:true },
+  { id:"camel", name:"사막", member:true },
+  // One month a year (month = KST month).
+  { id:"forsythia", name:"개나리", paid:true, month:3 },
+  { id:"umbrella", name:"장마", paid:true, month:6 },
+  { id:"songpyeon", name:"한가위", paid:true, month:9 },
+  { id:"sock", name:"겨울 양말", paid:true, month:12 }
 ];
 
 /* ---------------- progress / unlocks ---------------- */
 
 var UNLOCK_STARTER_AVATARS = ["허니뱅","백수","멍아지","캥"];
 // What Art.face / Art.back need to draw a pattern: its art id and the rim its grade earns.
-function patternArt(p){ return p ? { id:p.id, grade:p.paid ? "paid" : p.gm ? "gm" : p.event ? "event" : "" } : null; }
+function patternArt(p){ return p ? { id:p.id, grade:p.paid ? "paid" : p.gm || p.member ? "gm" : p.event ? "event" : "" } : null; }
 var UNLOCK_STARTER_PATTERNS = ["stripe","argyle"];
 var UNLOCK_STARTER_BORDERS = ["basic"];
 
@@ -1589,7 +1646,49 @@ var CHARACTERS = [
   { art:"pd", name:"뒹굴", member:true },
   // Event characters (느려 and 밥 above too): locked until an event hands them out.
   { art:"sk", name:"이빨부자", event:true },
-  { art:"sc", name:"독한놈", event:true }
+  { art:"sc", name:"독한놈", event:true },
+  // Shop, 2026-12-27. The first twenty have a pattern and a border of the same id (PAIR_SETS).
+  { art:"hippo", name:"하마터면", id:"hippo", paid:true },
+  { art:"bear", name:"곰곰", id:"bear", paid:true },
+  { art:"rabbit", name:"토끼자", id:"rabbit", paid:true },
+  { art:"octopus", name:"문어발", id:"octopus", paid:true },
+  { art:"crab", name:"그러게", id:"crab", paid:true },
+  { art:"shrimp", name:"새우잠", id:"shrimp", paid:true },
+  { art:"whale", name:"고래고래", id:"whale", paid:true },
+  { art:"sheep", name:"양보 없음", id:"sheep", paid:true },
+  { art:"cow", name:"알겠소", id:"cow", paid:true },
+  { art:"mouse", name:"쥐 났어", id:"mouse", paid:true },
+  { art:"snake", name:"뱀파이어", id:"snake", paid:true },
+  { art:"deer", name:"사슴이 뛰어", id:"deer", paid:true },
+  { art:"croc", name:"악어금니", id:"croc", paid:true },
+  { art:"chameleon", name:"눈치 백단", id:"chameleon", paid:true },
+  { art:"alpaca", name:"알파카페", id:"alpaca", paid:true },
+  { art:"parrot", name:"앵콜", id:"parrot", paid:true },
+  { art:"rooster", name:"꼬끼오케이", id:"rooster", paid:true },
+  { art:"bee", name:"벌 받는 중", id:"bee", paid:true },
+  { art:"spider", name:"거미줄게", id:"spider", paid:true },
+  { art:"toast", name:"식빵 굽는 중", id:"toast", paid:true },
+  { art:"goat", name:"메에롱", id:"goat", paid:true },
+  { art:"pig", name:"돼지 뭐", id:"pig", paid:true },
+  { art:"meerkat", name:"미어 터져", id:"meerkat", paid:true },
+  { art:"seal", name:"물개박수", id:"seal", paid:true },
+  { art:"rhino", name:"코뿔났소", id:"rhino", paid:true },
+  { art:"skunk", name:"방귀 뀐 놈", id:"skunk", paid:true },
+  { art:"snail", name:"집주인", id:"snail", paid:true },
+  { art:"duck", name:"오리무중", id:"duck", paid:true },
+  { art:"swan", name:"백조", id:"swan", paid:true },
+  { art:"squirrel", name:"도토리묵비권", id:"squirrel", paid:true },
+  { art:"peacock", name:"공작 시간", id:"peacock", member:true },
+  { art:"camel", name:"혹시나", id:"camel", member:true },
+  { art:"magpie", name:"까치발", id:"magpie", event:true },
+  { art:"starfish", name:"불가사의", id:"starfish", event:true },
+  { art:"lizard", name:"도망뱀", id:"lizard", event:true },
+  { art:"hopper", name:"한철 장사", id:"hopper", event:true },
+  // One month a year.
+  { art:"puffer", name:"복 터져", id:"puffer", paid:true, month:1 },
+  { art:"butterfly", name:"나비효과", id:"butterfly", paid:true, month:4 },
+  { art:"melon", name:"수박 겉핥기", id:"melon", paid:true, month:7 },
+  { art:"bat", name:"거꾸로 해", id:"bat", paid:true, month:10 }
 ];
 
 var TITLE_PRESETS = [
@@ -1636,8 +1735,74 @@ var BORDER_PRESETS = [
   { id:"candy", name:"캔디", cls:"border-candy", event:true },
   { id:"mint", name:"민트", cls:"border-mint", event:true },
   { id:"wave", name:"파도", cls:"border-wave", event:true },
-  { id:"shell", name:"등껍질", cls:"border-shell", event:true }
+  { id:"shell", name:"등껍질", cls:"border-shell", event:true },
+  // Shop, 2026-12-27 (PAIR_SETS).
+  { id:"tiger", name:"호랑이 꼬리", cls:"border-tiger", paid:true },
+  { id:"hippo", name:"물풍선", cls:"border-hippo", paid:true },
+  { id:"bear", name:"전구", cls:"border-bear", paid:true },
+  { id:"rabbit", name:"당근", cls:"border-rabbit", paid:true },
+  { id:"octopus", name:"문어 다리", cls:"border-octopus", paid:true },
+  { id:"crab", name:"집게", cls:"border-crab", paid:true },
+  { id:"shrimp", name:"베개", cls:"border-shrimp", paid:true },
+  { id:"whale", name:"확성기", cls:"border-whale", paid:true },
+  { id:"sheep", name:"울타리", cls:"border-sheep", paid:true },
+  { id:"cow", name:"소 방울", cls:"border-cow", paid:true },
+  { id:"mouse", name:"구멍 치즈", cls:"border-mouse", paid:true },
+  { id:"snake", name:"망토", cls:"border-snake", paid:true },
+  { id:"deer", name:"심장 박동", cls:"border-deer", paid:true },
+  { id:"croc", name:"덥석", cls:"border-croc", paid:true },
+  { id:"chameleon", name:"날름", cls:"border-chameleon", paid:true },
+  { id:"alpaca", name:"라떼", cls:"border-alpaca", paid:true },
+  { id:"parrot", name:"마이크", cls:"border-parrot", paid:true },
+  { id:"rooster", name:"달걀", cls:"border-rooster", paid:true },
+  { id:"bee", name:"꿀", cls:"border-bee", paid:true },
+  { id:"spider", name:"대롱대롱", cls:"border-spider", paid:true },
+  { id:"toast", name:"토스트", cls:"border-toast", paid:true },
+  { id:"peacock", name:"색종이", cls:"border-peacock", member:true },
+  { id:"camel", name:"오아시스", cls:"border-camel", member:true },
+  // One month a year.
+  { id:"choco", name:"초콜릿", cls:"border-choco", paid:true, month:2 },
+  { id:"carnation", name:"카네이션", cls:"border-carnation", paid:true, month:5 },
+  { id:"bingsu", name:"팥빙수", cls:"border-bingsu", paid:true, month:8 },
+  { id:"bungeo", name:"붕어빵", cls:"border-bungeo", paid:true, month:11 }
 ];
+
+// 표현 세트: four expressions of one animal for the quick chat, and the effect everybody at the table
+// sees when its owner wins (art/cheers.js, art/cheer-fx.js). emo is the icon of the line in the log.
+var CHEERS = [
+  { id:"tiger", name:"어흥", paid:true, emotes:[["👍","어흥!"],["👋","이거 타!"],["😜","무섭지?"],["😢","살살해 줘"]] },
+  { id:"panda", name:"뒹굴뒹굴", paid:true, emotes:[["👋","뒹굴~"],["👍","냠냠"],["✋","졸려…"],["🔁","굴러 볼까?"]] },
+  { id:"crow", name:"까악까악", paid:true, emotes:[["👋","까악!"],["😢","까먹었다"],["✋","까불지 마"],["⏰","까마득하네"]] },
+  { id:"unicorn", name:"히히힝", paid:true, emotes:[["😜","히히힝!"],["✋","뿔났다!"],["👍","반짝!"],["🔁","한 뿔 더?"]] },
+  { id:"duck", name:"꽥꽥", paid:true, emotes:[["👋","꽥!"],["😢","오리무중"],["😜","오리발이야"],["⏰","꽥소리 나지?"]] },
+  { id:"rabbit", name:"깡충깡충", paid:true, emotes:[["⏰","토끼자!"],["😢","놀란 토끼 눈"],["👍","당근이지"],["✋","간 떨어질 뻔"]] }
+];
+function cheerById(id){ return CHEERS.filter(function(c){ return c.id===id; })[0] || null; }
+function getActiveCheer(){ try{ return localStorage.getItem("straightActiveCheer") || ""; }catch(e){ return ""; } }
+function setActiveCheer(id){ try{ localStorage.setItem("straightActiveCheer", id||""); }catch(e){} saveProgressSoon(); }
+function isCheerUnlocked(id){ return id==="none" || hasMembership() || ownsItem("cheer", id); }
+function activeCheer(){ var c = cheerById(getActiveCheer()); return c && isCheerUnlocked(c.id) ? c : null; }
+
+// 짝 세트: the avatar, the pattern and the border that share an id. Sold together for less; what is
+// already owned is not paid for again. Prices must match setPrice() in firestore.rules.
+var PAIR_SETS = ["tiger","hippo","bear","rabbit","octopus","crab","shrimp","whale","sheep","cow","mouse","snake","deer","croc","chameleon","alpaca","parrot","rooster","bee","spider","toast","peacock","camel"];
+var SET_PRICES = { 1:220, 2:330, 3:490 };
+function setParts(id){
+  return ["avatar","pattern","border"].map(function(kind){
+    var list = presetListFor(kind);
+    for(var i=0;i<list.length;i++) if(list[i].id===id) return { kind:kind, id:id, idx:i, name:list[i].name, p:list[i] };
+  });
+}
+// 이달의 아이템: one a month, sold in that month only (KST), back the next year.
+function kstMonth(){ return new Date(serverNow() + 9*3600000).getUTCMonth()+1; }
+function daysLeftInMonth(){ var d = new Date(serverNow() + 9*3600000); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)).getUTCDate() - d.getUTCDate() + 1; }
+function monthlyItems(){
+  var out = [];
+  ["avatar","pattern","border"].forEach(function(kind){
+    presetListFor(kind).forEach(function(p, i){ if(p.month) out.push({ kind:kind, id:p.id, idx:i, name:p.name, month:p.month, p:p }); });
+  });
+  return out.sort(function(a, b){ return a.month-b.month; });
+}
 
 function getActiveTitle(){
   try{ return localStorage.getItem("straightActiveTitle"); }catch(e){ return null; }
@@ -1714,6 +1879,7 @@ function presetListFor(kind){
   if(kind==="title") return TITLE_PRESETS;
   if(kind==="border") return BORDER_PRESETS;
   if(kind==="theme") return CARD_THEMES;
+  if(kind==="cheer") return CHEERS;
   return [];
 }
 function presetByName(kind, name){
@@ -1730,6 +1896,7 @@ function isGrandMasterItem(kind, name){ var p = presetByName(kind, name); return
 function specialItemOwned(kind, p){
   if(p.event) return ownsItem(kind, p.id || p.name);
   if(p.member) return hasMembership();
+  if(p.month) return ownsItem(kind, p.id);   // bought in its month only, not part of the membership
   if(p.paid) return hasMembership() || ownsItem(kind, p.id || p.name);
   return null;
 }
@@ -1796,11 +1963,13 @@ function randomStarterCharacter(){
   return presetByName("avatar", UNLOCK_STARTER_AVATARS[Math.floor(Math.random()*UNLOCK_STARTER_AVATARS.length)]);
 }
 function avatarIconHTML(ch){ return ch ? Art.avatar(ch.art) : ""; }
-// Shop and member avatars move where they are shown large (main, collection, results).
+// Avatars move where they are shown large (main, collection, results): most are cut into layers
+// (Art.moving), the first four shop ones carry their own pieces. Each fills its box from the middle.
 var LIVE_AVATARS = ["tg","kk","un","pd"];
 function avatarLive(html){
   var m = /#b-av-([a-z]+)/.exec(html || "");
-  return m && LIVE_AVATARS.indexOf(m[1])!==-1 ? "<span class=\"av-live av-live-"+m[1]+"\">"+html+"<i></i><i></i></span>" : html;
+  if(!m) return html;
+  return Art.fit(m[1], Art.moving(m[1]) || (LIVE_AVATARS.indexOf(m[1])!==-1 ? "<span class=\"av-live av-live-"+m[1]+"\">"+html+"<i></i><i></i></span>" : html));
 }
 
 var tooltipLayer = document.getElementById("tooltip-layer");
@@ -2636,6 +2805,7 @@ function cleanPlayer(p){
   out.name = cleanText(p.name, 16);
   out.title = TITLE_PRESETS.some(function(t){ return t.name===p.title; }) ? p.title : null;
   out.border = BORDER_PRESETS.some(function(b){ return b.cls===p.border; }) ? p.border : null;
+  out.cheer = cheerById(p.cheer) ? p.cheer : "";
   out.vip = !!p.vip;
   out.master = !!p.master;
   out.uid = p.uid ? cleanText(p.uid, 64) : null;
@@ -2687,7 +2857,7 @@ function sanitizeRoomData(data){
   data.emote = {};
   [0,1,2,3].forEach(function(i){
     var e = em[i], q = e ? Math.floor(Number(e.i)) : -1;
-    if(QUICK_CHAT[q]) data.emote[i] = { n:Number(e.n)||0, i:q };
+    if(emoteAt(q)) data.emote[i] = { n:Number(e.n)||0, i:q };
   });
   // Seats taken back (reclaimSeat) and given up (forfeitOnline) carry a mark of their own as well,
   // for the same reason: a move that went over them would leave the AI in the seat.
@@ -3230,7 +3400,7 @@ function lobbySeatPlayer(){
   if(!ch || !isAvatarUnlocked(ch.name, straightUnlocks)) ch = presetByName("avatar", UNLOCK_STARTER_AVATARS[0]);
   var mf = myMemberFields();
   return { clientId: myClientId, uid: account ? account.uid : null, name: chosenNickname || ch.name, characterName: ch.name,
-    avatar: avatarIconHTML(ch), avatarPicked: true, title: activeTitleLabel(), border: activeBorderCls(),
+    avatar: avatarIconHTML(ch), avatarPicked: true, title: activeTitleLabel(), border: activeBorderCls(), cheer: activeCheer() ? activeCheer().id : "",
     vip: mf.vip, master: mf.master, medal: mf.medal, lv: myRankLabel(), ready: false, isAI: false, hand: [], score: [] };
 }
 // Making or joining a room can take long (or wait for the connection). Going back, or 15 s without
@@ -4050,7 +4220,7 @@ function runOrderCutscene(){
   $("order-start-btn").classList.add("hidden");
 
   var players = [];
-  players.push({ idx:0, name:(chosenNickname||chosenCharacter.name)+" (나)", characterName:chosenCharacter.name, avatar:avatarIconHTML(chosenCharacter), title:activeTitleLabel(), border:activeBorderCls(), vip:myMemberFields().vip, master:myMemberFields().master, medal:myMemberFields().medal, lv:myRankLabel(), isAI:false, hand:[], score:[] });
+  players.push({ idx:0, name:(chosenNickname||chosenCharacter.name)+" (나)", characterName:chosenCharacter.name, avatar:avatarIconHTML(chosenCharacter), title:activeTitleLabel(), border:activeBorderCls(), cheer:activeCheer() ? activeCheer().id : "", vip:myMemberFields().vip, master:myMemberFields().master, medal:myMemberFields().medal, lv:myRankLabel(), isAI:false, hand:[], score:[] });
   var used = {}; used[chosenCharacter.name]=true;
   for(var i=1;i<chosenCount;i++){
     var ch;
@@ -4141,7 +4311,7 @@ function startGame(players, order){
 /* ---------------- log ---------------- */
 // Quick chat lines are "<name>: <emoji> <text>"; those from blocked players aren't shown.
 function isQuickChatLine(m){
-  return QUICK_CHAT.some(function(q){ var t = q.emo+" "+q.text; return m.slice(-t.length)===t; });
+  return allEmotes().some(function(q){ var t = q.emo+" "+q.text; return m.slice(-t.length)===t; });
 }
 function blockedChatPrefixes(){
   if(typeof myBlocks==="undefined" || !state.players) return [];
@@ -4379,6 +4549,7 @@ function showResult(look, hero, straight, plate, say){
   switchScreen("win");
   var stage = $("win-stage");
   stage.classList.remove("run"); void stage.offsetWidth; stage.classList.add("run");
+  playCheerWin($("win-stage"), look==="draw" ? "" : hero.cheer);
   rainStickers(look==="win" ? PatternFx.rain(CARD_BACK_PRESETS[backPresetIndex].id) || ["flower","drop","star","leaf"] : look==="lose" ? ["drop"] : []);
 }
 function renderWinRank(hero){
@@ -4389,6 +4560,16 @@ function renderWinRank(hero){
   rows.forEach(function(r){
     list.appendChild(el("li", r.p===hero && !state.isDraw ? "one" : "", "<span class=\"wr-av\">"+r.p.avatar+"</span><b>"+r.p.name+"</b><em>"+r.n+"/5</em>"));
   });
+}
+// The winner's 승리 이펙트 (표현 세트) runs once over the stage; everybody at the table sees it.
+function playCheerWin(host, id){
+  Array.prototype.forEach.call(host.querySelectorAll(".cheer-win"), function(n){ n.remove(); });
+  var fx = id && typeof CheerFx!=="undefined" ? CheerFx.win(id) : null;
+  if(!fx) return;
+  var layer = el("div","cheer-win cheer-win-"+id, fx.html);
+  layer.setAttribute("aria-hidden", "true");
+  host.appendChild(layer);
+  setTimeout(function(){ layer.remove(); }, fx.ms);
 }
 function rainStickers(shapes){
   var host = $("win-rain");
@@ -4652,7 +4833,7 @@ function startDailyGame(key, ch){
   gameRng = seededRng("straight-season-"+seasonKey());
   state.daily = { key:key, startedAt:Date.now() };
   var mf = myMemberFields();
-  var me = { idx:0, name:(chosenNickname||ch.name)+" (나)", characterName:ch.name, avatar:avatarIconHTML(ch), title:activeTitleLabel(), border:activeBorderCls(), vip:mf.vip, master:mf.master, medal:mf.medal, lv:myRankLabel(), isAI:false, hand:[], score:[] };
+  var me = { idx:0, name:(chosenNickname||ch.name)+" (나)", characterName:ch.name, avatar:avatarIconHTML(ch), title:activeTitleLabel(), border:activeBorderCls(), cheer:activeCheer() ? activeCheer().id : "", vip:mf.vip, master:mf.master, medal:mf.medal, lv:myRankLabel(), isAI:false, hand:[], score:[] };
   startGame([me], [0]);
   pushLog("🏆 오늘의 챌린지 — 가장 빠른 턴에 스트레이트를 완성하세요!");
 }
@@ -5429,6 +5610,7 @@ function wearItem(kind, it){
   else if(kind==="border") setActiveBorder(it.id);
   else if(kind==="pattern") setBackPreset(it.idx);
   else if(kind==="theme") setCardTheme(it.idx);
+  else if(kind==="cheer") setActiveCheer(it.id==="none" ? "" : it.id);
   else setDefaultAvatar(it.name);
   delete collTry[kind];
 }
@@ -5437,7 +5619,7 @@ function openBuyItemModal(kind, it, onDone){
   if(!w) return;
   var price = COIN_PRICES[kind];
   var enough = w.coins >= price;
-  var kindLabel = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"아바타" }[kind];
+  var kindLabel = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"아바타", cheer:"표현" }[kind];
   coinModal(it.name+"<div class=\"buy-kind\">"+kindLabel+"</div>",
     "<div class=\"coin-buy-preview\">"+(kind==="theme" ? themePreviewHTML(CARD_THEMES[it.idx], previewParts()) : it.preview)+"</div>"+
     "<div class=\"buy-price\">"+COIN_SVG+price+"<span>(영구)</span></div>"+
@@ -5449,8 +5631,7 @@ function openBuyItemModal(kind, it, onDone){
          wearItem(kind, it);
          if(onDone) onDone();
        }); } }] : chargeActions("💳 코인 충전하기", function(){ openBuyItemModal(kind, it, onDone); }))
-    .concat([{ label:"👑 멤버십이면 무료로 사용", onClick:function(){ openMembershipModal(function(){ openBuyItemModal(kind, it, onDone); }); } },
-     { label:"닫기" }]));
+    .concat((presetByName(kind, it.name) || {}).month ? [] : [{ label:"👑 멤버십이면 무료로 사용", onClick:function(){ openMembershipModal(function(){ openBuyItemModal(kind, it, onDone); }); } }]).concat([{ label:"닫기" }]));
   var box = document.querySelector(".coin-modal");
   if(box){ box.classList.add("buy-modal"); fitNameTags(box); }
 }
@@ -6308,29 +6489,37 @@ var QUICK_CHAT = [
   { emo:"🔁", text:"한판더?" }
 ];
 
-function sendChatEmoji(emo){
+// The expressions of a 표현 세트 follow the seven everybody has: number 100 + 10 x set + place.
+function cheerEmotes(c){
+  return c ? c.emotes.map(function(e, k){ return { emo:e[0], text:e[1], art:c.id+"-"+(k+1), i:100+CHEERS.indexOf(c)*10+k }; }) : [];
+}
+function emoteAt(i){ return i<100 ? QUICK_CHAT[i] : cheerEmotes(CHEERS[Math.floor(i/10)-10])[i%10]; }
+function allEmotes(){ return CHEERS.reduce(function(a, c){ return a.concat(cheerEmotes(c)); }, QUICK_CHAT); }
+
+function sendChatEmoji(q){
+  var emo = q.emo+" "+q.text;
   if(!state.players || !state.players.length) return;
   var player = state.players[state.myIndex];
   if(!player) return;
   pushLog(logName(player)+": "+emo);
-  popEmote(state.myIndex, emo.split(" ")[0], emo.slice(emo.indexOf(" ")+1));
+  popEmote(state.myIndex, q);
   if(isMultiplayer() && fbDb && state.mpRoomCode){
     // The log travels with every move, so a move made at the same moment writes over the line:
     // the icon has a place of its own, one per seat.
     var up = { log: state.log, updatedAt: serverNow() };
-    up["emote."+state.myIndex] = { n: serverNow(), i: QUICK_CHAT.findIndex(function(q){ return q.emo+" "+q.text===emo; }) };
+    up["emote."+state.myIndex] = { n: serverNow(), i: q.i || QUICK_CHAT.indexOf(q) };
     fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), up).catch(function(e){ console.error("이모지 전송 실패", e); });
   }
 }
 
 // The icon also jumps out big next to whoever sent it, shakes and goes; one per player.
-function popEmote(idx, emo, text){
+function popEmote(idx, q){
   var host = $("screen-game"), mine = idx===state.myIndex;
   var at = mine ? $("score-body") : document.querySelector('.opponent-card[data-player-idx="'+idx+'"]');
   if(!host || !at || host.classList.contains("hidden")) return;
   var old = host.querySelector('.emote-pop[data-p="'+idx+'"]');
   if(old) old.remove();
-  var pop = el("div","emote-pop"+(mine ? " mine" : ""), "<div class=\"ep-in\">"+Art.icon(Art.EMOJI[emo], "ep-ic")+"<b>"+text+"</b></div>");
+  var pop = el("div","emote-pop"+(mine ? " mine" : ""), "<div class=\"ep-in\">"+(q.art ? Art.cheer(q.art, "ep-art") : Art.icon(Art.EMOJI[q.emo], "ep-ic"))+"<b>"+q.text+"</b></div>");
   pop.setAttribute("data-p", idx);
   host.appendChild(pop);
   var h = host.getBoundingClientRect(), r = at.getBoundingClientRect(), half = pop.offsetWidth/2+12;
@@ -6351,7 +6540,7 @@ function popNewEmotes(emotes){
     if(!e || e.n<=(emotesSeen.n[i]||0)) return;   // a board that comes in late carries an icon already shown
     emotesSeen.n[i] = e.n;
     if((first && serverNow()-e.n>6000) || !p || i===state.myIndex || muted.indexOf(logName(p)+": ")!==-1) return;
-    popEmote(i, QUICK_CHAT[e.i].emo, QUICK_CHAT[e.i].text);
+    popEmote(i, emoteAt(e.i));
   });
 }
 
@@ -6366,11 +6555,11 @@ function openEmojiPicker(){
   var rect = btn.getBoundingClientRect();
   var panel = el("div","emoji-picker-panel");
   panel.id = "emoji-picker-panel";
-  QUICK_CHAT.forEach(function(q){
-    var b = el("button","emoji-opt",q.emo+"<span>"+q.text+"</span>");
+  QUICK_CHAT.concat(cheerEmotes(activeCheer())).forEach(function(q){
+    var b = el("button","emoji-opt"+(q.art ? " own" : ""),(q.art ? Art.cheer(q.art) : q.emo)+"<span>"+q.text+"</span>");
     b.addEventListener("click", function(ev){
       ev.stopPropagation();
-      sendChatEmoji(q.emo+" "+q.text);
+      sendChatEmoji(q);
       closeEmojiPicker();
     });
     panel.appendChild(b);
@@ -7294,7 +7483,7 @@ function lastBuyText(v){
   if(!v) return "-";
   if(/^nick:/.test(v)) return "닉네임 변경 ("+fmtWhen(Number(v.split(":")[1]))+")";
   if(/^mail:/.test(v)) return "이벤트 보상 받기";
-  var p = v.split(":"), names = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"아바타" };
+  var p = v.split(":"), names = { pattern:"패턴", border:"테두리", theme:"테마", avatar:"아바타", cheer:"표현", set:"짝 세트" };
   return (names[p[0]]||p[0])+" 구매 ("+p.slice(1).join(":")+")";
 }
 
@@ -7776,8 +7965,10 @@ var COLLECTION_TABS = [
   { kind:"avatar", label:"아바타" },
   { kind:"pattern", label:"패턴" },
   { kind:"border", label:"테두리" },
+  { kind:"cheer", label:"표현" },
   { kind:"title", label:"칭호" },
-  { kind:"theme", label:"테마" }
+  { kind:"theme", label:"테마" },
+  { kind:"set", label:"세트" }
 ];
 var collectionActiveTab = "avatar";
 function collectionItemsFor(kind){
@@ -7801,6 +7992,12 @@ function collectionItemsFor(kind){
     // "칭호 없음" first: wear no title at all.
     return [{ id:"none", name:"칭호 없음", unlocked:true, preview:"<span class=\"achv-preview achv-title-chip title-none-chip\">칭호 없음</span>" }].concat(sortCollectionItems(titleItems, "title"));
   }
+  if(kind==="cheer"){
+    var cheerItems = CHEERS.map(function(c){
+      return { id:"cheer:"+c.id, cid:c.id, name:c.name, unlocked:isCheerUnlocked(c.id), preview:cheerPreviewHTML(c) };
+    });
+    return [{ id:"none", cid:"none", name:"표현 세트 없음", unlocked:true, preview:"<span class=\"achv-preview achv-title-chip title-none-chip\">없음</span>" }].concat(cheerItems);
+  }
   if(kind==="theme"){
     var themeItems = CARD_THEMES.map(function(t, i){
       return { id:t.id, idx:i, name:t.name, unlocked:isThemeOwned(t), preview:themeThumbHTML(t) };
@@ -7812,6 +8009,13 @@ function collectionItemsFor(kind){
     return { id:b.id, name:b.name, unlocked:isBorderUnlocked(b.id, straightUnlocks), preview:tag };
   });
   return sortCollectionItems(borderItems, "border");
+}
+function cheerPreviewHTML(c){ return "<span class=\"cheer-four\">"+cheerEmotes(c).map(function(q){ return Art.cheer(q.art); }).join("")+"</span>"; }
+// One part of a set (or this month's item) as it looks in its own tab.
+function partPreviewHTML(kind, p){
+  if(kind==="avatar") return "<span class=\"achv-preview\">"+avatarLive(avatarIconHTML(p))+"</span>";
+  if(kind==="pattern") return "<span class=\"card coll-card\">"+liveBackHTML(p)+"</span>";
+  return playerTagHTML({ avatar:avatarIconHTML(presetByName("avatar", collPartValue("avatar")) || CHARACTERS[0]), name:p.name, border:p.cls }, "compact coll-tag");
 }
 // Theme thumbnail: a miniature table — the skin, the floor with its frame, a hand row —
 // so a theme reads as "what my game looks like", not as a row of color swatches.
@@ -7874,6 +8078,7 @@ function collPartValue(kind){
   if(kind==="title"){ var tl = getActiveTitle(); return (tl && isTitleUnlocked(tl, straightUnlocks)) ? tl : null; }
   if(kind==="border"){ var bd = getActiveBorder(); return (bd && isBorderUnlocked(bd, straightUnlocks)) ? bd : "basic"; }
   if(kind==="pattern") return backPresetIndex;
+  if(kind==="cheer") return activeCheer() ? activeCheer().id : "none";
   return cardThemeIndex;
 }
 function renderCollectionStage(){
@@ -7887,16 +8092,19 @@ function renderCollectionStage(){
   });
   var trying = Object.keys(collTry).length>0;
   var themed = collectionActiveTab==="theme" || collTry.theme!==undefined;
+  var cheer = collectionActiveTab==="cheer" ? cheerById(collPartValue("cheer")) : null;
   stage.innerHTML = (themed ? themePreviewHTML(theme, parts) : "<div class=\"coll-stage-table "+theme.skin+"\">"+
-    "<div class=\"coll-stage-hero\">"+avatarLive(avatarIconHTML(ch))+"</div><div class=\"coll-stage-side\"><div class=\"coll-stage-floor\">"+cards+"<span class=\"card coll-card pt-target\">"+liveBackHTML(pattern)+"</span></div></div><div class=\"coll-stage-tag\">"+tag+"</div></div>")+
+    "<div class=\"coll-stage-hero\">"+avatarLive(avatarIconHTML(ch))+"</div><div class=\"coll-stage-side\">"+(cheer ? "<div class=\"cheer-stage\">"+cheerEmotes(cheer).map(function(q){ return "<span>"+Art.cheer(q.art)+"<b>"+q.text+"</b></span>"; }).join("")+"</div>"
+      : "<div class=\"coll-stage-floor\">"+cards+"<span class=\"card coll-card pt-target\">"+liveBackHTML(pattern)+"</span></div>")+"</div><div class=\"coll-stage-tag\">"+tag+"</div></div>")+
     "<div class=\"coll-stage-bar\">"+(trying ? "<span>👀 미리보기 중 · 보유하지 않은 아이템 포함</span><button class=\"btn coll-stage-reset\">되돌리기</button>"
       : "<span>아이템을 눌러 조합해 보세요</span>")+"</div>";
   var reset = stage.querySelector(".coll-stage-reset");
-  if(reset) reset.addEventListener("click", function(){ collTry = {}; sfxSelect(); renderCollectionScreen(); });
+  if(reset) reset.addEventListener("click", function(){ collTry = {}; setPicked = ""; sfxSelect(); renderCollectionScreen(); });
   fitNameTags(stage);
 }
 function collItemValue(kind, it){
   if(kind==="avatar") return it.name;
+  if(kind==="cheer") return it.cid;
   if(kind==="pattern" || kind==="theme") return it.idx;
   return it.id;
 }
@@ -7906,6 +8114,8 @@ function collectionItemDetailText(kind, name){
   if(mp && mp.mail) return mp.desc || "📮 이벤트 우편 보상";
   if(isEventItem(kind, name)) return "🎉 이벤트 한정";
   if(isMemberItem(kind, name)) return "👑 멤버십 전용";
+  if(mp && mp.month) return mp.month+"월의 아이템";
+  if(kind==="cheer") return mp ? "표현 4개 + 승리 이펙트" : "";
   if(isPaidItem(kind, name)) return COIN_PRICES[kind]+"코인";
   if(kind==="theme") return "기본 테마";
   if(isGrandMasterItem(kind, name)){
@@ -7969,7 +8179,13 @@ function renderCollectionScreen(){
   grid.className = "coll-grid tab-"+collectionActiveTab;
   grid.innerHTML = "";
   var tab = collectionActiveTab;
-  var items = collectionItemsFor(tab);
+  $("coll-cta").classList.add("hidden");
+  if(tab==="set"){ renderSetTab(grid); renderCollectionStage(); return; }
+  var items = collectionItemsFor(tab).filter(function(it){
+    // an item of the month is on the shelf in its month, and always for its owner
+    var p = presetByName(tab, it.name);
+    return it.unlocked || !p || !p.month || p.month===kstMonth();
+  });
   var revealed = [];
   function isTryingItem(it){
     return collTry[tab]!==undefined && collTry[tab]===collItemValue(tab, it);
@@ -7980,6 +8196,7 @@ function renderCollectionScreen(){
     if(tab==="border") return getActiveBorder()===it.id || (it.id==="basic" && !activeBorderCls());
     if(tab==="pattern") return backPresetIndex===it.idx;
     if(tab==="theme") return cardThemeIndex===it.idx;
+    if(tab==="cheer") return collPartValue("cheer")===it.cid && collTry.cheer===undefined;
     return getDefaultAvatarName()===it.name;
   }
   // Equipping only flips the equipped state in place. A full re-render reset the grid's
@@ -8013,10 +8230,11 @@ function renderCollectionScreen(){
   function sectionOf(it){
     if(it.unlocked) return "owned";
     if(isEventItem(tab, it.name)) return "event";
+    if((presetByName(tab, it.name) || {}).month) return "month";
     if(isPaidItem(tab, it.name) || isMemberItem(tab, it.name)) return "shop";
     return "goal";
   }
-  var SECTIONS = [["owned","보유"],["goal","도전해서 얻기"],["shop","상점 · 멤버십"],["event","🎉 이벤트 한정"]];
+  var SECTIONS = [["month","이달의 아이템"],["owned","보유"],["goal","도전해서 얻기"],["shop","상점 · 멤버십"],["event","🎉 이벤트 한정"]];
   SECTIONS.forEach(function(sec){
     var list = items.filter(function(it){ return sectionOf(it)===sec[0]; });
     if(!list.length) return;
@@ -8037,7 +8255,7 @@ function renderCollectionScreen(){
   function addCard(it){
     var isEquipped = isEquippedItem(it);
 
-    var card = el("div","coll-item"+(it.unlocked?"":" locked")+(sectionOf(it)==="shop" ? " shop" : "")+(isEquipped?" equipped":"")+(isTryingItem(it)?" trying":""));
+    var card = el("div","coll-item"+(it.unlocked?"":" locked")+(/shop|month/.test(sectionOf(it)) ? " shop" : "")+(isEquipped?" equipped":"")+(isTryingItem(it)?" trying":""));
     var itemMilestone = findMilestoneByLabel(tab, it.name);
     if(it.unlocked && itemMilestone && newIds.indexOf(itemMilestone.id)!==-1){
       card.classList.add("just-unlocked");
@@ -8074,6 +8292,7 @@ function renderCollectionScreen(){
         sfxSelect();
         refreshEquipped();
         if(tab==="pattern") previewPatternHit(it.idx);
+        if(tab==="cheer") playCheerWin(document.querySelector("#coll-stage .coll-stage-table"), it.cid);
       });
     }
     // Owned items equip on tap; the lock corner and the ✓ badge carry the state.
@@ -8084,6 +8303,7 @@ function renderCollectionScreen(){
         sfxSelect();
         refreshEquipped();
         if(tab==="pattern") previewPatternHit(it.idx);
+        if(tab==="cheer") playCheerWin(document.querySelector("#coll-stage .coll-stage-table"), it.cid);
         if(tipText) showCollTip(card, tipText, 1600);
       });
     }
@@ -8098,6 +8318,90 @@ function renderCollectionScreen(){
   if(revealed.length) saveNewUnlocks(newIds.filter(function(id){ return revealed.indexOf(id)===-1; }));
   refreshBuy();
   renderCollectionStage();
+}
+
+/* ---------------- 세트 tab: the item of the month and the pair sets ---------------- */
+var setPicked = "";   // the set or month item that is tried on
+function tryParts(parts){
+  // put on when all of them can be used, only shown otherwise
+  var open = parts.every(function(s){ return s.kind==="avatar" ? isAvatarUnlocked(s.name, straightUnlocks) : s.kind==="pattern" ? isPatternUnlocked(s.id, straightUnlocks) : isBorderUnlocked(s.id, straightUnlocks); });
+  parts.forEach(function(s){
+    if(open) wearItem(s.kind, { id:s.id, idx:s.idx, name:s.name });
+    else collTry[s.kind] = s.kind==="avatar" ? s.name : s.kind==="pattern" ? s.idx : s.id;
+  });
+}
+function setMissing(id){ return setParts(id).filter(function(s){ return !ownsItem(s.kind, id); }).length; }
+function setIsMember(id){ return setParts(id).some(function(s){ return s.p.member; }); }
+function openBuySetModal(id, onDone){
+  var w = account && account.wallet, left = setMissing(id), price = SET_PRICES[left], parts = setParts(id);
+  if(!w || !left) return;
+  var enough = w.coins >= price, full = left*COIN_PRICES.avatar;
+  coinModal(parts[0].name+"<div class=\"buy-kind\">짝 세트</div>",
+    "<div class=\"coin-buy-preview set-row\">"+parts.map(function(s){ return "<span class=\"set-part set-"+s.kind+(ownsItem(s.kind, id) ? " have" : "")+"\">"+partPreviewHTML(s.kind, s.p)+"</span>"; }).join("")+"</div>"+
+    "<div class=\"buy-price\">"+(price<full ? "<s>"+full+"</s>" : "")+COIN_SVG+price+"<span>(영구)</span></div>"+
+    (left<3 ? "<p class=\"buy-have\">보유하지 않은 "+left+"개만 구매해요</p>" : "")+
+    (enough ? "<p class=\"buy-have\">보유 <b>"+w.coins.toLocaleString()+"</b> → 구매 후 <b>"+(w.coins-price).toLocaleString()+"</b></p>"
+            : "<p class=\"buy-have lack\">보유 "+w.coins.toLocaleString()+" · "+(price-w.coins).toLocaleString()+"코인 부족해요</p>"+(coinStore ? "" : "<p class=\"buy-have\">"+COIN_EARN_NOTE+"</p>")),
+    (enough ? [{ label:"🛍️ "+price+"코인으로 구매", primary:true,
+       onClick:function(btn){ walletAction(btn, function(){ return buySetWithCoins(id); }, function(bought){
+         coinToast(bought ? "🛍️ <b>"+parts[0].name+"</b> 세트 구매 완료!" : "이미 보유한 아이템이에요");
+         tryParts(parts);
+         if(onDone) onDone();
+       }); } }] : chargeActions("💳 코인 충전하기", function(){ openBuySetModal(id, onDone); }))
+    .concat([{ label:"👑 멤버십이면 무료로 사용", onClick:function(){ openMembershipModal(function(){ openBuySetModal(id, onDone); }); } }, { label:"닫기" }]));
+  var box = document.querySelector(".coin-modal");
+  if(box){ box.classList.add("buy-modal"); fitNameTags(box); }
+}
+function renderSetTab(grid){
+  var now = kstMonth(), months = monthlyItems(), cur = months.filter(function(m){ return m.month===now; })[0];
+  function pill(card, html, fn){
+    var b = el("button","price-pill", html);
+    b.addEventListener("click", function(e){ e.stopPropagation(); hideCollTip(); sfxSelect(); fn(); });
+    card.appendChild(b);
+  }
+  function pick(card, key, parts){
+    card.addEventListener("click", function(){
+      collTry = {}; setPicked = key; sfxSelect(); tryParts(parts);
+      Array.prototype.forEach.call(grid.querySelectorAll(".trying"), function(c){ c.classList.remove("trying"); });
+      card.classList.add("trying");
+      renderCollectionStage();
+      var pt = parts.filter(function(s){ return s.kind==="pattern"; })[0];
+      if(pt) previewPatternHit(pt.idx);
+    });
+  }
+  function buyMonth(m){
+    openBuyItemModal(m.kind, { id:m.kind+":"+m.id, idx:m.idx, name:m.name, preview:partPreviewHTML(m.kind, m.p) }, renderCollectionScreen);
+  }
+  if(cur){
+    var mine = ownsItem(cur.kind, cur.id);
+    grid.appendChild(el("div","coll-section","이달의 아이템 <span>"+daysLeftInMonth()+"일 남음</span>"));
+    var hero = el("div","coll-item month-card shop"+(mine ? "" : " locked")+(setPicked===cur.id ? " trying" : ""),
+      "<b class=\"month-tag\">"+cur.month+"월</b><div class=\"coll-item-preview set-part set-"+cur.kind+"\">"+partPreviewHTML(cur.kind, cur.p)+"</div>"+
+      "<div class=\"month-say\"><p class=\"coll-item-name\">"+cur.name+"</p><p>"+{ avatar:"아바타", pattern:"패턴", border:"테두리" }[cur.kind]+" · 내년 "+cur.month+"월에 다시 판매</p></div>");
+    if(mine) hero.appendChild(el("em","set-have","보유")); else if(account) pill(hero, COIN_SVG+COIN_PRICES[cur.kind], function(){ buyMonth(cur); });
+    pick(hero, cur.id, [cur]);
+    grid.appendChild(hero); collSeen.observe(hero);
+  }
+  var strip = el("div","month-strip");
+  months.forEach(function(m){
+    var t = el("div","month-tile set-"+m.kind+(m.month===now ? " now" : "")+(ownsItem(m.kind, m.id) ? " have" : ""), "<b>"+m.month+"월</b><span class=\"set-part set-"+m.kind+"\">"+partPreviewHTML(m.kind, m.p)+"</span>");
+    pick(t, m.id, [m]);
+    strip.appendChild(t); collSeen.observe(t);
+  });
+  grid.appendChild(strip);
+  setTimeout(function(){ var n = strip.querySelector(".now"); if(n) strip.scrollLeft = n.offsetLeft-strip.offsetLeft-strip.clientWidth/2+n.offsetWidth/2; }, 0);
+  grid.appendChild(el("div","coll-section","짝 세트 <span>"+PAIR_SETS.length+"</span>"));
+  PAIR_SETS.forEach(function(id){
+    var parts = setParts(id), left = setMissing(id), member = setIsMember(id);
+    var card = el("div","coll-item set-card shop"+(left && !hasMembership() ? " locked" : "")+(setPicked==="set:"+id ? " trying" : ""),
+      "<p class=\"coll-item-name\">"+parts[0].name+"</p><div class=\"coll-item-preview set-row\">"+parts.map(function(s){ return "<span class=\"set-part set-"+s.kind+(ownsItem(s.kind, id) ? " have" : "")+"\">"+partPreviewHTML(s.kind, s.p)+"</span>"; }).join("")+"</div>");
+    if(member){ if(hasMembership()) card.appendChild(el("em","set-have","사용 가능")); else if(account) pill(card, "👑 멤버십", openMembershipModal); }
+    else if(!left) card.appendChild(el("em","set-have","보유"));
+    else if(account) pill(card, (left>1 ? "<s>"+left*COIN_PRICES.avatar+"</s>" : "")+COIN_SVG+SET_PRICES[left], function(){ openBuySetModal(id, renderCollectionScreen); });
+    pick(card, "set:"+id, parts);
+    grid.appendChild(card); collSeen.observe(card);
+  });
+  fitNameTags(grid);
 }
 
 var TUTORIAL_SLIDES = [
@@ -8589,7 +8893,7 @@ $("collection-btn").addEventListener("click", function(){
   var newIds = loadNewUnlocks();
   var firstNew = newIds.length ? findMilestoneById(newIds[0]) : null;
   collectionActiveTab = firstNew ? firstNew.kind : "avatar";
-  collTry = {};
+  collTry = {}; setPicked = "";
   renderCollectionScreen();
   switchScreen("collection");
   if(newIds.length) announceNewUnlocks(newIds);
