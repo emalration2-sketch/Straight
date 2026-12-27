@@ -1,0 +1,145 @@
+/* Motion of the card patterns of bundle b (art/pattern-fx-b.js). Rules of art/pattern-fx.css: only transform
+   and opacity move, the still card is whole, every round moves early and then rests.
+   Resting (reduced motion, low power, idle, off screen) is ruled for every element in ui.css. */
+
+.pb-beat{transform-origin:50% 62%;animation:pbBeat 3.8s ease-in-out infinite;}
+.pb-beat.big{animation-name:pbBeatBig;}
+@keyframes pbBeat{0%,4%{transform:none}9%{transform:scale(1.16)}14%{transform:none}19%{transform:scale(1.24)}30%,100%{transform:none}}
+@keyframes pbBeatBig{0%,3%{transform:none}5%{transform:scale(.92)}9%{transform:scale(1.2)}14%{transform:scale(.97)}19%{transform:scale(1.26)}27%{transform:scale(.97)}32%,100%{transform:none}}
+
+.pb-jaw{animation:pbJaw 4.4s ease-in-out infinite;}
+.pb-jaw.low{animation-name:pbJawLow;}
+@keyframes pbJaw{0%,4%{transform:none}8%{transform:translateY(-4%)}12%,14%{transform:translateY(13%)}19%{transform:translateY(-1%)}24%,34%{transform:translateY(13%)}26%,30%{transform:translateY(11%)}28%,32%{transform:translateY(14%)}42%{transform:translateY(-3%)}48%,100%{transform:none}}
+@keyframes pbJawLow{0%,4%{transform:none}8%{transform:translateY(3%)}12%,14%{transform:translateY(-10.5%)}19%{transform:translateY(1%)}24%,34%{transform:translateY(-10.5%)}42%{transform:translateY(2%)}48%,100%{transform:none}}
+
+.pt-slit.pb-wipe{--m:-22%;animation:pbWipe 5s linear infinite;}
+.pt-slit.pb-wipe svg{--m:39.7%;animation:pbWipeIn 5s linear infinite;}
+@keyframes pbWipe{0%,6%{opacity:1;transform:translateX(var(--a)) rotate(16deg);animation-timing-function:ease-out}18%,40%{opacity:1;transform:translateX(var(--m)) rotate(16deg);animation-timing-function:ease-in}52%{opacity:1;transform:translateX(var(--b)) rotate(16deg)}52.1%,100%{opacity:0;transform:translateX(var(--b)) rotate(16deg)}}
+@keyframes pbWipeIn{0%,6%{transform:rotate(-16deg) translateX(var(--a));animation-timing-function:ease-out}18%,40%{transform:rotate(-16deg) translateX(var(--m));animation-timing-function:ease-in}52%,100%{transform:rotate(-16deg) translateX(var(--b))}}
+.pb-look{animation:pbLook 5s ease-in-out infinite;}
+@keyframes pbLook{0%,4%{transform:none}9%,14%{transform:translate(-15%,6%)}20%,24%{transform:translate(0,-15%)}30%,36%{transform:translate(15%,4%)}43%{transform:translate(2%,15%)}50%,100%{transform:none}}
+
+.pb-roll{animation:pbRoll 4.8s linear infinite;}
+.pb-roll .pb-spin{animation:pbSpin 4.8s linear infinite;}
+@keyframes pbRoll{0%,4%{transform:none}8%{transform:translateX(-6%);animation-timing-function:ease-in}22%{opacity:1;transform:translateX(112%)}22.1%{opacity:0;transform:translateX(112%)}22.2%{opacity:0;transform:translateX(-112%)}22.3%{opacity:1;transform:translateX(-112%);animation-timing-function:ease-out}38%{transform:translateX(5%)}43%{transform:translateX(-2%)}47%,100%{opacity:1;transform:none}}
+@keyframes pbSpin{0%,4%{transform:none}8%{transform:rotate(-14deg);animation-timing-function:ease-in}22%{transform:rotate(270deg)}22.3%{transform:rotate(90deg);animation-timing-function:ease-out}38%{transform:rotate(372deg)}43%{transform:rotate(355deg)}47%,100%{transform:rotate(360deg)}}
+.pb-froth{transform-origin:50% 100%;animation:pbFroth 4.8s ease-in-out infinite;}
+@keyframes pbFroth{0%,8%{transform:none}16%{transform:scale(1.03,.94)}24%{transform:scale(.99,1.03)}33%{transform:scale(1.03,.95)}42%,100%{transform:none}}
+
+.pb-note{transform-origin:40% 96%;animation:pbNote 4.2s linear infinite;}
+.pb-note.late{animation-delay:.42s;}
+@keyframes pbNote{0%,4%{transform:none}7%{transform:scale(1.12,.84);animation-timing-function:cubic-bezier(.1,.7,.5,1)}13%{transform:translateY(-15%) rotate(7deg) scale(.96,1.05);animation-timing-function:cubic-bezier(.5,0,.9,.6)}19%{transform:scale(1.12,.86);animation-timing-function:cubic-bezier(.1,.7,.5,1)}25%{transform:translateY(-12%) rotate(-7deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}31%{transform:scale(1.08,.9)}35%{transform:scale(.98,1.03)}39%,100%{transform:none}}
+
+.pb-jelly{transform-origin:50% 62%;animation:pbJelly 4.4s ease-in-out infinite;}
+.pb-jelly.soft{transform-origin:50% 50%;animation-name:pbJellySoft;}
+@keyframes pbJelly{0%,4%{transform:none}8%{transform:scale(1.26,.76)}13%{transform:scale(.82,1.2)}18%{transform:scale(1.18,.84)}23%{transform:scale(.9,1.12)}28%{transform:scale(1.09,.92)}33%{transform:scale(.96,1.04)}38%,100%{transform:none}}
+@keyframes pbJellySoft{0%,6%{transform:none}11%{transform:scale(1.06,.95)}17%{transform:scale(.95,1.04)}23%{transform:scale(1.04,.97)}29%{transform:scale(.98,1.02)}36%,100%{transform:none}}
+
+.pb-drip{animation:pbDrip 4.8s ease-in-out infinite;}
+.pb-drip.late{animation-delay:.5s;animation-name:pbDripB;}
+@keyframes pbDrip{0%,3%{transform:none}8%{transform:translateY(-6%)}26%,30%{transform:translateY(18%)}40%{transform:translateY(-3%)}47%,100%{transform:none}}
+@keyframes pbDripB{0%,3%{transform:none}8%{transform:translateY(-4%)}24%,28%{transform:translateY(19%)}38%{transform:translateY(-2%)}45%,100%{transform:none}}
+
+.pb-swing{transform-origin:50% 0;animation:pbSwing 4.6s ease-in-out infinite;}
+@keyframes pbSwing{0%,4%{transform:none}10%{transform:rotate(20deg)}18%{transform:rotate(-17deg)}26%{transform:rotate(12deg)}34%{transform:rotate(-7deg)}42%{transform:rotate(3deg)}48%,100%{transform:none}}
+
+.pb-tip{inset:0;transform-origin:50% 100%;animation:pbTip 4.8s ease-in-out infinite;}
+.pb-butter{animation:pbButter 4.8s ease-in-out infinite;}
+@keyframes pbTip{0%,4%{transform:none}12%,18%{transform:rotate(11deg)}30%,37%{transform:rotate(-11deg)}47%{transform:rotate(2deg)}52%,100%{transform:none}}
+@keyframes pbButter{0%,7%{transform:none}19%,24%{transform:translate(19%,3%) rotate(4deg)}38%,43%{transform:translate(-21%,3%) rotate(-5deg)}53%{transform:translate(2%,0)}57%,100%{transform:none}}
+
+.pb-fan{transform-origin:50% 117.5%;animation:pbFan 4.8s ease-in-out infinite;--a:1;}
+.pb-fan.left{--a:-1;}
+@keyframes pbFan{0%,4%{transform:none}11%,14%{transform:rotate(calc(var(--a)*-19deg))}23%{transform:rotate(calc(var(--a)*15deg))}30%{transform:rotate(calc(var(--a)*-5deg))}36%,100%{transform:none}}
+
+.pb-sand{animation:pbSand 5s ease-in-out infinite;}
+.pb-sand.near{animation-duration:5s;animation-name:pbSandNear;}
+@keyframes pbSand{0%,4%{transform:none}48%{transform:translateX(-125.49%)}48.1%,100%{transform:none}}
+@keyframes pbSandNear{0%,2%{transform:none}40%{transform:translateX(-125.49%)}40.1%,100%{transform:none}}
+.pb-walk{transform-origin:60% 90%;animation:pbWalk 5s ease-in-out infinite;}
+@keyframes pbWalk{0%,4%{transform:none}10%{transform:translateY(-4%) rotate(-5deg)}16%{transform:rotate(3deg)}22%{transform:translateY(-4%) rotate(-5deg)}28%{transform:rotate(3deg)}34%{transform:translateY(-4%) rotate(-5deg)}40%{transform:rotate(3deg)}48%,100%{transform:none}}
+
+.pb-moon{animation:pbMoon 5s ease-in-out infinite;}
+@keyframes pbMoon{0%,3%{transform:none}15%,18%{transform:translateY(62%)}33%{transform:translateY(-5%)}39%{transform:translateY(2%)}44%,100%{transform:none}}
+.pb-cake{transform-origin:50% 90%;animation:pbCake 5s linear infinite;}
+.pb-cake.late{animation-delay:.18s;}
+@keyframes pbCake{0%,28%{transform:none}31%{transform:scale(1.14,.78);animation-timing-function:cubic-bezier(.1,.7,.5,1)}37%{transform:translateY(-95%) rotate(-16deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}43%{transform:scale(1.16,.76);animation-timing-function:cubic-bezier(.1,.7,.5,1)}48%{transform:translateY(-55%) rotate(12deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}53%{transform:scale(1.1,.85)}57%{transform:scale(.97,1.05)}61%,100%{transform:none}}
+
+.pb-dangle{inset:0;transform-origin:50% 6%;animation:pbDangle 4.8s ease-in-out infinite;}
+@keyframes pbDangle{0%,3%{transform:none}10%{transform:rotate(15deg)}19%{transform:rotate(-13deg)}28%{transform:rotate(10deg)}37%{transform:rotate(-6deg)}45%{transform:rotate(3deg)}52%,100%{transform:none}}
+.pb-peep{animation:pbPeep 4.8s ease-in-out infinite;}
+.pb-peep.late{animation-delay:.2s;}
+@keyframes pbPeep{0%,5%{transform:none}11%{transform:translateY(12%)}18%{transform:translateY(-7%)}23%{transform:translateY(11%)}31%{transform:translateY(-7%)}36%{transform:translateY(3%)}42%,100%{transform:none}}
+
+/* ---------- marks ---------- */
+/* a piece that is thrown up later than the start: unseen until then */
+.pb-burst{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:pbBurst .56s linear both;}
+@keyframes pbBurst{0%{opacity:0;transform:scale(.2)}1%{opacity:1;transform:scale(.3);animation-timing-function:cubic-bezier(.1,.7,.4,1)}50%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r));animation-timing-function:cubic-bezier(.5,0,.8,.6)}80%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.12),calc(var(--y) + 90%)) rotate(calc(var(--r)*2))}}
+
+.pb-swell{opacity:0;transform-origin:50% 56%;animation:pbSwell .34s linear both;}
+@keyframes pbSwell{0%{opacity:1;transform:scale(.3)}40%{opacity:1;transform:scale(1.02)}60%{opacity:1;transform:scale(.92)}99%{opacity:1;transform:scale(1.24)}100%{opacity:0;transform:scale(1.24)}}
+.pb-half{opacity:0;animation:pbHalf 1.08s linear both;}
+@keyframes pbHalf{0%,31%{opacity:0;transform:scale(1.2)}31.1%{opacity:1;transform:scale(1.2);animation-timing-function:cubic-bezier(.1,.8,.4,1)}58%{opacity:1;transform:translate(var(--x),-6%) rotate(var(--r));animation-timing-function:ease-in}76%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.2),34%) rotate(calc(var(--r)*1.7)) scale(.9)}}
+
+.pb-bite{animation:pbBite 1.05s linear both;--y:-1;}
+.pb-bite.low{--y:1;}
+@keyframes pbBite{0%{opacity:0;transform:translateY(calc(var(--y)*50%)) scale(.7)}10%{opacity:1;transform:translateY(calc(var(--y)*42%))}20%{transform:translateY(calc(var(--y)*46%));animation-timing-function:ease-in}30%{transform:translateY(calc(var(--y)*-6%))}35%{transform:translateY(calc(var(--y)*-1%)) rotate(-3deg)}43%{transform:translateY(calc(var(--y)*-5%)) rotate(4deg)}51%{transform:translateY(calc(var(--y)*-5%)) rotate(-4deg)}59%{transform:translateY(calc(var(--y)*-5%)) rotate(3deg)}68%{opacity:1;transform:translateY(calc(var(--y)*-5%))}86%{opacity:1;transform:translateY(calc(var(--y)*36%))}100%{opacity:0;transform:translateY(calc(var(--y)*52%)) scale(.8)}}
+
+.pb-lick{transform:rotate(-52deg);transform-origin:0 50%;}
+.pb-lick > span{inset:0;overflow:hidden;}
+.pb-lick > span svg{transform:translateX(-100%);animation:pbLick 1.05s linear both;}
+@keyframes pbLick{0%,14%{transform:translateX(-100%)}26%{transform:none}31%{transform:translateX(-5%)}36%{transform:none;animation-timing-function:ease-in}50%,100%{transform:translateX(-100%)}}
+.pb-prey{opacity:0;animation:pbPrey 1.05s linear both;}
+@keyframes pbPrey{0%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:rotate(38deg) scale(1.1)}14%{transform:rotate(66deg)}20%{transform:rotate(40deg)}26%{transform:rotate(52deg) scale(.8)}31%{transform:translateX(-18%) rotate(52deg)}36%{opacity:1;transform:rotate(52deg);animation-timing-function:ease-in}49%{opacity:1;transform:translateX(-300%) rotate(52deg) scale(.8)}50%,100%{opacity:0;transform:translateX(-300%)}}
+.pb-gulp{transform-origin:40% 92%;animation:pbGulp 1.05s linear both;}
+@keyframes pbGulp{0%{transform:translateY(20%) scale(.2)}9%{transform:scale(1.12)}14%{transform:scale(1.04,.94)}20%,46%{transform:none}53%{transform:scale(1.2,.88)}62%{transform:scale(.92,1.12)}70%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(24%) scale(.6)}}
+
+.pb-stamp{animation:pbStamp 1.12s linear both;}
+@keyframes pbStamp{0%{opacity:0;transform:scale(1.7) rotate(-20deg)}10%{opacity:1;transform:scale(.94)}16%{transform:scale(1.05)}22%,74%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+
+.pb-sing{animation:pbSing 1.05s linear both;}
+@keyframes pbSing{0%{transform:scale(.2)}12%{transform:scale(1.25) rotate(-8deg)}20%{transform:scale(.95,.82)}32%{transform:translateY(-16%) rotate(9deg)}43%{transform:scale(1.08,.86)}55%{transform:translateY(-12%) rotate(-9deg)}66%{transform:scale(1.05,.9)}74%,80%{opacity:1;transform:none}100%{opacity:0;transform:scale(.6)}}
+
+.pb-shell{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:pbShell 1.1s linear both;}
+@keyframes pbShell{0%{opacity:0;transform:translateY(-70%) rotate(-16deg);animation-timing-function:ease-in}4%{opacity:1}16%{transform:scale(1.12,.86)}21%{transform:scale(.96,1.06)}26%{transform:rotate(5deg)}31%{transform:rotate(-4deg);animation-timing-function:cubic-bezier(.1,.8,.4,1)}52%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r));animation-timing-function:ease-in}74%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.25),calc(var(--y) + 26%)) rotate(calc(var(--r)*1.5))}}
+.pb-splat{animation:pbSplat 1.1s linear both;}
+@keyframes pbSplat{0%,29%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(.3)}41%{transform:scale(1.42,1.2)}48%{transform:scale(1.16,1.36)}55%{transform:scale(1.32,1.2)}62%,80%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.25)}}
+
+.pb-strand{transform-origin:50% 100%;animation:pbStrand 1.15s linear both;}
+@keyframes pbStrand{0%,8%{transform:scaleY(0)}38%{transform:scaleY(1)}44%{transform:scaleY(.94)}50%,56%{opacity:1;transform:scaleY(1)}66%{opacity:1;transform:scaleY(.06)}66.1%,100%{opacity:0;transform:scaleY(.06)}}
+.pb-lie{animation:pbLie 1.15s linear both;}
+@keyframes pbLie{0%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:scale(1.08,1.2)}14%,64%{transform:none}70%{transform:scale(1.03,1.2)}76%,82%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+.pb-pull{animation:pbPull 1.15s linear both;}
+@keyframes pbPull{0%{opacity:0;transform:translateY(256%) scale(.4)}8%{opacity:1;transform:translateY(256%)}38%{transform:none}44%{transform:translateY(16%)}50%,58%{opacity:1;transform:none}66%{transform:translateY(-34%)}74%{opacity:1;transform:translateY(-20%)}92%,100%{opacity:0;transform:translateY(-16%)}}
+
+.pb-web{animation:pbWeb 1.05s linear both;}
+@keyframes pbWeb{0%{opacity:1;transform:scale(.05) rotate(-40deg)}18%{transform:scale(1.12) rotate(4deg)}26%{transform:scale(.95)}34%{transform:scale(1.02)}42%{transform:none}48%{transform:scale(1.06)}56%{transform:scale(.97)}64%,78%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.06)}}
+.pb-caught{animation:pbCaught 1.05s linear both;}
+@keyframes pbCaught{0%,22%{opacity:0;transform:translateY(-130%) rotate(-30deg);animation-timing-function:ease-in}23%{opacity:1}42%{transform:none}48%{transform:translateY(12%) scale(1.08,.9)}56%{transform:translateY(-6%) rotate(6deg)}64%,78%{opacity:1;transform:none}100%{opacity:0;transform:scale(.7)}}
+
+.pb-pop{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:pbPop 1.08s linear both;}
+@keyframes pbPop{0%{opacity:0;transform:translateY(20%)}10%{opacity:1;transform:translateY(14%)}18%{transform:translateY(24%);animation-timing-function:cubic-bezier(.1,.7,.4,1)}48%{transform:translate(var(--x),var(--y)) rotate(var(--r));animation-timing-function:cubic-bezier(.5,0,.8,.6)}82%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.7),60%) rotate(calc(var(--r)*3.4))}}
+.pb-toaster{transform-origin:50% 100%;animation:pbToaster 1.1s linear both;}
+@keyframes pbToaster{0%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:scale(1.1)}13%{transform:none}19%{transform:scale(1.08,.82)}25%{transform:translateY(-14%) scale(.96,1.1)}35%{transform:scale(1.06,.9)}42%,78%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
+
+.pb-ray{transform:rotate(var(--r));transform-origin:50% 93%;animation:pbRay 1.15s linear both;}
+@keyframes pbRay{0%{opacity:0;transform:scale(.2)}8%{opacity:1;transform:scale(1.05)}14%{transform:scale(1)}28%{transform:rotate(calc(var(--r)*1.14))}36%{transform:rotate(calc(var(--r)*.95))}43%,72%{opacity:1;transform:rotate(var(--r))}84%{opacity:1;transform:rotate(calc(var(--r)*.1))}96%,100%{opacity:0;transform:scale(.5)}}
+.pb-late{animation:pbLeaf .98s linear both;}
+@keyframes pbLeaf{0%{opacity:0;transform:scale(.2);animation-timing-function:ease-out}1%{opacity:1}24%{transform:translate(calc(var(--x)*.8),calc(var(--y) - 60%)) rotate(calc(var(--r)*.6));animation-timing-function:ease-in-out}48%{transform:translate(calc(var(--x)*1.2),calc(var(--y) - 10%)) rotate(calc(var(--r)*1.1));animation-timing-function:ease-in-out}74%{opacity:1;transform:translate(calc(var(--x)*.9),calc(var(--y) + 40%)) rotate(calc(var(--r)*.6))}100%{opacity:0;transform:translate(calc(var(--x)*1.2),calc(var(--y) + 100%)) rotate(calc(var(--r)*1.3))}}
+
+.pb-whirl{transform-origin:50% 100%;animation:pbWhirl 1.12s linear both;}
+@keyframes pbWhirl{0%{opacity:0;transform:translateX(-30%) scale(.2)}12%{opacity:1;transform:translateX(-22%) rotate(12deg) scale(1.06)}24%{transform:translateX(-10%) rotate(-12deg)}36%{transform:translateX(4%) rotate(11deg)}48%{transform:translateX(12%) rotate(-11deg)}60%{transform:translateX(4%) rotate(9deg)}72%{opacity:1;transform:rotate(-7deg)}100%{opacity:0;transform:translateX(26%) rotate(8deg) scale(.5,.8)}}
+.pb-dust{animation:pbDust 1.12s linear both;--a:-1;}
+.pb-dust.other{--a:1;}
+@keyframes pbDust{0%{opacity:0;transform:scale(.2)}14%{opacity:1;transform:translateX(calc(var(--a)*10%)) scale(1.15)}40%{transform:translateX(calc(var(--a)*26%)) scale(.95)}70%{opacity:1;transform:translateX(calc(var(--a)*36%)) scale(1.05)}100%{opacity:0;transform:translateX(calc(var(--a)*60%)) scale(.6)}}
+
+.pb-moonup{animation:pbMoonup 1.15s linear both;}
+@keyframes pbMoonup{0%{opacity:0;transform:translateY(46%) scale(.3)}10%{opacity:1}22%{transform:translateY(-10%) scale(1.08)}31%{transform:translateY(3%) scale(.98)}39%,76%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8%) scale(.94)}}
+
+.pb-burst2{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:pbBurstUp .9s linear both;}
+@keyframes pbBurstUp{0%{opacity:0;transform:translateY(60%) scale(.4)}1%{opacity:1;transform:translateY(60%) scale(.4);animation-timing-function:cubic-bezier(.1,.7,.4,1)}40%{opacity:1;transform:translate(calc(var(--x)*.8),var(--y)) rotate(var(--r));animation-timing-function:cubic-bezier(.5,0,.8,.6)}80%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.2),calc(var(--y) + 260%)) rotate(calc(var(--r)*2.6))}}
+.pb-shake{transform:scale(1.25);transform-origin:50% 100%;animation:pbShake 1.15s linear both;}
+@keyframes pbShake{0%{opacity:0;transform:scale(.3)}8%{opacity:1;transform:scale(1.38)}14%{transform:scale(1.35,1.02)}20%{transform:scale(1.15,1.42)}28%{transform:scale(1.25) rotate(-12deg)}37%{transform:scale(1.25) rotate(11deg)}46%{transform:scale(1.25) rotate(-8deg)}55%{transform:scale(1.25) rotate(5deg)}63%,80%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(.8)}}
+
+/* coarse screens: see the end of art/pattern-fx.css */
+@media (max-resolution:1.9dppx){.pt-live [class*="pb-"]{will-change:transform;}}
