@@ -96,11 +96,26 @@ window.Art = (function(){
   function sticker(name, cls, style){ return "<svg class=\"stk"+(cls ? " "+cls : "")+"\""+(style ? " style=\""+style+"\"" : "")+" aria-hidden=\"true\"><use href=\"#b-"+name+"\"/></svg>"; }
   // The title lettering, five steps climbing like a straight. plate: on a yellow plate, no white rim.
   function logo(plate){
+    if(typeof I18N!=="undefined" && I18N.lang!=="ko") return logoLatin(plate);
     function layer(c, w){ return "<g fill=\""+c+"\" stroke=\""+c+"\" stroke-linejoin=\"round\">"+use("logo","stroke-width=\""+(10.5+w)+"\"")+use("logo-x","stroke-width=\""+w+"\"")+"</g>"; }
     var top = use("logo","stroke=\""+INK+"\" stroke-width=\"10.5\" stroke-linejoin=\"miter\"");
     return "<svg class=\"logo\" viewBox=\"-14 -62 386 138\" stroke-linecap=\"square\" role=\"img\" aria-label=\"스트레이트!\">"+
       (plate ? top+use("logo-x","fill=\"#FF3B30\" stroke=\""+INK+"\" stroke-width=\"7\" paint-order=\"stroke\" stroke-linejoin=\"round\"")
              : "<g transform=\"translate(4 4)\">"+layer(INK,16)+"</g>"+layer(INK,16)+layer("#fff",12)+top+use("logo-x","fill=\"#FF3B30\""))+"</svg>";
+  }
+
+  // Outside Korean the name is written STRAIGHT!, in the same layers and with the same hop.
+  function logoLatin(plate){
+    var L = [["S",-4,4,-4],["T",37,-4,3],["R",74.5,3,-3],["A",119,-3,2],["I",168.5,4,-3],["G",201,-3,3],["H",247.5,4,-2],["T",296,-3,3],["!",334,-9,8]];
+    function put(set, attr){
+      return "<g "+attr+">"+L.map(function(l, i){
+        return (set==="x")===(i===8) || set==="all" ? "<text x=\""+l[1]+"\" y=\""+(33+l[2])+"\" transform=\"rotate("+l[3]+" "+(l[1]+20)+" 10)\">"+l[0]+"</text>" : "";
+      }).join("")+"</g>";
+    }
+    function layer(c, w){ return put("all", "fill=\""+c+"\" stroke=\""+c+"\" stroke-width=\""+w+"\" stroke-linejoin=\"round\""); }
+    return "<svg class=\"logo\" viewBox=\"-14 -62 386 138\" font-family=\"'Lilita One',sans-serif\" font-size=\"74\" role=\"img\" aria-label=\"STRAIGHT!\">"+
+      (plate ? put("w", "fill=\""+INK+"\"")+put("x", "fill=\"#FF3B30\" stroke=\""+INK+"\" stroke-width=\"7\" paint-order=\"stroke\" stroke-linejoin=\"round\"")
+             : "<g transform=\"translate(4 4)\">"+layer(INK,17)+"</g>"+layer(INK,17)+layer("#fff",11)+put("w", "fill=\""+INK+"\"")+put("x", "fill=\"#FF3B30\""))+"</svg>";
   }
 
   // Emoji in the code are short names for our own icons: phones draw emoji differently, so every

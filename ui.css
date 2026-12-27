@@ -643,6 +643,8 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .coin-buy-preview.set-row{gap:12px;}
 .coin-buy-preview.set-row .achv-preview{width:88px;height:88px;}
 .coin-buy-preview.set-row .card.coll-card{width:60px;height:83px;}
+html:not([lang=ko]) .title-sub{display:none;}
+.lang-row .nickname-input{width:auto;text-align:left;}
 .set-card{min-height:0;gap:8px;padding:10px 12px;}
 .set-card .coll-item-name,.month-card .coll-item-name{font-size:16px;}
 .set-card .price-pill,.set-card .set-have{position:absolute;right:12px;top:9px;}
