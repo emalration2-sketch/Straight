@@ -1,6 +1,7 @@
 // Eight themes: one CSS class of variables each, plus a menu and a play background.
 // node tools/art/themes.mjs  → art/themes.css, art/bg/<id>-menu.svg, art/bg/<id>-play.svg, art/bg/<id>-calm.svg,
-// art/bg/nacre-floor.svg, art/bg/nacre-moon.svg
+// art/bg/nacre-floor.svg, art/bg/nacre-moon.svg, and art/bg/fx-*.svg: the pieces that move on the main
+// screen (art/motion.css places and moves them)
 import { writeFileSync, mkdirSync } from "node:fs";
 const OUT = new URL("../../art/", import.meta.url), BG = new URL("bg/", OUT); mkdirSync(BG, { recursive: true });
 
@@ -41,6 +42,12 @@ const put = (id, menu, play) => { files[id + "-menu"] = menu; files[id + "-play"
 // the third picture sits under every other screen, where words run from edge to edge:
 // same paper, big soft shapes a shade away from it, no ink lines and no bright pieces
 const quiet = (id, svg) => { files[id + "-calm"] = svg; };
+// a loose piece that moves over the menu picture. Clip ids start over, so the pictures above stay as they are.
+const fx = (name, [x, y, w, h], draw, defs = "") => {
+  const keep = cid; cid = 0; const body = draw(); cid = keep;
+  const need = defs.replace(/<(linearGradient|pattern) id="(\w+)".*?<\/\1>/g, (m, _, i) => (body.includes(`url(#${i})`) ? m : ""));
+  files["fx-" + name] = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${need ? `<defs>${need}</defs>` : ""}<g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+};
 
 /* ---------- 1. cloud (default): cream paper, yellow and sky faces, small comic clouds ---------- */
 const cloudA = "M12 54A17 17 0 0 1 14 22A20 20 0 0 1 46 12A22 22 0 0 1 84 14A17 17 0 0 1 106 30A13 13 0 0 1 104 54Z", cloudB = "M10 40A13 13 0 0 1 14 16A18 18 0 0 1 46 10A15 15 0 0 1 70 20A11 11 0 0 1 72 40Z";
@@ -93,6 +100,12 @@ const vein = (pts, w, seed) => {
   put("neon",
     comic(B, defs, ALL + face(MENU, "#B5196F", tone(150, 0, 240, "#96115A", 90) + tone(-10, 400, 230, "#96115A", -90)) + floor(778) + zig(352, 90, CY, 3) + ring(368, 184, 22, YE, 7) + tri(16, 292, 20, CY, -14) + zig(330, 300, GR, 5, 74) + ring(4, 420, 26, PK, 7) + tri(376, 486, 17, YE, 16) + zig(4, 106, YE, 3, 8) + at(332, 590, cabinet) + at(-2, 716, stick, 0.8)),
     comic(B, defs, ALL + face(SLOPE, "#B5196F", low("#96115A"), 2.2) + floor(790) + zig(52, 24, CY, 4) + tri(74, 46, 12, YE, -12) + ring(312, 48, 10, PK, 6) + zig(294, 24, GR, 3) + at(306, 770, cabinet, 0.8) + at(66, 812, stick, 0.7)));
+  // three signs go out and come back brighter: an unlit tube, and the same tube with a wide light round it
+  for (const [n, d, c, dark, box] of [["zig", "M4 106" + [0, 1, 2].map((i) => `l12 ${i % 2 ? 16 : -16}`).join(""), YE, "#6B5A2E", [-14, 74, 72, 48]], ["ring", circ(368, 184, 22), YE, "#5E3A2C", [330, 146, 76, 76]], ["pink", circ(4, 420, 26), PK, "#6E2A68", [-38, 378, 84, 84]]]) {
+    const turn = n === "zig" ? ' transform="rotate(8 4 106)"' : "", g = (b) => `<g${turn}>${b}</g>`;
+    fx("neon-" + n + "-off", box, () => g(line(d, K, 13) + line(d, dark, 7)));
+    fx("neon-" + n + "-on", box, () => g(line(d, c, 24, ' stroke-opacity=".34"') + line(d, K, 12) + line(d, c, 7) + line(d, W, 3.4)));
+  }
   { const Q = "#4722BE", q = (d) => line(d, Q, 8); quiet("neon", comic(B, dots("#4F2ACB"), ALL + face(PLAY, "#4A25C4", "", 0) + q(circ(366, 214, 26) + circ(20, 420, 30) + circ(352, 742, 22)) + q("M20 150l22 38h-44ZM352 500l24 42h-48Z") + q("M286 96l12 -16l12 16l12 -16l12 16") + line("M56 716l14 -18l14 18l14 -18l14 18", "#3D1BAC", 8))); }
   css.neon = { bg: B, on: W, onm: "#EDE6FF", panel: "#2A1466", panel2: "#1C0B4A", text: W, muted: "#C6B6FA", line: CY, shade: K, cta: PK, down: "#E03C95", ctat: K, sel: YE, hot: "#FF4438", floor: "linear-gradient(#452691 2px,transparent 2px) 0 0/26px 26px,linear-gradient(90deg,#452691 2px,transparent 2px) 0 0/26px 26px,#2A1466", fline: PK };
 }
@@ -117,6 +130,8 @@ const vein = (pts, w, seed) => {
       at(376, 744, weed(...g1), 1.05) + at(368, 854, coral("#FF6FA5", "#FFC2DA"), 1.06) + rock("M300 860C302 826 330 818 348 826C362 806 392 806 402 824V860Z") + at(20, 760, coral("#FFB02E", "#FFE59A"), 0.95) + at(-2, 834, weed(...g1), 0.9) + rock("M-12 860V790C10 776 36 784 42 804C62 800 80 816 84 860Z") + at(56, 816, star, 0.72, -12)),
     comic(B, dots("#0F6DB3"), ALL + shafts + face(waves(470, 4, 30) + "V852H-10Z", L2, rows(436, 26, "#0B5C9F")) + face(waves(748, 5, 20) + "V852H-10Z", L3, rows(724, 12, "#094A84")) + top(5) + at(74, 40, fish(...o1), 0.34) + at(311, 44, fish(...o2), 0.3, 0, 1) + bub(296, 26, 4.5) + bub(306, 19, 3) + bub(92, 24, 3.5) +
       at(26, 790, coral("#FF6FA5", "#FFC2DA"), 0.95) + at(116, 842, weed(...g1), 0.7) + at(346, 806, lantern, 0.86, 0, 1) + rock("M-12 860V800C14 782 40 790 48 812C74 806 92 826 96 860Z") + rock("M196 860C200 836 224 832 236 840C250 832 262 842 266 860Z") + at(70, 834, star, 0.6, 14)));
+  fx("ocean-bub", [0, 0, 44, 104], () => bub(24, 84, 13) + bub(10, 56, 6) + bub(31, 42, 8) + bub(16, 20, 4.5) + bub(30, 9, 3));
+  fx("ocean-fish", [-66, -50, 126, 88], () => fish("#FFD23F", "#F29B1D", "#FF6FAE"));
   quiet("ocean", comic(B, dots("#0E69AD"), ALL + shafts + flat(waves(330, 4, 30) + "V852H-10Z", L2) + flat(waves(642, 5, 22) + "V852H-10Z", L3) + line(circ(364, 204, 12) + circ(380, 176, 6) + circ(28, 250, 9), "#1470B4", 3) + line(circ(22, 470, 12) + circ(40, 444, 6) + circ(368, 520, 10) + circ(352, 494, 5), "#125F9F", 3) + line(circ(30, 720, 10) + circ(362, 760, 12), "#0E4E85", 3)));
   css.ocean = { bg: B, on: W, onm: "#E2F6FF", panel: "#F4FCFF", panel2: "#CFF2FB", text: K, muted: "#4B6378", line: K, shade: K, cta: "#FF9A3D", down: "#E9771C", ctat: K, sel: "#FFD400", hot: "#FF3B30", floor: "radial-gradient(circle at 50% 100%,transparent 9px,#8ADFF0 9.5px 12px,transparent 12.5px) 0 0/32px 18px,#A5EBF6", fline: K };
 }
@@ -135,6 +150,12 @@ const vein = (pts, w, seed) => {
   put("felt",
     comic(B, defs, ALL + p(MENU, "url(#g)") + stitch("M398 219L-8 620M116 -8L-8 208", RD) + p("M-10 662L54 690L74 852H-10Z", "url(#h)") + stitch("M-6 678L43 699L61 850", BL) + button(364, 192, 24, ...BB, 14) + button(10, 330, 20, ...OR, -10) + button(376, 372, 15, ...IV, 30) + thread("M398 560C350 566 336 600 362 622C388 642 372 668 352 672", OR[0]) + at(366, 716, needle, 0.95, 22) + at(18, 774, cushion, 0.84) + at(350, 806, spool(...OR), 0.92, -10) + button(312, 834, 13, ...YY, 10)),
     comic(B, defs, ALL + p(SLOPE, "url(#g)", ' stroke-width="2.2"') + stitch("M-8 788L398 718", RD, 3) + p("M350 -10L398 40V-10Z", "url(#h)") + stitch("M364 -8L398 27", BL) + thread("M44 26C52 46 66 44 70 26C73 10 82 2 94 8", OR[0]) + at(77, 47, needle, 0.5, 28) + button(312, 34, 11, ...BB, 14) + button(376, 226, 14, ...YY, 14) + at(44, 806, cushion, 0.84) + at(346, 810, spool(...BB), 0.84, 12) + button(284, 836, 14, ...OR, 12)));
+  // a felt bee, its thread sewn behind it; its wings; two of the buttons
+  fx("felt-bee", [-128, -30, 168, 60], () => stitch("M-30 6C-52 24 -66 -14 -88 2S-112 14 -124 4", RD, 3) + line("M20 -12C24 -20 28 -22 33 -21M12 -14C14 -23 18 -26 23 -26", K, 3) + solid("M-24 0C-24 -14 -10 -17 4 -17C20 -17 28 -9 28 1C28 12 18 18 3 18C-12 18 -24 12 -24 0Z", "#FFD23F", "#F2A21A", { dx: -2, dy: -4, inner: flat("M-14 -24H-6V24H-14ZM2 -24H10V24H2Z", K) }) + p(circ(20, -3, 3.4), K, ' stroke="none"') + line("M17 6C19 9 23 9 25 6", K, 2.4) + flat(circ(14, 5, 2.6), "#FF7A59"));
+  fx("felt-wing", [-34, -36, 48, 40], () => solid("M4 0C-2 -20 -14 -34 -24 -30C-34 -25 -22 -8 4 0Z", W, "#CFE9F5", { dx: -1, dy: -3, sw: 2.6 }) + solid("M6 0C8 -18 4 -32 -4 -32C-13 -31 -8 -12 6 0Z", W, "#CFE9F5", { dx: -1, dy: -3, sw: 2.6 }));
+  const loose = (r, a, b) => { const q = f(r * 0.24), cross = `M${-q} ${-q}L${q} ${q}M${q} ${-q}L${-q} ${q}`; return solid(circ(0, 0, r), a, b, { dx: -r * 0.16, dy: -r * 0.2 }) + line(circ(0, 0, r * 0.68), b) + line(cross, K, r * 0.32) + line(cross, "#FFF3D0", r * 0.14); };
+  fx("felt-blue", [-26, -26, 52, 52], () => at(0, 0, loose(24, ...BB), 1, 14));
+  fx("felt-red", [-22, -22, 44, 44], () => at(0, 0, loose(20, ...OR), 1, -10));
   quiet("felt", comic(B, defs, ALL + flat(PLAY, "#8CD6A1") + line("M-8 484L230 850M300 -10L398 92", "#66BA80", 3.4, ' stroke-dasharray="9 11"') + [[366, 300, 24], [18, 330, 18], [360, 640, 20], [40, 760, 26]].map(([x, y, r]) => line(circ(x, y, r) + circ(x, y, r * 0.68), "#68BC82", 3)).join("")));
   css.felt = { bg: B, on: K, onm: "#2E3F3A", panel: "#FFFAEC", panel2: "#F6E6C3", text: K, muted: "#6A5F55", line: K, shade: K, cta: "#FF7A59", down: "#E4532F", ctat: K, sel: "#FFD400", hot: "#E3242B", floor: "linear-gradient(#F1D9A8 50%,transparent 50%) 0 0/22px 22px,linear-gradient(90deg,#F6E4BC 50%,#FCF1D8 50%) 0 0/22px 22px", fline: K };
 }
@@ -210,6 +231,21 @@ const vein = (pts, w, seed) => {
     const bank = "M200 54C186 53 185 38 198 36C198 25 212 22 220 28C230 22 246 22 254 27C264 21 284 21 291 28C300 22 316 24 318 35C334 32 342 52 328 54Z";
     files["nacre-moon"] = `<svg xmlns="http://www.w3.org/2000/svg" width="390" height="390" viewBox="0 0 390 390"><defs>${defs}</defs><g stroke-linejoin="round" stroke-linecap="round">${flat(circ(195, 195, 179), LAC) + shell("M27 195A168 168 0 0 1 363 195A168 168 0 0 1 27 195Z", [27, 27, 363, 363], { s: 25, seed: 41, flow: 0.1, edge: 2 }) + gold(circ(195, 195, 178.5), 2) + p(bank, "#231813", ` stroke="${LAC}" stroke-width="5"`) + gold(bank + "M318 35C327 36 328 47 319 47C313 47 313 40 318 40M198 36C207 36 209 46 201 47C196 47 195 42 199 41M328 54H372M206 61H258M284 61H300", 1.7) + crane(62, 44, 0.42, 0, -6, 61)}</g></svg>`;
   }
+  // the crane in parts, so its wings can beat; and the shell pieces that catch the light
+  {
+    const wing = (d, box, o) => shell(d, box, { edge: 1.5, gap: 0.9, all: 1, ...o });
+    fx("nacre-crane", [-70, -60, 150, 88], () => gold("M-34 9L-66 17M-33 11L-64 22") + wing("M-36 10C-24 -2 0 -8 20 -3C34 0 44 -8 58 -14C50 -2 38 8 22 10C4 14 -18 14 -36 10Z", [-38, -16, 60, 16], { s: 21, seed: 7, flow: 0.75 }) + `<path d="M56 -14L76 -20L60 -9.500Z" fill="#E8B45A" stroke="${LAC}" stroke-width=".8"/><circle cx="56" cy="-13.500" r="3.200" fill="#C8474B" stroke="none"/>`, defs);
+    fx("nacre-wing-far", [-70, -60, 150, 88], () => wing("M10 0C12 -16 24 -32 46 -42C38 -30 36 -14 24 2Z", [8, -44, 48, 4], { s: 21, seed: 6, flow: 0.5 }), defs);
+    fx("nacre-wing-near", [-70, -60, 150, 88], () => wing("M-6 2C-22 -10 -30 -30 -58 -42C-46 -44 -38 -41 -31 -36C-34 -44 -40 -49 -46 -53C-30 -53 -16 -42 -6 -28C-1 -20 6 -10 12 -2Z", [-60, -56, 14, 6], { s: 23, seed: 5, flow: 0.1 }), defs);
+    // the same cut as the picture underneath, a few pieces of it, paler. skip = shapes that lie in front
+    const lit = (d, box, { s = 22, seed, flow, skip = [], take }) => { const [i, c] = clip(d), me = trace(d), front = skip.map(trace), r = rng(seed + 99); let a = "";
+      for (const q of vor(seedsIn(box, s, seed), [box[0] - 8, box[1] - 8, box[2] + 8, box[3] + 8], s * 3)) { if (!q.p.some((z) => inside(z, me)) || front.some((o) => q.p.some((z) => inside(z, o))) || r() > take) continue; const u = (q.c[0] - box[0]) / (box[2] - box[0]); a += `<path d="${poly(q.p)}" fill="${mix(ring(flow + 0.62 * u + 0.35), "#FFFFFF", 0.5)}"/>`; }
+      return `${c}<g clip-path="url(#${i})" stroke="${LAC}" stroke-width="1.6">${a}</g>`; };
+    const side = (list, take) => { const ds = list.map((a) => bell(...a) + "Z"); return `<clipPath id="f"><path d="M14 0H376V829H14Z"/></clipPath><g clip-path="url(#f)">${list.map(([x, top, base, l, r, o], i) => lit(ds[i], [x - l, top, x + r, base], { ...o, skip: ds.slice(i + 1), take })).join("")}</g>`; }; // inside the frame
+    fx("nacre-left", [0, 552, 92, 292], () => side([[6, 560, 852, 64, 68, { seed: 14, flow: 0.55 }], [41, 690, 852, 46, 44, { seed: 15, flow: 0.15 }], [6, 772, 852, 60, 62, { seed: 16, flow: 0.8 }]], 0.5));
+    fx("nacre-right", [300, 522, 90, 322], () => side([[386, 530, 852, 72, 60, { seed: 23, flow: 0.95 }], [353, 668, 852, 46, 48, { seed: 24, flow: 0.45 }], [384, 760, 852, 66, 60, { seed: 25, flow: 0.1 }]], 0.5));
+    fx("nacre-moon", [0, 0, 390, 390], () => lit("M27 195A168 168 0 0 1 363 195A168 168 0 0 1 27 195Z", [27, 27, 363, 363], { s: 25, seed: 41, flow: 0.1, skip: ["M200 58C186 53 185 38 198 36L320 24L334 58Z", "M75 195A120 120 0 0 1 315 195A120 120 0 0 1 75 195Z", "M20 34H108V80H20Z"], take: 0.4 }));
+  }
   css.nacre = { bg: LAC, on: "#F6EEDF", onm: "#C2B4A0", panel: "#211815", panel2: "#0E0B0A", text: "#F6EEDF", muted: "#B9AA95", line: "#D4AF6A", shade: "#050302", cta: "#A3262B", down: "#7E1B20", ctat: "#FFF8EC", sel: "#FFE9A8", hot: "#E5484D", floor: "#0E0B0A", floorPic: 'url("bg/nacre-floor.svg") 0 0/240px 9px repeat-x,url("bg/nacre-floor.svg") 0 100%/240px 9px repeat-x,#0E0B0A', fline: "#D4AF6A" };
 }
 
@@ -231,6 +267,9 @@ const vein = (pts, w, seed) => {
   put("gold",
     comic(B, paper + foil, ALL + p(MENU, "url(#g)") + at(0, -14, drape(17)) + at(-18, 166, banner(R1, R2, knot), 0.92) + at(349, 166, banner(P1, P2, knot), 0.92) + spark(20, 430, 11) + spark(374, 392, 13) + spark(362, 470, 7) + spark(12, 590, 8) + at(12, 742, laurel + shield(), 0.84, -5) + at(362, 786, cushion, 0.8, 4)),
     comic(B, paper + foil, ALL + p(SLOPE, "url(#g)", ' stroke-width="2.2"') + at(0, -14, drape(15)) + at(61, 14, banner(R1, R2, knot), 0.38) + at(300, 14, banner(P1, P2, knot), 0.38) + at(40, 806, cushion, 0.86, -5) + at(350, 830, laurel + shield(), 0.72, 6)));
+  // gold dust: a loose sheet that drifts down, and sparks that blink
+  fx("gold-dust", [0, 0, 390, 300], () => { const r = rng(5); return [...Array(26)].map((_, i) => { const x = 10 + (i * 73) % 374 + r() * 6, y = 14 + r() * 272, k = 4.5 + r() * 4.5; return at(f(x), f(y), flat(i % 3 ? `M0 ${f(-k)}L${f(k * 0.62)} 0L0 ${f(k)}L${f(-k * 0.62)} 0Z` : circ(0, 0, k * 0.42), i % 2 ? W : "#FFF3B8"), 1, f(r() * 80 - 20)); }).join(""); }); // no ink line: words lie over it
+  fx("gold-sparks", [0, 0, 70, 130], () => spark(32, 30, 21, W, 5.5) + spark(55, 72, 11) + spark(16, 90, 14, "#FFF6CF") + spark(42, 114, 7));
   quiet("gold", comic(B, paper + foil.replace("#F7B21C", "#FFCF52").replace("#FFF3B8", "#FFE89C"), ALL + flat(PLAY, "url(#g)")));
   css.gold = { bg: B, on: K, onm: "#4A3A33", panel: "#FFFBF0", panel2: "#FBEBC0", text: K, muted: "#6E5D4A", line: K, shade: K, cta: "#B8142F", down: "#8C0C22", ctat: "#FFF6D6", sel: "#7A3BE0", hot: "#E3242B", floor: "repeating-linear-gradient(120deg,#FFF1C2 0 18px,#FFE9A6 18px 36px)", fline: K };
 }
@@ -249,6 +288,8 @@ const vein = (pts, w, seed) => {
   put("galaxy",
     comic(B, defs, ALL + face("M150 -8C120 40 190 70 160 120C130 170 60 150 40 210C24 256 -4 250 -8 262V640C40 600 60 640 110 580C160 520 150 470 220 440C300 410 280 340 340 320C370 310 380 280 398 274V-8Z", N1, tone(150, 0, 240, N2, 90) + tone(-10, 400, 230, N2, -90)) + small(46) + at(350, 208, planet(...p1), 0.86, -4) + at(26, 578, rocket, 0.95, 24) + at(20, 296, comet(YE), 0.78) + spark(24, 130, 9) + spark(366, 330, 10, CY) + spark(376, 520, 13) + spark(350, 566, 7, PK) + spark(20, 420, 10, PK) + at(342, 768, alien, 0.6, -8) + moon(402, 878, 120) + at(16, 768, planet(...p2), 0.5, 10)),
     comic(B, defs, ALL + face("M-8 758C50 738 92 778 156 756C216 736 262 764 322 736C352 722 376 726 398 712V852H-8Z", N1, low(N2), 2.2) + small(44) + at(74, 36, planet(...p1), 0.3, -4) + at(312, 34, rocket, 0.38, 30) + spark(26, 26, 9, YE) + spark(372, 28, 11) + spark(230, 22, 7, CY) + spark(6, 224, 8, PK) + at(300, 798, comet(YE), 0.6) + at(108, 786, alien, 0.6, 12) + moon(30, 872, 118) + at(352, 820, planet(...p2), 0.62, 8)));
+  fx("galaxy-comet", [-20, -52, 176, 80], () => line("M12 -6L104 -34M16 4L148 -36M12 13L96 -12", K, 10) + line("M12 -6L104 -34M12 13L96 -12", CY, 4) + line("M16 4L148 -36", W, 4) + solid("M0 -15C4 -15 5 -5 8 -3C12 -1 18 0 17 4C16 8 8 8 6 11C5 15 9 21 5 22C0 23 -3 16 -7 16C-12 16 -15 22 -18 18C-20 14 -13 9 -13 5C-14 0 -20 -4 -17 -8C-14 -11 -8 -6 -5 -8C-2 -10 -4 -15 0 -15Z", YE, "#F2A21A", { dx: -3, dy: -3 }));
+  fx("galaxy-sparks", [0, 0, 70, 130], () => spark(34, 32, 22, W, 5.5) + spark(56, 78, 11, PK) + spark(16, 92, 14, CY) + spark(44, 116, 7));
   { const Q = "#4131A0"; quiet("galaxy", comic(B, dots("#372A95"), ALL + flat("M-8 470C40 500 20 560 80 580C140 600 110 660 160 690C210 720 180 780 230 800C250 810 250 840 256 852H-8Z", "#3B2C9C") + flat("M398 -8V262C340 250 356 190 300 170C250 150 262 90 214 60C190 44 196 10 190 -8Z", "#392B99") + flat(circ(352, 214, 34) + circ(30, 330, 16) + circ(404, 880, 120), Q) + line("M300 236C330 238 400 208 404 190", Q, 7) + line([[60, 130], [150, 246], [330, 420], [24, 520], [250, 600], [120, 700], [366, 660], [210, 330], [92, 420], [300, 90]].map(([x, y]) => `M${x} ${y}h0`).join(""), "#5A45B8", 4.5))); }
   css.galaxy = { bg: B, on: W, onm: "#DCD3FF", panel: "#1D1557", panel2: "#130D3D", text: W, muted: "#BDB0EC", line: "#EDE6FF", shade: K, cta: YE, down: "#F2B21A", ctat: K, sel: PK, hot: "#FF4438", floor: "radial-gradient(circle at 25% 30%,#3F3192 1.6px,transparent 2px) 0 0/34px 34px,radial-gradient(circle at 75% 80%,#4F40A8 1.2px,transparent 1.6px) 0 0/34px 34px,#1D1557", fline: "#EDE6FF" };
 }
@@ -277,7 +318,7 @@ html${me} body{${pic("calm")}}
 html${me} .login-gate{${pic("menu")}}
 html${me} body:has(#screen-start:not(.hidden)){${pic("menu")}}
 html${me} #screen-game,html${me} .coll-stage-table,:root .coll-stage-table${me},.theme-thumb${me}{${pic("play")}}
-${c.on === K ? "" : `html${me} :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html${me} #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:${[[2, 0], [-2, 0], [0, 2], [0, -2], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4]].map(([x, y]) => `${x}px ${y}px 0 ${c.bg}`).join(",")}}\n`}${id === "nacre" ? `html${me} .start-hero::before{content:"";position:absolute;z-index:-1;left:50%;top:calc(var(--hero)*.52);width:calc(var(--hero)*1.387);aspect-ratio:1;transform:translate(-50%,-50%);background:url("bg/nacre-moon.svg") center/contain no-repeat;pointer-events:none}\n` : ""}${c.floorPic ? `html${me} .board-row,.theme-thumb${me} .tt-floor{background:${c.floorPic}}\n` : ""}`.replace(/#fff\b/g, "#FFFFFF");
+${c.on === K ? "" : `html${me} :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html${me} #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:${[[2, 0], [-2, 0], [0, 2], [0, -2], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4]].map(([x, y]) => `${x}px ${y}px 0 ${c.bg}`).join(",")}}\n`}${id === "nacre" ? `html${me} .start-hero::before{content:"";position:absolute;z-index:-2;left:50%;top:calc(var(--hero)*.52);width:calc(var(--hero)*1.387);aspect-ratio:1;transform:translate(-50%,-50%);background:url("bg/nacre-moon.svg") center/contain no-repeat;pointer-events:none}\n` : ""}${c.floorPic ? `html${me} .board-row,.theme-thumb${me} .tt-floor{background:${c.floorPic}}\n` : ""}`.replace(/#fff\b/g, "#FFFFFF");
 }
 writeFileSync(new URL("themes.css", OUT), sheet);
 for (const [n, s] of Object.entries(files)) {
