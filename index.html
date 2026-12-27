@@ -2501,6 +2501,7 @@ function cleanPlayer(p){
   out.aiTurns = Math.min(999, Math.max(0, Math.floor(Number(p.aiTurns)||0)));
   out.aiTurnSeq = Number.isFinite(Number(p.aiTurnSeq)) ? Number(p.aiTurnSeq) : -1;
   out.aiTakeover = !!p.aiTakeover;
+  out.backAt = Number(p.backAt)||0;
   out.ready = !!p.ready;
   out.medal = [1,2,3].indexOf(Number(p.medal))!==-1 ? Number(p.medal) : 0;
   out.lv = /^(Lv\.([1-9]|10)|Ace|PRISM)$/.test(p.lv) ? p.lv : null;
@@ -2536,7 +2537,15 @@ function sanitizeRoomData(data){
     var e = em[i], q = e ? Math.floor(Number(e.i)) : -1;
     if(QUICK_CHAT[q]) data.emote[i] = { n:Number(e.n)||0, i:q };
   });
-  // Seats given up (forfeitOnline) carry a mark of their own as well, for the same reason.
+  // Seats taken back (reclaimSeat) and given up (forfeitOnline) carry a mark of their own as well,
+  // for the same reason: a move that went over them would leave the AI in the seat.
+  var back = data.back && typeof data.back==="object" ? data.back : {};
+  if(data.phase==="playing" && !data.gameOver) data.players.forEach(function(p, i){
+    var b = back[i];
+    if(!b || !Number(b.n) || p.backAt===Number(b.n)) return;
+    p.clientId = String(b.id||"").slice(0,40); p.isAI = false; p.aiTakeover = false; p.timeoutStreak = 0; p.timeouts = 0;
+    p.backAt = Number(b.n);
+  });
   var quit = data.quit && typeof data.quit==="object" ? data.quit : {};
   data.endedByQuit = false;
   if(data.phase==="playing" && !data.gameOver){
@@ -3005,7 +3014,12 @@ function reclaimMySeat(){
   if(currentPlayerIdx()===state.myIndex) state.turnDeadline = serverNow() + turnLimitMs(me);
   pushLog("✋ "+bareName(me.name)+"님이 돌아왔습니다!");
   render();
-  pushRoomState();
+  // Only the mark: another seat may be moving right now, and its board must stand.
+  me.backAt = serverNow();
+  var up = { log:state.log, updatedAt:Date.now() };
+  up["back."+state.myIndex] = { n:me.backAt, id:myClientId };
+  if(currentPlayerIdx()===state.myIndex) up.turnDeadline = state.turnDeadline;
+  if(fbDb && state.mpRoomCode) fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), up).catch(function(e){ console.error("자리 되찾기 실패", e); });
   if(isHumanTurn()){ sfxTurn(); startTurnTimer(); }
 }
 // Surrendering online: an easy AI keeps the seat warm for the others, and it counts as a
@@ -3134,11 +3148,13 @@ function reclaimSeat(ref, seat){
       var data = snap.data();
       var players = (data.players || []).slice();
       var p = Object.assign({}, players[seat]);
-      p.clientId = myClientId; p.isAI = false; p.aiTakeover = false; p.timeoutStreak = 0;
+      p.clientId = myClientId; p.isAI = false; p.aiTakeover = false; p.timeoutStreak = 0; p.timeouts = 0;
+      p.backAt = serverNow();
       players[seat] = p;
       var log = [("✋ "+bareName(p.name)+"님이 돌아왔습니다!")].concat(data.log || []).slice(0,30);
       var upd = { players: players, log: log, updatedAt: Date.now() };
       upd["quit."+seat] = 0;
+      upd["back."+seat] = { n:p.backAt, id:myClientId };
       tx.update(ref, upd);
     });
   });
@@ -3197,7 +3213,7 @@ function startOnlineGame(){
       var d = snap.exists() ? sanitizeRoomData(snap.data()) : null;
       if(!d || d.phase!=="lobby") return;
       dealOnlineGame(d.players.slice(), d.maxPlayers);
-      tx.update(ref, Object.assign(roomStatePayload(), { quit:{}, emote:{} }));
+      tx.update(ref, Object.assign(roomStatePayload(), { quit:{}, back:{}, emote:{} }));
     });
   }).catch(function(e){ console.error("게임 시작 실패", e); })
     .then(function(){ startingOnline = false; });
