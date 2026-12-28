@@ -55,7 +55,7 @@ const cloud = (x, y, s = 1, b = 0, flip = 0) => at(x, y, solid(b ? cloudB : clou
 {
   const paper = dots("#FFE6BE");
   put("midnight",
-    comic("#FFF1D6", paper, ALL + face(MENU, "#FFD400", tone(150, 0, 240, "#FFB000", 90) + tone(-10, 400, 230, "#FFB000", -90), 2.2) + cloud(322, 160, 0.92) + cloud(-54, 236, 1) + cloud(-34, 700, 0.86, 1) + cloud(318, 756, 1)),
+    comic("#FFF1D6", paper, ALL + face(MENU, "#FFD400", tone(150, 0, 240, "#FFB000", 90) + tone(-10, 400, 230, "#FFB000", -90), 2.2) + cloud(-54, 236, 1) + cloud(-34, 700, 0.86, 1) + cloud(318, 756, 1)),
     comic("#FFF1D6", paper, ALL + face("M-8 790L398 724V852H-8Z", "#BFEFFF", tone(-10, 660, 200, "#7FD6FF", -90), 2.2)));
   quiet("midnight", comic("#FFF1D6", paper, ALL + face(PLAY, "#FFE8B8", tone(-10, 610, 240, "#FFDF9E", -90), 0) + [[-46, 250, 1.2], [292, 150, 1.1], [316, 566, 1.2], [-30, 742, 1.3], [262, 776, 1.1]].map(([x, y, k]) => at(x, y, flat(cloudA, "#FFFAF0"), k)).join("")));
   css.midnight = { bg: "#FFF1D6", on: K, onm: "#494257", panel: W, panel2: "#FFF1D6", text: K, muted: "#6B6475", line: K, shade: K, cta: "#FFD400", down: "#F2B600", ctat: K, sel: "#FFD400", hot: "#FF3B30", floor: "#BFEFFF", fline: K };

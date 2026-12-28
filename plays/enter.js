@@ -224,9 +224,10 @@ ART.dropy = [10, 13, ART.drop[2].replace("#7FDDFF", "#FFC21A")];
 /* ---------------- on the table ---------------- */
 const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches || document.documentElement.classList.contains("low-power");
 const box = (e) => e.getBoundingClientRect();
+const HERO = ".coll-stage-tag .name-tag-avatar";   // 수집품: the avatar on the tag is the large one
 /** [left, top, size] of the animal: below an opponent's tag, below the prism window for mine. */
 function spot(host, tag) {
-  const H = box(host), T = box(tag.querySelector(".name-tag") || tag), hero = host.querySelector(".coll-stage-hero");
+  const H = box(host), T = box(tag.querySelector(".name-tag") || tag), hero = host.querySelector(HERO);
   if (hero) { const r = box(hero), s = Math.min(r.width, 104); return [r.left + r.width / 2 - s / 2, r.top + r.height / 2 - s / 2, s]; }
   const win = host.querySelector(".prism-intro"), W = win && box(win), seat = tag.closest(".opponent-card"), C = !seat ? T : box(seat.matches(".pair") ? tag : seat);   // 2:2 puts two on one card
   const wide = seat && C.width > 200, big = H.width < 360 ? 84 : 98;
@@ -267,7 +268,7 @@ function enter(layer, host, id, tag, undo) {
   one.style.cssText = `left:${left - H.left - host.clientLeft}px;top:${top - H.top - host.clientTop}px;width:${size}px;height:${size}px`;
   layer.appendChild(one);
   if (still()) {
-    if (host.querySelector(".coll-stage-hero")) return 0;   // it stands there already
+    if (host.querySelector(HERO)) return 0;   // it stands there already
     one.innerHTML = sticker(ch);
     one.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1600, fill: "both" });
     return 1600;
@@ -306,7 +307,7 @@ function enter(layer, host, id, tag, undo) {
     undo.push(() => land.cancel());
   }
   // 수집품 shows the same avatar large: it makes room meanwhile.
-  const hero = host.querySelector(".coll-stage-hero");
+  const hero = host.querySelector(HERO);
   if (hero) { const away = hero.animate([{ opacity: 0 }, { opacity: 0, offset: .88 }, { opacity: 1 }], ms); undo.push(() => away.cancel()); }
   return ms + 340;
 }

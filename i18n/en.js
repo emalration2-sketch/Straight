@@ -936,7 +936,7 @@ text: {
   // collection sections
   "세트": "Sets",
   "없음": "None",
-  "미리보기 중 · 보유하지 않은 아이템 포함": "Preview · Some items not owned",
+  "미리보기 중": "Preview",
   "되돌리기": "Undo",
   "아이템을 눌러 조합해 보세요": "Tap items to mix and match",
   "이벤트 우편 보상": "Event mail reward",
