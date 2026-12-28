@@ -129,7 +129,7 @@ window.Art = (function(){
     "✏":"pencil","🛍":"bag","✕":"close","✖":"close","❌":"close","⚖":"scale","🤖":"robot","🔑":"key","🌈":"prism","🃏":"joker","🎴":"cards",
     "📅":"calendar","🎮":"pad","📊":"chart","🐞":"bug","🗑":"trash","💬":"talk","🌐":"globe","➕":"plus","＋":"plus","⇅":"sort","🏠":"home","⚔":"swords",
     "❓":"question","⏳":"clock","⏱":"clock","⏰":"clock","🎟":"ticket","🟢":"online","👀":"eyes","🎯":"target","🎨":"palette","🔊":"sound",
-    "←":"back","❄":"snow","🪙":"coin"
+    "←":"back","❄":"snow","🪙":"coin","✌":"two","🔗":"chain","🙈":"hidden","🔃":"flipud","🚦":"light","🪄":"wand"
   };
   var KEYS = Object.keys(EMOJI).sort(function(a,b){ return b.length-a.length; });
   var RE = new RegExp("("+KEYS.join("|")+")\\uFE0F?", "g"), HAS = new RegExp(KEYS.join("|"));

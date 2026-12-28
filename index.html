@@ -68,6 +68,7 @@
       <button class="btn primary big start-cta" id="start-btn">게임 시작</button>
       <div class="start-menu">
         <button class="rd" id="mission-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-mission"/></svg></b><span>미션</span><span class="side-badge hidden"></span></button>
+        <button class="rd" id="book-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-stamp"/></svg></b><span>도감</span><span class="side-badge hidden"></span></button>
         <button class="rd" id="collection-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-album"/></svg></b><span>수집품</span></button>
         <button class="rd" id="start-settings-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-gear"/></svg></b><span>설정</span></button>
       </div>
@@ -84,8 +85,14 @@
       <div class="mode-list">
         <button class="mode-btn m-pink" id="mode-solo-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-robot"/></svg></span><span class="mode-text"><b>혼자하기</b><small>AI와 대결</small></span></button>
         <button class="mode-btn m-blue" id="mode-online-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-globe"/></svg></span><span class="mode-text"><b>멀티플레이</b><small>친구 · 빠른 매칭</small></span></button>
-        <button class="mode-btn m-green" id="mode-weekly-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-tent"/></svg></span><span class="mode-text"><b>주간 이벤트</b><small id="weekly-sub"></small></span></button>
-        <button class="mode-btn m-yellow" id="mode-challenge-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-trophy"/></svg></span><span class="mode-text"><b>챌린지</b><small>시즌 랭킹에 도전</small></span></button>
+        <div class="mode-grid">
+          <button class="mode-tile m-green" id="mode-weekly-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-tent"/></svg></span><b>주간 이벤트</b><small id="weekly-sub"></small></button>
+          <button class="mode-tile m-yellow" id="mode-challenge-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-trophy"/></svg></span><b>챌린지</b><small>시즌 랭킹에 도전</small></button>
+          <button class="mode-tile m-pink" id="mode-puzzle-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-puzzle"/></svg></span><b>오늘의 퍼즐</b><small>매일 새 문제 셋</small></button>
+          <button class="mode-tile m-blue" id="mode-tower-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-tower"/></svg></span><b>탑 오르기</b><small>부적을 모아 20층까지</small></button>
+          <button class="mode-tile m-yellow" id="mode-adventure-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-map"/></svg></span><b>모험</b><small>스테이지 48개</small></button>
+          <button class="mode-tile m-green" id="mode-ability-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-wand"/></svg></span><b>능력 대결</b><small>한 번 쓰는 능력</small></button>
+        </div>
       </div>
     </div>
   </div>
@@ -104,7 +111,10 @@
   <div class="screen hidden" id="screen-room-create">
     <header class="scr-head"><button class="rd s" id="create-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><h1 id="create-title">최대 인원 선택</h1></header>
     <div class="scr-body">
-      <div class="setup-block"><div class="count-row" id="create-count-row"></div><p class="setup-hint" id="create-sub">방을 만들면 코드가 발급됩니다. 부족한 인원은 게임 시작 시 AI가 채웁니다.</p></div>
+      <div class="setup-block" id="create-kind-block"><p class="setup-label">게임 방식</p><div class="count-row kind-row" id="create-kind-row"></div></div>
+      <div class="setup-block" id="create-count-block"><p class="setup-label">최대 인원</p><div class="count-row" id="create-count-row"></div></div>
+      <div class="room-opts" id="create-opts"></div>
+      <p class="setup-hint on-bg" id="create-sub"></p>
       <button class="btn primary big" id="create-room-btn" disabled>방 만들기</button>
     </div>
   </div>
@@ -127,7 +137,9 @@
         <button class="btn" id="lobby-code-btn">코드 복사</button>
         <button class="btn" id="lobby-friends-btn">친구 초대</button>
       </div>
+      <div class="room-opts" id="lobby-opts"></div>
       <div class="order-list" id="lobby-players"></div>
+      <div class="lobby-ability hidden" id="lobby-ability"></div>
       <p class="sub hidden" id="lobby-auto-msg"></p>
       <p class="sub hidden" id="lobby-wait-msg">방장이 게임을 시작할 때까지 기다려 주세요</p>
     </div>
@@ -136,8 +148,9 @@
   </div>
 
   <div class="screen hidden" id="screen-count">
-    <header class="scr-head"><button class="rd s" id="count-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><h1>혼자하기</h1></header>
+    <header class="scr-head"><button class="rd s" id="count-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><h1 id="count-title">혼자하기</h1></header>
     <div class="scr-body">
+      <p class="count-note hidden" id="count-note"></p>
       <div class="setup-block">
         <p class="setup-label">AI 난이도</p>
         <div class="count-row" id="difficulty-row"></div>
@@ -149,6 +162,20 @@
       </div>
       <button class="btn primary big" id="count-next-btn" disabled>다음</button>
     </div>
+  </div>
+
+  <div class="screen hidden" id="screen-ability">
+    <header class="scr-head"><button class="rd s" id="ability-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><h1>능력 선택</h1></header>
+    <div class="scr-body">
+      <p class="sub">한 게임에 한 번 쓸 수 있어요. 상대도 능력을 하나씩 가지고 있어요.</p>
+      <div class="ability-list" id="ability-list"></div>
+      <button class="btn primary big" id="ability-next-btn" disabled>다음</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="screen-play">
+    <header class="scr-head"><button class="rd s" id="play-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><h1 id="play-title"></h1></header>
+    <div class="scr-body" id="play-body"></div>
   </div>
 
   <div class="screen hidden" id="screen-avatar">
@@ -183,6 +210,7 @@
         <div class="deck-stack">
           <div class="deck-visual" id="deck-visual"><div class="layer card"></div><div class="layer card"></div><div class="layer card"></div></div>
           <div class="deck-label"><span class="deck-label-k">남은 카드</span><b id="deck-count">0</b></div>
+          <button class="rd s ab-btn hidden" id="ability-btn"></button>
         </div>
         <div class="floor-board" id="floor-board"></div>
       </div>
@@ -218,9 +246,11 @@
     <div class="win-low">
       <p class="win-say" id="win-reason"></p>
       <ol class="win-rank" id="win-rank"></ol>
+      <div class="win-extra hidden" id="win-extra"></div>
       <div class="win-progress hidden" id="win-progress"></div>
       <button class="win-report hidden" id="win-report-btn">플레이어 신고</button>
-      <div class="win-acts">
+      <div class="win-acts hidden" id="win-play-acts"></div>
+      <div class="win-acts" id="win-acts">
         <button class="btn primary big hidden" id="daily-rank-btn">순위 보기</button>
         <button class="btn primary big hidden" id="rematch-btn">한 판 더</button>
         <button class="btn primary big" id="restart-btn">메인 화면</button>
@@ -294,6 +324,7 @@
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
 <script src="art/icons.js?v=20261228a"></script>
+<script src="art/icons-play.js?v=20261228a"></script>
 <script src="art/avatars.js?v=20261228a"></script>
 <script src="art/avatars-a.js?v=20261228a"></script>
 <script src="art/avatars-b.js?v=20261228a"></script>
@@ -310,6 +341,8 @@
 <script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
+// The rules of the game (cards, turns, AI). ?v= is ENGINE_V in engine.js.
+import * as Rules from "./functions/src/engine.js?v=2";
 /* Firebase (app, auth, firestore) loads at startup. The account's progress lives in Firestore
    users/{uid}; without signing in, only AI matches are open and progress stays in this browser. */
 const firebaseConfig = {
@@ -453,7 +486,7 @@ function loadSeasonMedal(uid){
 var SYNCED_KEYS = ["straightStats","straightUnlocks","straightUnlocksVer","straightNewUnlocks",
   "straightActiveTitle","straightActiveBorder","straightActiveCheer","straightDefaultAvatar","straightArtPreset",
   "straightCardTheme","straightNickname","straightAiDifficulty",
-  "straightMission:day","straightMission:week","straightMission:month"];
+  "straightMission:day","straightMission:week","straightMission:month","straightPlays"];
 // Two devices on one account, or games finished offline: progress is merged, never written over.
 // straightSyncBase = {uid, p}: the account's progress as this browser last saw it on the server.
 // What differs from it here is this browser's own news.
@@ -475,6 +508,23 @@ function mergeCounts(base, mine, theirs){
   });
   return out;
 }
+// straightPlays (도감, 탑, 모험, 퍼즐): what either device reached; wins in 2:2 and cups add up.
+function mergePlays(b, m, t){
+  var join = function(x, y, bits){
+    if((x && typeof x==="object") || (y && typeof y==="object")){
+      var o = Array.isArray(x || y) ? [] : {};
+      Object.keys(Object.assign({}, x, y)).forEach(function(k){ o[k] = join((x||{})[k], (y||{})[k], bits); });
+      return o;
+    }
+    x = Number(x)||0; y = Number(y)||0;
+    return bits ? x|y : Math.max(x, y);
+  };
+  var out = {};
+  Object.keys(Object.assign({}, t, m)).forEach(function(k){
+    out[k] = k==="team" || k==="cup" ? Math.max(0, (Number(t[k])||0) + (Number(m[k])||0) - (Number(b[k])||0)) : join(m[k], t[k], k==="adv" || k==="puz");
+  });
+  return out;
+}
 function mergeProgress(base, mine, theirs){
   var out = {};
   Object.keys(Object.assign({}, theirs, mine)).forEach(function(k){
@@ -483,6 +533,7 @@ function mergeProgress(base, mine, theirs){
     else if(m===undefined || m===b) out[k] = t;
     else if(k==="straightStats" && !parseOr(m,null)) out[k] = t;   // unreadable here
     else if(k==="straightStats") out[k] = JSON.stringify(mergeCounts(parseOr(b,{}), parseOr(m,{}), parseOr(t,{})));
+    else if(k==="straightPlays") out[k] = JSON.stringify(mergePlays(parseOr(b,{}), parseOr(m,{}), parseOr(t,{})));
     else if(k==="straightUnlocks" || k==="straightNewUnlocks"){
       // Kept unless one side dropped what both once had.
       var B = parseOr(b,[]), M = parseOr(m,[]), T = parseOr(t,[]);
@@ -1118,13 +1169,21 @@ gateEl("login-copy-link").addEventListener("click", function(){
 function startGame(){
 "use strict";
 
-// ---------- 🎪 주간 이벤트: one rule twist per week (Monday KST), solo games ----------
+// ---------- 특별 규칙: one twist per game. The 주간 이벤트 plays one a week (Monday KST) against
+// the AI; friends' rooms choose any of them. What each changes is in engine.js. ----------
 var WEEKLY_VARIANTS = [
-  { id:"prism3", emo:"🌈", name:"프리즘 축제", desc:"프리즘 숫자 3개" },
+  { id:"prism3", emo:"✨", name:"프리즘 축제", desc:"프리즘 숫자 3개" },
   { id:"jokers4", emo:"🃏", name:"조커 파티", desc:"조커 4장" },
   { id:"nojoker", emo:"⚔️", name:"정공법", desc:"조커 없이 실력으로" },
-  { id:"bombs", emo:"💣", name:"폭탄 세일", desc:"폭탄 카드 +2장" }
+  { id:"bombs", emo:"💣", name:"폭탄 세일", desc:"폭탄 카드 +2장" },
+  { id:"rainbow", emo:"🌈", name:"무지개 스트레이트", desc:"색이 달라도 숫자만 이어지면 승리" },
+  { id:"twice", emo:"✌", name:"두 장씩", desc:"한 턴에 두 번까지 가져오기" },
+  { id:"six", emo:"🔗", name:"여섯 스트레이트", desc:"다섯이 아니라 여섯 장을 이어야 승리" },
+  { id:"down", emo:"🙈", name:"뒤집힌 바닥", desc:"바닥 카드 두 장이 뒤집혀 있음" },
+  { id:"upside", emo:"🔃", name:"거꾸로", desc:"낮은 카드로 높은 카드를 가져오기" },
+  { id:"redlight", emo:"🚦", name:"빨간 불", desc:"한 턴에 5초, 늦으면 자동 패스" }
 ];
+function variantById(id){ return WEEKLY_VARIANTS.filter(function(v){ return v.id===id; })[0] || null; }
 // KST day 0 (1970-01-01) was a Thursday, so +3 puts week boundaries on Mondays.
 function weeklyVariant(){ return WEEKLY_VARIANTS[Math.floor((kstDayNum() + 3) / 7) % WEEKLY_VARIANTS.length]; }
 var pendingVariant = null;
@@ -1234,8 +1293,23 @@ var UNLOCK_MILESTONES = [
   { id:"misc:hard30",     kind:"title",  label:"고수",      check:function(s){ return s.hardWins>=100; },       detail:function(s){ return "어려움 AI 승리 "+Math.min(s.hardWins,100)+"/100회"; } },
   { id:"misc:podium",     kind:"title",  label:"챌린저",    check:function(s){ return s.seasonPodium; },       boolCond:true, detail:function(s){ return "챌린지 시즌 1~3위 달성"; } },
   { id:"misc:champion",   kind:"border", label:"트로피",    check:function(s){ return s.seasonChampion; },     boolCond:true, detail:function(s){ return "챌린지 시즌 1위 달성"; } },
+  // play:true — the plays' own rewards; 레전드 and 솔라리스 (every achievement) don't ask for them.
+  { id:"play:book",    kind:"title",  label:"도장 깨기", play:true, check:function(){ return bookCount(1)>=28; }, detail:function(){ return "도감 "+bookCount(1)+"/28칸"; } },
+  { id:"play:gold",    kind:"border", label:"금도장", play:true, check:function(){ return bookCount(2)>=28; }, detail:function(){ return "도감 금 도장 "+bookCount(2)+"/28개"; } },
+  { id:"play:puzzle",  kind:"title",  label:"퍼즐러", play:true, check:function(){ return Object.keys(loadPlays().puz || {}).length>0; }, boolCond:true, detail:function(){ return "오늘의 퍼즐 완료"; } },
+  { id:"play:tower",   kind:"border", label:"꼭대기", play:true, check:function(){ return (loadPlays().tower||0)>=20; }, detail:function(){ return "탑 오르기 "+Math.min(loadPlays().tower||0, 20)+"/20층"; } },
+  { id:"play:stars",   kind:"title",  label:"별 볼 일 있음", play:true, check:function(){ return adventureStars()>=144; }, detail:function(){ return "모험 별 "+adventureStars()+"/144개"; } },
+  { id:"play:team1",   kind:"title",  label:"짝꿍", play:true, check:function(){ return (loadPlays().team||0)>=1; }, boolCond:true, detail:function(){ return "2:2 팀전 승리"; } },
+  { id:"play:team10",  kind:"title",  label:"환상의 호흡", play:true, check:function(){ return (loadPlays().team||0)>=10; }, detail:function(){ return "2:2 팀전 승리 "+Math.min(loadPlays().team||0, 10)+"/10회"; } },
+  { id:"play:team50",  kind:"title",  label:"영혼의 단짝", play:true, check:function(){ return (loadPlays().team||0)>=50; }, detail:function(){ return "2:2 팀전 승리 "+Math.min(loadPlays().team||0, 50)+"/50회"; } },
   { id:"misc:colors20",   kind:"title",  label:"정복자",    check:function(s){ return s.hard4Wins>=100; },     detail:function(s){ return "4인전 어려움 AI 상대 "+Math.min(s.hard4Wins,100)+"/100승"; } }
 ];
+/** Stars of 모험: three bits a stage, eight stages a region. */
+function adventureStars(){
+  var adv = loadPlays().adv || {}, n = 0;
+  Object.keys(adv).forEach(function(r){ Object.values(adv[r] || []).forEach(function(b){ n += (b&1) + (b>>1&1) + (b>>2&1); }); });
+  return n;
+}
 // Runs during startup unlock migration, before ALL_COLORS is assigned — so list colors here.
 function colorsAt20(s){
   return ["PINK","BLUE","YELLOW","GREEN"].filter(function(c){ return (s.winsByColor[c]||0)>=20; }).length;
@@ -1341,7 +1415,7 @@ function recordGameResult(outcome, meta){
       if(meta.isOnline) stats.onlineWins = stats.onlineWins+1;
       if(meta.isOnline && meta.playerCount===4) stats.fourPOnlineWins = stats.fourPOnlineWins+1;
       if(meta.straight && meta.straight.start===7) stats.hasKStraightWin = true;
-      if(meta.straight) stats.winsByColor[meta.straight.color] = (stats.winsByColor[meta.straight.color]||0)+1;
+      if(meta.straight && meta.straight.color) stats.winsByColor[meta.straight.color] = (stats.winsByColor[meta.straight.color]||0)+1;
     }
   } else if(outcome==="draw"){
     stats.draws = stats.draws+1;
@@ -1357,7 +1431,7 @@ function recordGameResult(outcome, meta){
   return result.newly;
 }
 function bumpStatAndCheck(field, delta){
-  if(state.daily) return;
+  if(state.daily || state.play) return;
   var stats = loadStats();
   stats[field] = (stats[field]||0)+delta;
   saveStats(stats);
@@ -1454,12 +1528,20 @@ function logBalanceGame(){
     bombs: b.bombs || 0,
     autoResets: b.autoResets || 0,
     straight: ws ? { color:ws.color, start:ws.start } : null,
+    variant: (state.variant || "")+(state.team ? "+team" : "")+(state.players.some(function(p){ return p.ab; }) ? "+ability" : ""),
     at: F.serverTimestamp()
   }).catch(function(e){ console.error("밸런스 기록 실패", e); });
 }
 function maybeRecordLocalGameResult(outcome, meta){
   if(state.statsRecorded) return;
   state.statsRecorded = true;
+  if(outcome==="win" && !(state.play && state.play.kind==="puzzle")) stampBook(meta && meta.straight);
+  // Tables set by plays/*.js keep their own records; nothing else counts them.
+  if(state.play){
+    if(state.play.onEnd) state.play.onEnd(outcome);
+    saveProgressNow();
+    return;
+  }
   // The daily puzzle has its own leaderboard and doesn't count toward stats or achievements.
   if(state.daily){
     // Challenge games only count toward the 챌린저 title.
@@ -1486,8 +1568,78 @@ function maybeRecordLocalGameResult(outcome, meta){
     recordAccountResult(outcome, isMultiplayer());
     applyRankResult(lpForGame(outcome));
   }
+  if(state.team && outcome==="win") changePlays(function(p){ p.team = (p.team||0)+1; });
   if(iAmHost()) logBalanceGame();
   saveProgressNow();
+}
+
+/* ---------------- 도감 and what the plays reached (straightPlays, merged by mergePlays) ---------------- */
+// { book:{ PINK:[0,0,0,0,0,0,0], … }, tower:20, adv:{ "1":[7,…] }, puz:{ "202612":{ "28":7 } }, team:3, cup:1 }
+// book: 0 nothing, 1 stamped, 2 gold (made without a joker or a prism).
+function loadPlays(){
+  var p = null;
+  try{ p = JSON.parse(localStorage.getItem("straightPlays") || "null"); }catch(e){}
+  return p && typeof p==="object" && !Array.isArray(p) ? p : {};
+}
+/** Changes the record, then looks for titles and borders it earns. */
+function changePlays(change){
+  var p = loadPlays();
+  change(p);
+  try{ localStorage.setItem("straightPlays", JSON.stringify(p)); }catch(e){}
+  var r = checkUnlocks(loadStats(), loadUnlocksRaw() || straightUnlocks);
+  straightUnlocks = r.updated;
+  saveUnlocks(straightUnlocks);
+  showUnlockPopup(r.newly);
+  saveProgressSoon();
+  return p;
+}
+/** How many of the 28 (or of one color's 7) are stamped at least this well. */
+function bookCount(least, color){
+  var b = loadPlays().book || {};
+  return ["PINK","BLUE","YELLOW","GREEN"].reduce(function(n, c){
+    return n + (color && color!==c ? 0 : Object.values(b[c] || []).filter(function(x){ return x>=least; }).length);
+  }, 0);
+}
+var lastStamps = [];   // what the game just finished stamped: [{ color, start, gold, isNew }]
+function stampBook(straight){
+  lastStamps = [];
+  if(!straight || !state.winnerStraight) return;
+  var cards = straightOf(state.winnerIndex, straight), starts = straight.len===6 ? [straight.start, straight.start+1] : [straight.start];
+  starts.forEach(function(start){
+    var five = cards.slice(start-straight.start, start-straight.start+5).filter(Boolean), plain = five.filter(function(c){ return !c.isJoker && !c.isPrism; });
+    // A 무지개 스트레이트 counts when it turned out to be in one color.
+    var color = straight.color || (plain.length && plain.every(function(c){ return c.color===plain[0].color; }) ? plain[0].color : null);
+    var gold = five.length===5 && plain.length===5 && plain.every(function(c){ return c.color===color; });
+    if(color) lastStamps.push({ color:color, start:start, gold:gold });
+  });
+  if(!lastStamps.length) return;
+  changePlays(function(p){
+    var b = p.book = p.book || {};
+    lastStamps.forEach(function(s){
+      var row = b[s.color] = Array.isArray(b[s.color]) ? b[s.color] : [0,0,0,0,0,0,0], had = row[s.start-1]||0;
+      row[s.start-1] = Math.max(had, s.gold ? 2 : 1);
+      s.isNew = row[s.start-1]>had;
+    });
+  });
+}
+// One-time coins of the plays: { key in wallets/{uid}.claimed: coins }, the same in firestore.rules.
+var PLAY_COINS = { "book:PINK":5, "book:BLUE":5, "book:YELLOW":5, "book:GREEN":5, "book:all":20,
+  "tower:5":3, "tower:10":5, "tower:20":10, "adv:1":5, "adv:2":5, "adv:3":5, "adv:4":5, "adv:5":5, "adv:6":5 };
+function kstMonthNum(){ var d = new Date(serverNow() + 9*3600000); return d.getUTCFullYear()*12 + d.getUTCMonth()+1; }
+function playCoins(key){ return PLAY_COINS[key] || (key==="puzzle:"+kstMonthNum() ? 5 : 0); }
+function playClaimed(key){ var w = account && account.wallet; return !!(w && Array.isArray(w.claimed) && w.claimed.indexOf(key)!==-1); }
+/** The reward's button: takes the coins, tells it, then calls done(). */
+function claimPlayCoins(key, btn, done){
+  if(needsLogin("로그인하면 코인을 받을 수 있어요.")) return;
+  walletAction(btn, function(){ return claimFirstStep({ id:key, coins:playCoins(key) }); }, function(){
+    coinToast(COIN_SVG+" 코인 "+playCoins(key)+"개를 받았어요");
+    if(done) done();
+  });
+}
+/** Rewards of 도감 that are there to take (the badge on the main screen). */
+function bookRewards(){
+  return ALL_COLORS.map(function(c){ return { key:"book:"+c, have:bookCount(1, c), need:7 }; }).concat([{ key:"book:all", have:bookCount(1), need:28 }])
+    .map(function(r){ r.coins = PLAY_COINS[r.key]; r.taken = playClaimed(r.key); r.ready = r.have>=r.need && !r.taken; return r; });
 }
 
 // migrateOldUnlocksIfNeeded() must run before initUnlocksIfNeeded() reads straightUnlocks,
@@ -1540,7 +1692,7 @@ function setBackPreset(idx){
   saveProgressSoon();
 }
 
-var ALL_COLORS = ["PINK","BLUE","YELLOW","GREEN"];
+var ALL_COLORS = Rules.ALL_COLORS, ACE = Rules.ACE;
 
 // A theme repaints every screen of this player's own game: its class sets the colours and the
 // backdrops (art/themes.css). Cards keep one set of colours in every theme.
@@ -1587,14 +1739,29 @@ function isThemeOwned(theme){
 // Its reward items carry gm:true in their preset lists.
 function grandMasterProgress(unlocks){
   unlocks = unlocks || straightUnlocks;
-  var done = UNLOCK_MILESTONES.filter(function(m){ return unlocks.indexOf(m.id)!==-1; }).length;
-  return { done:done, total:UNLOCK_MILESTONES.length };
+  var asked = UNLOCK_MILESTONES.filter(function(m){ return !m.play; });
+  return { done:asked.filter(function(m){ return unlocks.indexOf(m.id)!==-1; }).length, total:asked.length };
 }
 function isGrandMaster(unlocks){
   var p = grandMasterProgress(unlocks);
   return p.done>=p.total;
 }
 // Fields every player object carries so other clients can render this player's badges.
+/** The avatar I play as. */
+function myCharacter(){
+  var ch = chosenCharacter;
+  if(!ch || !isAvatarUnlocked(ch.name, straightUnlocks)) ch = presetByName("avatar", getDefaultAvatarName());
+  if(!ch || !isAvatarUnlocked(ch.name, straightUnlocks)) ch = presetByName("avatar", UNLOCK_STARTER_AVATARS[0]);
+  return ch;
+}
+/** The 짝 세트 worn whole (avatar, pattern and border of one id), or "": it has its own entrance. */
+function wornSet(ch){
+  var id = CARD_BACK_PRESETS[backPresetIndex].id;
+  return PAIR_SETS.indexOf(id)!==-1 && ch && ch.id===id && activeBorderCls()==="border-"+id ? id : "";
+}
+/** 친구 대회: the last cup's winner wears a crown for a day. */
+var CROWN_MS = 86400000;
+function crownOf(until){ var left = Number(until) - serverNow(); return left>0 && left<=CROWN_MS+60000 ? Number(until) : 0; }
 function myMemberFields(){ return { vip:hasMembership(), master:isGrandMaster(), medal:(account && account.medal) || 0 }; }
 function bareName(name){ return String(name||"").replace(/ \(나\)$/, ""); }
 
@@ -1710,6 +1877,12 @@ var TITLE_PRESETS = [
   { id:"prismhunter", name:"프리즘 헌터" },
   { id:"hardcore", name:"고수" },
   { id:"challenger", name:"챌린저" },
+  { id:"bookend", name:"도장 깨기" },
+  { id:"puzzler", name:"퍼즐러" },
+  { id:"allstars", name:"별 볼 일 있음" },
+  { id:"mate", name:"짝꿍" },
+  { id:"harmony", name:"환상의 호흡" },
+  { id:"soulmate", name:"영혼의 단짝" },
   { id:"grandmaster", name:"레전드", gm:true },
   // Event mail only (📮 우편함).
   { id:"founder", name:"라떼는 말이야", mail:true, desc:"알파테스트 참여 멤버 보상" }
@@ -1725,6 +1898,8 @@ var BORDER_PRESETS = [
   { id:"mane", name:"사자 갈기", cls:"border-mane" },
   { id:"crystal", name:"수정구", cls:"border-crystal" },
   { id:"trophy", name:"트로피", cls:"border-trophy" },
+  { id:"goldstamp", name:"금도장", cls:"border-goldstamp" },
+  { id:"towertop", name:"꼭대기", cls:"border-towertop" },
   // Grand Master border.
   { id:"legend", name:"솔라리스", cls:"border-legend", gm:true },
   // Shop.
@@ -1856,9 +2031,10 @@ function activeBorderCls(){
 function playerTagHTML(p, extraCls){
   var titleHTML = p.title ? ("<span class=\"name-tag-title\">"+p.title+"</span>") : "";
   var crownHTML = p.vip ? "<span class=\"vip-crown\" title=\"멤버십\">"+Art.icon("crown")+"</span>" : "";
+  var cupHTML = p.crown ? "<span class=\"cup-crown\" title=\"친구 대회 우승\">"+Art.icon("cupcrown")+"</span>" : "";
   var medalHTML = p.medal ? "<span class=\"season-medal\" title=\"지난달 챌린지 "+p.medal+"위\">"+Art.icon("medal"+p.medal)+"</span>" : "";
   return "<span class=\"name-tag "+(p.border||"border-basic")+" "+(extraCls||"")+"\"><span class=\"name-tag-avatar\">"+p.avatar+crownHTML+"</span>"+
-    "<span class=\"tag-plate\"><i class=\"td-a\"></i><i class=\"td-b\"></i><i class=\"td-s\"></i><i class=\"td-c\"></i><span class=\"name-tag-label\">"+titleHTML+"<span class=\"name-tag-text\" translate=\"no\">"+medalHTML+p.name+"</span></span>"+rankTagHTML(p.lv)+"</span></span>";
+    "<span class=\"tag-plate\"><i class=\"td-a\"></i><i class=\"td-b\"></i><i class=\"td-s\"></i><i class=\"td-c\"></i><span class=\"name-tag-label\">"+titleHTML+"<span class=\"name-tag-text\" translate=\"no\">"+cupHTML+medalHTML+p.name+"</span></span>"+rankTagHTML(p.lv)+"</span></span>";
 }
 
 function findMilestoneByLabel(kind, label){
@@ -1980,10 +2156,29 @@ var tooltipLayer = document.getElementById("tooltip-layer");
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
 
+var PLAY_V = "20261229a", playParts = {};
+/** plays/<name>.js with its styles; ready to use (it has been given G) when the promise is kept. */
+function loadPlay(name){
+  if(playParts[name]) return playParts[name];
+  var css = el("link");
+  css.rel = "stylesheet";
+  css.href = "plays/"+name+".css?v="+PLAY_V;
+  var styled = new Promise(function(done){ css.onload = css.onerror = done; });
+  document.head.appendChild(css);
+  var part = playParts[name] = Promise.all([import("./plays/"+name+".js?v="+PLAY_V), styled]).then(function(r){
+    r[0].init(G);
+    return part.ready = r[0];
+  });
+  part.catch(function(){ delete playParts[name]; css.remove(); });
+  return part;
+}
+function withPlay(name, run){
+  return loadPlay(name).then(run, function(e){ console.error("불러오기 실패: "+name, e); coinToast("불러오지 못했어요. 인터넷 연결을 확인해 주세요."); });
+}
 function switchScreen(name){
   if(name==="game" && typeof missionBase==="function" && MISSION_PERIODS) missionBase();
   if(name==="game") state.lastRank = null;
-  if(name==="start" && typeof refreshMissionBadge==="function") refreshMissionBadge();
+  if(name==="start" && typeof refreshMissionBadge==="function"){ refreshMissionBadge(); if(G) refreshBookBadge(); }
   if(name==="win" && typeof renderWinProgress==="function") setTimeout(renderWinProgress, 0);
   // 수집품 shows every effect live: lift idle rest and low-power while it is open.
   var rootEl = document.documentElement;
@@ -1996,7 +2191,7 @@ function switchScreen(name){
     var rb = $("rematch-btn");
     if(rb) rb.classList.toggle("hidden", !(state.mpRoomCode && state.players[state.myIndex] && !state.players[state.myIndex].aiTakeover));
   }
-  ["start","avatar","mode","online-choice","room-create","join","lobby","count","order","game","win","collection","daily"].forEach(function(s){
+  ["start","avatar","mode","online-choice","room-create","join","lobby","count","ability","play","order","game","win","collection","daily"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
   if(name==="start"){ renderStartFan(); renderStartMe(); }
@@ -2486,65 +2681,6 @@ function setBgmTrack(idx){
   if(bgmPlaying && bgmOn) playBgmBuffer();
 }
 
-// The daily challenge deals everyone the same game: while it runs, shuffles draw from a
-// generator seeded by the date instead of Math.random.
-var gameRng = null;
-function gameRand(){ return gameRng ? gameRng() : Math.random(); }
-function seededRng(str){
-  var h = 1779033703 ^ str.length;
-  for(var i=0;i<str.length;i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; }
-  var a = h>>>0;
-  return function(){
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    var t = Math.imul(a ^ a>>>15, 1 | a);
-    t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t;
-    return ((t ^ t>>>14)>>>0) / 4294967296;
-  };
-}
-function shuffle(arr){
-  for(var i=arr.length-1;i>0;i--){
-    var j=Math.floor(gameRand()*(i+1));
-    var t=arr[i]; arr[i]=arr[j]; arr[j]=t;
-  }
-  return arr;
-}
-
-function colorsForCount(n){ return ALL_COLORS.slice(0, n); }
-
-// Each game randomly picks 2 of the 10 ranks to be this game's "prism ranks". This
-// doesn't add cards: for a prism rank, one of its 2 normal per-color copies becomes a
-// colorless prism instead (so total card count per rank stays the same). A fresh pair
-// each game keeps which ranks are wild unpredictable from one game to the next.
-// Ranks are 2..10 and A, which counts as 11 (the highest card).
-var ACE = 11;
-function pickPrismRanks(count){
-  var ranks = [2,3,4,5,6,7,8,9,10,ACE];
-  return shuffle(ranks).slice(0, count||2);
-}
-
-// variant: a 주간 이벤트 id (jokers4 / nojoker / bombs) or nothing.
-function buildDeck(colors, prismRanks, variant){
-  var deck=[]; var id=0;
-  colors.forEach(function(c){
-    for(var v=2; v<=ACE; v++){
-      if(prismRanks.indexOf(v)!==-1){
-        deck.push({ id:id++, color:c, value:v, isJoker:false, isPrism:false });
-        deck.push({ id:id++, color:null, value:v, isJoker:false, isPrism:true });
-      } else {
-        for(var s=0; s<2; s++){
-          deck.push({ id:id++, color:c, value:v, isJoker:false, isPrism:false });
-        }
-      }
-    }
-  });
-  var jokers = variant==="jokers4" ? 4 : variant==="nojoker" ? 0 : 2;
-  for(var i=0;i<jokers;i++) deck.push({ id:id++, isJoker:true, color:null, value:null, isPrism:false });
-  // Reset cards: player count - 1 (2p=1, 3p=2, 4p=3; colors.length === player count).
-  var bombs = colors.length-1 + (variant==="bombs" ? 2 : 0);
-  for(var r=0;r<bombs;r++) deck.push({ id:id++, isReset:true, isJoker:false, color:null, value:null, isPrism:false });
-  return deck;
-}
-
 // Final consonant of the last syllable (0 = none, 8 = ㄹ); digits and A read aloud (칠, 십, 에이).
 function jongOf(word){
   var w = String(word).trim();
@@ -2566,86 +2702,18 @@ function coinLabel(coin){
   return COLOR_NAMES[coin.color] + " " + v;
 }
 
-function pointValue(coin){ if(coin.isReset) return 0; if(coin.isJoker) return 10; return captureValue(coin); }
-
 function rankLabel(v){
   if(v===ACE || v===1) return "A";
   return v;
 }
 
-/* eat validity rules:
-   - joker in hand can no longer capture anything (see bankJoker for the joker's real use)
-   - floor joker can only be captured by a hand A
-   - same NUMBER beats regardless of color
-   - prism cards (color:null) skip the color check entirely
-   - otherwise same color required, and hand value >= floor value
-   - reset card: never captures from hand (it's used instead); on the floor any card takes it
-*/
-// A captures as 1 (the lowest); only straights also read it as 11.
-function captureValue(c){ return c.value===ACE ? 1 : c.value; }
-function isValidEat(hand, floor){
-  if(hand.isJoker || hand.isReset) return false;
-  if(floor.isReset) return true;
-  if(floor.isJoker) return hand.value === ACE;
-  if(hand.value === floor.value) return true;
-  if(!hand.isPrism && !floor.isPrism && hand.color !== floor.color) return false;
-  return captureValue(hand) >= captureValue(floor);
-}
-// Straight windows run A(1)-2-3-4-5 up to 7-8-9-10-A(11): an A fills both ends.
-function markStraightValue(vals, v){ vals[v] = true; if(v===ACE) vals[1] = true; }
-
-function findStraight(score, colors){
-  var jokerCount = score.filter(function(c){ return c.isJoker; }).length;
-  for(var ci=0; ci<colors.length; ci++){
-    var color = colors[ci];
-    var vals = {};
-    score.forEach(function(c){ if(!c.isJoker && (c.color===color || c.isPrism)) markStraightValue(vals, c.value); });
-    for(var start=1; start<=7; start++){
-      var missing=0;
-      for(var k=0;k<5;k++){
-        if(!vals[start+k]) missing++;
-      }
-      if(missing<=jokerCount) return { color:color, start:start };
-    }
-  }
-  return null;
-}
-
-// Closest a score pile is to a straight: the best color/window, counting jokers as wild
-// (same rules as findStraight). count is 0–5; 5 means findStraight would succeed.
-function straightProgress(score, colors){
-  var jokerCount = score.filter(function(c){ return c.isJoker; }).length;
-  var best = { color:null, count:0 };
-  colors.forEach(function(color){
-    var vals = {};
-    score.forEach(function(c){ if(!c.isJoker && (c.color===color || c.isPrism)) markStraightValue(vals, c.value); });
-    for(var start=1; start<=7; start++){
-      var have = 0;
-      for(var k=0;k<5;k++){ if(vals[start+k]) have++; }
-      var n = Math.min(5, have + jokerCount);
-      if(n>best.count) best = { color:color, count:n, start:start };
-    }
-  });
-  return best;
-}
-// The five steps of one straight window, each with the card that fills it (jokers last) or null.
-function straightSteps(score, color, start){
-  var used = {}, steps = [];
-  for(var k=0;k<5;k++){
-    var fits = score.filter(function(c){ return !used[c.id] && !c.isJoker && !c.isReset && (c.color===color || c.isPrism) && (c.value===start+k || (c.value===ACE && start+k===1)); });
-    var c = fits.filter(function(c){ return !c.isPrism; })[0] || fits[0] || null;
-    if(c) used[c.id] = true;
-    steps.push(c);
-  }
-  var jokers = score.filter(function(c){ return c.isJoker; });
-  return steps.map(function(c){ return c || jokers.shift() || null; });
-}
+// A 무지개 스트레이트 has no color of its own.
+function colorName(c){ return c ? COLOR_NAMES[c] : "무지개"; }
 // "레디!": announced once, by whichever client made the move, when a player reaches 4/5.
 function announceReady(playerIdx, beforeCount){
-  var p = state.players[playerIdx];
-  var prog = straightProgress(p.score, state.colors);
-  if(beforeCount>=4 || prog.count!==4) return;
-  pushLog("🔥 "+bareName(p.name)+" 레디! ("+COLOR_NAMES[prog.color]+" 4/5)");
+  var prog = Rules.progressOf(state, playerIdx);
+  if(beforeCount>=prog.len-1 || prog.count!==prog.len-1) return;
+  pushLog("🔥 "+bareName(state.players[playerIdx].name)+" 레디! ("+colorName(prog.color)+" "+prog.count+"/"+prog.len+")");
   sfxReady();
 }
 
@@ -2673,7 +2741,13 @@ var state = {
   isDraw: false,
   turnSeq: 0,
   stagnantTurns: 0,
-  floorResetStreak: 0,
+  seed: "",         // every shuffle and AI decision comes from it (engine.js)
+  variant: null,    // 특별 규칙
+  team: false,      // 2:2: seats 0 and 2 against 1 and 3
+  left: 1,          // captures left in this turn
+  acted: false,     // something was taken this turn
+  again: false,     // the same player goes on after this turn (한 번 더)
+  play: null,       // a table set by plays/*.js (startTable)
   balance: { jokers:0, bombs:0, autoResets:0 },
   turnDeadline: 0,
   hostIndex: 0,
@@ -2766,7 +2840,9 @@ function roomStatePayload(){
     currentTurnPos: state.currentTurnPos,
     turnSeq: state.turnSeq,
     stagnantTurns: state.stagnantTurns,
-    floorResetStreak: state.floorResetStreak,
+    left: state.left,
+    acted: !!state.acted,
+    again: !!state.again,
     balance: state.balance,
     turnDeadline: state.turnDeadline,
     hostIndex: state.hostIndex,
@@ -2793,9 +2869,12 @@ function cleanCard(c){
   if(!c || typeof c!=="object") return null;
   var v = Number(c.value);
   var special = !!c.isJoker || !!c.isReset;
-  return { id:Number(c.id)||0, isJoker:!!c.isJoker, isReset:!!c.isReset, isPrism:!!c.isPrism,
+  var out = { id:Number(c.id)||0, isJoker:!!c.isJoker, isReset:!!c.isReset, isPrism:!!c.isPrism,
     color: ALL_COLORS.indexOf(c.color)!==-1 ? c.color : null,
     value: special ? null : (v>=2 && v<=ACE ? v : ACE) };
+  if(c.down) out.down = true;                                        // 뒤집힌 바닥
+  if(c.lock>=0 && c.till>0){ out.lock = Number(c.lock); out.till = Number(c.till); }   // 자물쇠
+  return out;
 }
 function cleanCards(list){ return Array.isArray(list) ? list.map(cleanCard).filter(Boolean) : []; }
 function cleanPlayer(p){
@@ -2823,13 +2902,19 @@ function cleanPlayer(p){
   out.medal = [1,2,3].indexOf(Number(p.medal))!==-1 ? Number(p.medal) : 0;
   out.lv = /^(Lv\.([1-9]|10)|Ace|PRISM)$/.test(p.lv) ? p.lv : null;
   out.isAI = !!p.isAI;
+  out.side = Number(p.side)===1 ? 1 : 0;
+  out.set = PAIR_SETS.indexOf(p.set)!==-1 ? p.set : "";
+  out.crown = crownOf(p.crown);
+  out.ab = Rules.ABILITIES.indexOf(p.ab)!==-1 ? p.ab : null;
+  out.abUsed = !!p.abUsed;
+  delete out.mods; delete out.prof;   // only a tower or an adventure table has these
   out.hand = cleanCards(p.hand);
   out.score = cleanCards(p.score);
   return out;
 }
 function cleanStraight(ws){
-  return (ws && typeof ws==="object" && ALL_COLORS.indexOf(ws.color)!==-1 && Number(ws.start)>=1 && Number(ws.start)<=7)
-    ? { color:ws.color, start:Number(ws.start) } : null;
+  if(!ws || typeof ws!=="object" || !(Number(ws.start)>=1 && Number(ws.start)<=7)) return null;
+  return { color:ALL_COLORS.indexOf(ws.color)!==-1 ? ws.color : null, start:Number(ws.start), len:Number(ws.len)===6 ? 6 : 5 };
 }
 // A mark (quit, back) sent without a connection can arrive in a later game: it holds only for its own.
 function markHolds(m, data){ return !!m && (m.g===undefined || Number(m.g)===(Number(data.game)||0)); }
@@ -2840,7 +2925,8 @@ function sanitizeRoomData(data){
   data.colors = Array.isArray(data.colors) ? data.colors.filter(function(c){ return ALL_COLORS.indexOf(c)!==-1; }) : [];
   data.prismRanks = Array.isArray(data.prismRanks) ? data.prismRanks.map(Number).map(function(n){ return n===1 ? ACE : n; }).filter(function(n){ return n>=2 && n<=ACE; }) : [];
   data.log = Array.isArray(data.log) ? data.log.slice(0,30).map(function(m){ return String(m).slice(0,200); }) : [];
-  data.maxPlayers = Math.min(4, Math.max(2, Number(data.maxPlayers)||4));
+  data.mode = ["team","cup"].indexOf(data.mode)!==-1 ? data.mode : "solo";
+  data.maxPlayers = Math.min(data.mode==="cup" ? 8 : 4, Math.max(2, Number(data.maxPlayers)||4));
   var n = data.players.length;
   data.turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder.map(Number).filter(function(i){ return data.players[i]; }) : [];
   if(data.phase==="playing" && !data.turnOrder.length) data.turnOrder = data.players.map(function(p, i){ return i; });
@@ -2852,8 +2938,14 @@ function sanitizeRoomData(data){
   data.turnDeadline = Math.max(0, Number(data.turnDeadline)||0);
   data.hostIndex = Math.min(Math.max(0, Math.floor(Number(data.hostIndex)||0)), Math.max(0, n-1));
   data.claimSeq = Number.isFinite(Number(data.claimSeq)) ? Number(data.claimSeq) : -1;
+  data.seed = String(data.seed||"").slice(0, 64);
+  data.variant = Rules.VARIANTS.indexOf(data.variant)!==-1 ? data.variant : null;
+  data.ability = !!data.ability;
+  data.left = data.left===undefined ? 1 : Math.min(3, Math.max(0, Math.floor(Number(data.left)||0)));
+  data.acted = !!data.acted;
+  data.again = !!data.again;
   data.fx = Array.isArray(data.fx) ? data.fx.slice(-6).map(function(e){
-    if(!e || typeof e!=="object" || ["cap","bomb"].indexOf(e.k)===-1) return null;
+    if(!e || typeof e!=="object" || ["cap","bomb","ab"].indexOf(e.k)===-1) return null;
     return { n:Math.floor(Number(e.n)||0), by:String(e.by||"").slice(0,40), k:e.k,
       p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:typeof e.e==="string" && /^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
   }).filter(Boolean) : [];
@@ -2886,6 +2978,12 @@ function sanitizeRoomData(data){
 function handleRoomSnapshot(data){
   sanitizeRoomData(data);
   var onScreen = function(n){ return !$("screen-"+n).classList.contains("hidden"); };
+  // 친구 대회: the bracket, and the rooms of its matches, are plays/cup.js's.
+  if(state.cup || (data.mode==="cup" && data.phase!=="lobby")){
+    var code = state.mpRoomCode;
+    if(playParts.cup && playParts.cup.ready) { if(playParts.cup.ready.room(code, data)) return; }
+    else { withPlay("cup", function(p){ if(state.mpRoomCode===code) handleRoomSnapshot(data); }); return; }
+  }
   if(data.phase==="lobby"){
     var mine = -1, wasPlaying = onScreen("game") || onScreen("win");
     roomStale = false;
@@ -3005,9 +3103,10 @@ function playRemoteFx(fx){
     lastFxSeen = e.n;
     if(e.by===myClientId) return;
     if(e.k==="bomb"){ playBombBlast(); bomb = true; return; }
+    if(e.k==="ab"){ if(ABILITY_TEXT[e.e] && state.players[e.p]){ popAbility(e.p, e.e); sfxJoker(); } return; }
     var slot = document.querySelectorAll("#floor-board .floor-slot")[e.f];
     var from = slot && slot.querySelector(".card");
-    var dest = document.querySelector('.opponent-card[data-player-idx="'+e.p+'"]');
+    var dest = seatBox(e.p);
     if(!from || !dest || !e.c) return;
     var rect = from.getBoundingClientRect();
     hitMark(slot, null);
@@ -3094,7 +3193,13 @@ function applyRemoteRoomState(data){
   state.currentTurnPos = data.currentTurnPos || 0;
   state.turnSeq = data.turnSeq || 0;
   state.stagnantTurns = data.stagnantTurns || 0;
-  state.floorResetStreak = data.floorResetStreak || 0;
+  state.seed = data.seed;
+  state.variant = data.variant;
+  state.team = data.mode==="team";
+  state.left = data.left;
+  state.acted = data.acted;
+  state.again = data.again;
+  state.play = state.daily = state.stream = null;
   state.balance = data.balance;
   state.turnDeadline = data.turnDeadline;
   state.hostIndex = data.hostIndex;
@@ -3153,7 +3258,7 @@ function applyRemoteRoomState(data){
     } else {
       var winner = state.players[state.winnerIndex];
       if(winner && state.winnerStraight){
-        if(state.winnerIndex===state.myIndex){
+        if(iWon()){
           maybeRecordLocalGameResult("win", {
             difficulty: state.aiDifficulty,
             isOnline: isMultiplayer(),
@@ -3168,7 +3273,7 @@ function applyRemoteRoomState(data){
         });
       } else if(winner){
         // Won because the other player surrendered.
-        if(state.winnerIndex===state.myIndex) maybeRecordLocalGameResult("win", { isOnline:true, playerCount: state.turnOrder.length });
+        if(iWon()) maybeRecordLocalGameResult("win", { isOnline:true, playerCount: state.turnOrder.length });
         else maybeRecordLocalGameResult("loss");
         clearTurnTimer();
         playSurrenderCeremony(function(){ showWinScreen(winner, null, "🏳️ 상대가 항복했어요"); });
@@ -3198,15 +3303,18 @@ function showPrismIntro(ranks){
   box.id = "prism-intro";
   var cards = el("div","prism-intro-cards");
   (ranks||[]).forEach(function(v, i){ cards.appendChild(cardEl({ id:"intro-"+i, isPrism:true, value:v, color:null }, {})); });
-  var ev = state.variant && WEEKLY_VARIANTS.filter(function(v){ return v.id===state.variant; })[0];
-  if(ev) box.appendChild(el("div","prism-intro-event","<span>🎪 주간 이벤트</span><b>"+ev.emo+" "+ev.name+"</b><small>"+ev.desc+"</small>"));
+  var ev = variantById(state.variant), pl = state.play;
+  if(pl && pl.intro) box.appendChild(el("div","prism-intro-event", pl.intro));
+  else if(ev) box.appendChild(el("div","prism-intro-event","<span>"+(isMultiplayer() ? "특별 규칙" : "🎪 주간 이벤트")+"</span><b>"+ev.emo+" "+ev.name+"</b><small>"+ev.desc+"</small>"));
   box.appendChild(el("div","prism-intro-title","✨ 이번 판 프리즘"));
   box.appendChild(cards);
   box.appendChild(el("div","prism-intro-sub","이 숫자는 모든 색으로 쓸 수 있어요"));
   host.appendChild(box);
   introUntil = Date.now() + PRISM_INTRO_MS;
   state.animating = true;
+  var run = gameRun;
   setTimeout(function(){
+    if(run!==gameRun){ box.remove(); return; }
     box.classList.add("out");
     setTimeout(function(){ box.remove(); }, 350);
     state.animating = false;
@@ -3225,7 +3333,9 @@ function maybeDriveAi(idx, delay){
     delay = !isMultiplayer() ? 900 : (p && p.aiTakeover ? 2400 : 1600);
   }
   delay += Math.max(0, introUntil - Date.now());
+  var run = gameRun;
   setTimeout(function(){
+    if(run!==gameRun) return;
     // Not its turn at this moment (an older room state is showing): let the next one call it again.
     if(currentPlayerIdx()!==idx){ delete aiDriveGuard[key]; return; }
     aiTakeTurn(idx);
@@ -3244,35 +3354,19 @@ function localTestFlag(name){
 }
 var TURN_TIME_SCALE = localTestFlag("fast") ? 1/6 : 1;
 var STALL_GRACE_MS = 5000 * TURN_TIME_SCALE;
-function turnLimitMs(p){
-  if(p && p.isAI) return 20000 * TURN_TIME_SCALE;
-  var t = p ? (p.timeouts||0) : 0;
-  return (t>=2 ? 15000 : t===1 ? 30000 : 60000) * TURN_TIME_SCALE;
-}
+function turnLimitMs(p){ return Rules.turnLimit(p, state) * TURN_TIME_SCALE; }
+/** A turn's length against the AI, in seconds. */
+function soloSeconds(){ return Rules.rulesFor(state.variant).seconds || 60; }
 // Two timeouts in a row online hand the seat to an easy AI.
 function noteTimeout(idx){
-  var p = state.players[idx];
-  if(!p) return;
-  p.timeouts = (p.timeouts||0) + 1;
-  p.timeoutStreak = (p.timeoutStreak||0) + 1;
-  state.turnTimedOut = true;
-  if(isMultiplayer() && p.timeoutStreak>=2 && !p.aiTakeover){
-    p.isAI = true;
-    p.aiTakeover = true;
-    pushLog("🤖 "+bareName(p.name)+"님이 자리를 비워 AI(쉬움)가 대신 둡니다.");
-  }
+  if(Rules.noteTimeout(state, idx, isMultiplayer()))
+    pushLog("🤖 "+bareName(state.players[idx].name)+"님이 자리를 비워 AI(쉬움)가 대신 둡니다.");
 }
 function drawForStalled(idx){
   var p = state.players[idx];
   noteTimeout(idx);
-  var n = Math.min(2, state.centerDeck.length);
-  if(n>0){
-    p.hand = p.hand.concat(state.centerDeck.splice(0, n));
-    pushLog(logName(p)+"의 시간이 초과되어 "+n+"장을 뽑고 턴을 넘깁니다.");
-  } else {
-    pushLog(logName(p)+"의 시간이 초과되어 턴을 넘깁니다.");
-  }
-  state.stagnantTurns++;
+  var n = Rules.drawTwo(state, idx, true);
+  pushLog(logName(p)+"의 시간이 초과되어 "+(n ? n+"장을 뽑고 " : "")+"턴을 넘깁니다.");
   render();
   endTurn();
 }
@@ -3399,16 +3493,15 @@ function forfeitOnline(){
 
 // Online seats take the character equipped in the collection — no picking step.
 function lobbySeatPlayer(){
-  var ch = chosenCharacter;
-  if(!ch || !isAvatarUnlocked(ch.name, straightUnlocks)) ch = presetByName("avatar", getDefaultAvatarName());
-  if(!ch || !isAvatarUnlocked(ch.name, straightUnlocks)) ch = presetByName("avatar", UNLOCK_STARTER_AVATARS[0]);
-  var mf = myMemberFields();
-  return { clientId: myClientId, uid: account ? account.uid : null, name: chosenNickname || ch.name, characterName: ch.name,
+  var ch = myCharacter(), mf = myMemberFields();
+  return { side: 0, set: wornSet(ch), crown: crownOf(loadPlays().crown), clientId: myClientId, uid: account ? account.uid : null, name: chosenNickname || ch.name, characterName: ch.name,
     avatar: avatarIconHTML(ch), avatarPicked: true, title: activeTitleLabel(), border: activeBorderCls(), cheer: activeCheer() ? activeCheer().id : "",
     vip: mf.vip, master: mf.master, medal: mf.medal, lv: myRankLabel(), ready: false, isAI: false, hand: [], score: [] };
 }
 // Making or joining a room can take long (or wait for the connection). Going back, or 15 s without
 // an answer, gives it up: roomAsk moves on, and a room that still arrives is left again.
+// Rooms of another version of the rules can't be shared.
+var ROOM_V = Rules.ENGINE_V;
 var roomAsk = 0, ROOM_ASK_MS = 15000;
 function askRoom(run, done){
   var ask = ++roomAsk;
@@ -3438,7 +3531,8 @@ function createRoom(maxPlayers, cb, opts){
       code: code, maxPlayers: maxPlayers, hostClientId: myClientId, phase: "lobby", public: !!opts.public,
       colors: [], players: [me], floor: [], centerDeck: [], turnOrder: [], currentTurnPos: 0,
       gameOver: false, log: [], createdAt: serverNow(), updatedAt: serverNow(),
-      uids: account ? [account.uid] : []
+      uids: account ? [account.uid] : [],
+      v: ROOM_V, mode: opts.mode || "solo", variant: opts.variant || null, ability: !!opts.ability
     };
     if(ask!==roomAsk) return;
     fbSetDoc(fbDoc(fbDb,"rooms",code), roomData).then(function(){
@@ -3468,6 +3562,7 @@ function joinRoom(code, cb){
       if(ask!==roomAsk) return;
       if(!snap.exists()){ cb("방을 찾을 수 없습니다. 코드를 확인해주세요."); return; }
       var data = snap.data();
+      if((data.v||1)!==ROOM_V){ cb("앱 버전이 다른 방입니다. 앱을 새로 고친 뒤 다시 시도해 주세요."); return; }
       if(data.phase==="lobby" && !(data.players||[]).length){ cb("방이 닫혔습니다."); return; }
       if(data.phase!=="lobby"){
         var seat = -1;
@@ -3499,6 +3594,7 @@ function joinRoom(code, cb){
           if(!d.players.length) throw new Error("방이 닫혔습니다.");
           if(d.players.some(function(p){ return p.clientId===myClientId; })) return;
           if(d.players.length>=d.maxPlayers) throw new Error("방이 가득 찼습니다.");
+          if(d.mode==="team") me.side = d.players.filter(function(p){ return p.side===1; }).length < d.players.filter(function(p){ return p.side!==1; }).length ? 1 : 0;
           var upd = { players: d.players.concat([me]), updatedAt: serverNow() };
           if(Array.isArray(d.uids) && me.uid && d.uids.indexOf(me.uid)===-1) upd.uids = d.uids.concat([me.uid]);
           tx.update(ref, upd);
@@ -3581,6 +3677,7 @@ function startOnlineGame(){
   if(!iAmHost() || startingOnline || !state.mpRoomCode || !fbDb) return;
   if(!state.players.every(function(p){ return p.avatarPicked; })) return;
   startingOnline = true;
+  closeModal();
   var btn = $("lobby-start-btn"), label = btn.textContent;
   btn.disabled = true;
   btn.textContent = "시작하는 중...";
@@ -3589,9 +3686,9 @@ function startOnlineGame(){
     return tx.get(ref).then(function(snap){
       var d = snap.exists() ? sanitizeRoomData(snap.data()) : null;
       if(!d || d.phase!=="lobby") return;
-      dealOnlineGame(d.players.slice(), d.maxPlayers);
+      dealOnlineGame(d);
       state.game = state.rev = d.rev + 1;
-      tx.update(ref, Object.assign(roomStatePayload(), { game:state.game, quit:{}, back:{}, emote:{} }));
+      tx.update(ref, Object.assign(roomStatePayload(), { game:state.game, seed:state.seed, quit:{}, back:{}, emote:{} }));
     });
   }).catch(function(e){
     console.error("게임 시작 실패", e);
@@ -3599,56 +3696,45 @@ function startOnlineGame(){
     coinToast("게임을 시작하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");
   }).then(function(){ startingOnline = false; btn.disabled = false; btn.textContent = label; });
 }
-function dealOnlineGame(lobbyPlayers, maxPlayers){
-  var usedNames = {};
-  lobbyPlayers.forEach(function(p){ usedNames[p.characterName||p.name]=true; });
-  while(lobbyPlayers.length < maxPlayers){
-    var ch;
-    do{ ch = randomStarterCharacter(); }while(usedNames[ch.name]);
-    usedNames[ch.name]=true;
-    lobbyPlayers.push({ clientId:null, name:ch.name, characterName:ch.name, avatar:avatarIconHTML(ch), isAI:true, hand:[], score:[] });
+/** 2:2: who sits on which side, two and two. AI seats go where there is room. */
+function teamSides(seats){
+  var sides = [[],[]], rest = [];
+  seats.forEach(function(p){
+    var s = sides[p.side===1 ? 1 : 0];
+    if(!p.isAI && s.length<2) s.push(p); else rest.push(p);
+  });
+  rest.forEach(function(p){ p.side = sides[0].length<=sides[1].length ? 0 : 1; sides[p.side].push(p); });
+  return sides;
+}
+/** The players in table order with AI seats added. 2:2: the sides sit alternately. */
+function tableSeats(d){
+  var used = {}, seats = d.players.slice();
+  seats.forEach(function(p){ used[p.characterName||p.name] = true; });
+  while(seats.length < d.maxPlayers){
+    var ch = randomStarterCharacter();
+    if(used[ch.name]) continue;
+    used[ch.name] = true;
+    seats.push({ clientId:null, name:ch.name, characterName:ch.name, avatar:avatarIconHTML(ch), isAI:true });
   }
-
-  var colors = colorsForCount(lobbyPlayers.length);
-  var prismRanks = pickPrismRanks();
-  var deck = shuffle(buildDeck(colors, prismRanks));
-  var floor = deck.splice(0,8);
-  lobbyPlayers.forEach(function(p){ p.hand = deck.splice(0,8); p.score = []; });
-
-  var draws = lobbyPlayers.map(function(){ return 1+Math.floor(Math.random()*10); });
-  var turnOrder = lobbyPlayers.map(function(p,i){ return {i:i, d:draws[i]}; })
-    .sort(function(a,b){ return b.d-a.d || a.i-b.i; })
-    .map(function(o){ return o.i; });
-
-  state.players = lobbyPlayers;
-  state.colors = colors;
-  state.prismRanks = prismRanks;
-  state.floor = floor;
-  state.centerDeck = deck;
-  state.turnOrder = turnOrder;
-  state.currentTurnPos = 0;
-  state.gameOver = false;
-  state.ceremonyShown = false;
-  state.ceremonyPlaying = false;
-  state.isDraw = false;
-  state.turnSeq = 0;
-  state.stagnantTurns = 0;
-  state.floorResetStreak = 0;
-  state.statsRecorded = false;
-  state.balance = { jokers:0, bombs:0, autoResets:0 };
-  state.aiDifficulty = chosenAiDifficulty;
-  state.hostIndex = 0;
-  state.claimSeq = -1;
-  state.fx = [];
-  state.turnDeadline = serverNow() + 3000 + turnLimitMs(lobbyPlayers[turnOrder[0]]);
+  if(d.mode!=="team") return seats;
+  var sides = teamSides(seats);
+  return [sides[0][0], sides[1][0], sides[0][1], sides[1][1]];
+}
+function newSeed(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function dealOnlineGame(d){
+  var seed = newSeed(), seats = tableSeats(d);
+  if(d.ability) seats.forEach(function(p, i){ if(!p.ab || p.isAI) p.ab = Rules.abilityChoice(seed+":"+i)[0]; });
+  else seats.forEach(function(p){ p.ab = null; });
+  Object.assign(state, Rules.newGame({ seed:seed, seats:seats, variant:d.variant, difficulty:chosenAiDifficulty, team:d.mode==="team" }), {
+    play:null, ceremonyShown:false, ceremonyPlaying:false, statsRecorded:false, hostIndex:0, claimSeq:-1, fx:[] });
   aiDriveGuard = {};
-  // Newest first: Grand Master announcements sit on top of the start lines.
-  state.log = [].concat([
-    "✨ 이번 게임의 프리즘 숫자: "+prismRanks.map(rankLabel).join(", "),
-    "게임을 시작합니다! 선공은 "+logName(lobbyPlayers[turnOrder[0]])+"입니다."]);
-  var myIdx = -1;
-  for(var i=0;i<lobbyPlayers.length;i++){ if(lobbyPlayers[i].clientId===myClientId){ myIdx=i; break; } }
-  state.myIndex = myIdx>=0 ? myIdx : 0;
+  state.myIndex = Math.max(0, seats.findIndex(function(p){ return p.clientId===myClientId; }));
+  state.hostIndex = state.myIndex;
+  var first = state.players[currentPlayerIdx()];
+  state.turnDeadline = serverNow() + PRISM_INTRO_MS + turnLimitMs(first);
+  // Newest first.
+  state.log = ["✨ 이번 게임의 프리즘 숫자: "+state.prismRanks.map(rankLabel).join(", "),
+    "게임을 시작합니다! 선공은 "+logName(first)+"입니다."];
 }
 
 function leaveRoom(){
@@ -3773,24 +3859,80 @@ var countRow = $("count-row");
 
 $("count-next-btn").addEventListener("click", function(){
   sfxSelect();
-  if(chosenCharacter){
-    runOrderCutscene();
-    return;
-  }
+  if(soloMode==="ability") openAbilityScreen(); else afterSetup();
+});
+function afterSetup(){
+  if(chosenCharacter){ runOrderCutscene(); return; }
   renderMyEquipSummary();
   switchScreen("avatar");
   renderAvatarGrid();
-});
+}
+
+// What the solo setup screens are for: "solo", "weekly" or "ability".
+var soloMode = "solo", chosenAbility = null, abilityOffer = null;
+function openSolo(mode){
+  soloMode = mode;
+  chosenAbility = null;
+  pendingVariant = mode==="weekly" ? weeklyVariant() : null;
+  $("count-title").textContent = mode==="weekly" ? "주간 이벤트" : mode==="ability" ? "능력 대결" : "혼자하기";
+  var v = pendingVariant, note = $("count-note");
+  note.innerHTML = v ? "<b>"+v.emo+" "+v.name+"</b><span>"+v.desc+"</span>" : "";
+  note.classList.toggle("hidden", !v);
+  switchScreen("count");
+}
+// 능력 대결: one of three. Going back and forth shows the same three until a game has started.
+function openAbilityScreen(){
+  if(!abilityOffer) abilityOffer = Rules.abilityChoice(newSeed());
+  if(abilityOffer.indexOf(chosenAbility)===-1) chosenAbility = null;
+  renderAbilityChoice($("ability-list"), abilityOffer, chosenAbility, function(id){ chosenAbility = id; $("ability-next-btn").disabled = false; });
+  $("ability-next-btn").disabled = !chosenAbility;
+  switchScreen("ability");
+}
+function renderAbilityChoice(host, ids, chosen, onPick){
+  host.innerHTML = "";
+  ids.forEach(function(id){
+    var t = ABILITY_TEXT[id];
+    var b = el("button","ability-card"+(id===chosen ? " selected" : ""), "<span class=\"ab-ico\">"+Art.icon("ab-"+id)+"</span><span class=\"ab-text\"><b>"+t.name+"</b><small>"+t.desc+"</small></span>");
+    b.addEventListener("click", function(){
+      sfxSelect();
+      Array.prototype.forEach.call(host.children, function(c){ c.classList.toggle("selected", c===b); });
+      onPick(id);
+    });
+    host.appendChild(b);
+  });
+}
+$("ability-back-btn").addEventListener("click", function(){ sfxSelect(); switchScreen("count"); });
+$("ability-next-btn").addEventListener("click", function(){ sfxSelect(); afterSetup(); });
+
+/* ---------------- 특별 규칙 and what a friends' room plays ---------------- */
+function pickRule(cur, done){
+  coinModal("규칙 선택", "<div class=\"rule-list\"></div>", [{ label:"닫기" }]);
+  var list = tooltipLayer.querySelector(".rule-list");
+  [{ id:null, emo:"🃏", name:"기본 규칙", desc:"원래 규칙 그대로" }].concat(WEEKLY_VARIANTS).forEach(function(v){
+    var b = el("button","rule-row"+(v.id===(cur||null) ? " selected" : ""), "<span class=\"rule-ico\">"+v.emo+"</span><span class=\"rule-text\"><b>"+v.name+"</b><small>"+v.desc+"</small></span>");
+    b.addEventListener("click", function(){ sfxSelect(); closeModal(); done(v.id); });
+    list.appendChild(b);
+  });
+}
+var ROOM_KINDS = [["solo","개인전"],["team","2:2 팀전"],["cup","친구 대회"]];
+/** Rows for the rule and 능력 대결. change({variant} or {ability}) when they may be changed, or null. */
+function renderRoomOptions(host, o, change){
+  host.innerHTML = "";
+  var row = function(label, value, desc, onClick){
+    var r = el(onClick ? "button" : "div", "opt-row", "<span class=\"opt-k\">"+label+"</span><span class=\"opt-v\"><b>"+value+"</b>"+(desc ? "<small>"+desc+"</small>" : "")+"</span>"+(onClick ? "<i class=\"opt-go\" aria-hidden=\"true\"></i>" : ""));
+    if(onClick) r.addEventListener("click", function(){ sfxSelect(); onClick(); });
+    host.appendChild(r);
+  };
+  var v = variantById(o.variant);
+  if(v || change) row("규칙", v ? v.emo+" "+v.name : "기본 규칙", v ? v.desc : "", change && function(){ pickRule(o.variant, function(id){ change({ variant:id }); }); });
+  if(o.mode!=="cup" && (o.ability || change)) row("능력 대결", o.ability ? "켜짐" : "꺼짐", o.ability ? "한 사람당 능력 하나, 한 게임에 한 번" : "", change && function(){ change({ ability:!o.ability }); });
+}
 
 /* ---------------- mode / online screens ---------------- */
 
-(function(){ var v = weeklyVariant(); $("weekly-sub").textContent = v.emo+" "+v.name+" · "+v.desc; })();
-$("mode-weekly-btn").addEventListener("click", function(){ sfxSelect(); pendingVariant = weeklyVariant(); switchScreen("count"); });
-$("mode-solo-btn").addEventListener("click", function(){
-  sfxSelect();
-  pendingVariant = null;
-  switchScreen("count");
-});
+(function(){ var v = weeklyVariant(); $("weekly-sub").textContent = v.emo+" "+v.name; })();
+["solo","weekly","ability"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); openSolo(m); }); });
+["puzzle","tower","adventure"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); withPlay(m, function(p){ p.open(); }); }); });
 $("mode-challenge-btn").addEventListener("click", function(){
   sfxSelect();
   if(!localTestFlag("dailytest") && needsLogin("챌린지는 로그인하면 도전할 수 있어요.")) return;
@@ -3833,20 +3975,38 @@ var createCountRow = $("create-count-row");
   createCountRow.appendChild(b);
 });
 
-// 방 만들기 and ⚡ 빠른 매칭 share one screen: pick the player count, then go.
-var roomCreateMode = "create";
+// 방 만들기 and ⚡ 빠른 매칭 share one screen: pick what to play, then go.
+var roomCreateMode = "create", createOpts = { mode:"solo", variant:null, ability:false };
+var createKindRow = $("create-kind-row");
+ROOM_KINDS.forEach(function(k){
+  var b = el("button","count-btn kind-btn",k[1]);
+  b.addEventListener("click", function(){ sfxSelect(); createOpts.mode = k[0]; renderCreateScreen(); });
+  createKindRow.appendChild(b);
+});
 function openCountScreen(mode){
   roomCreateMode = mode;
-  var quick = mode==="quick";
-  $("create-title").textContent = quick ? "⚡ 빠른 매칭 인원 선택" : "최대 인원 선택";
-  $("create-sub").textContent = quick ? "같은 인원을 고른 사람과 바로 매칭돼요. 빈자리는 AI가 채워요."
-                                      : "방을 만들면 코드가 발급됩니다. 부족한 인원은 게임 시작 시 AI가 채웁니다.";
-  $("create-room-btn").textContent = quick ? "⚡ 매칭 시작" : "방 만들기";
+  createOpts = { mode:"solo", variant:null, ability:false };
   chosenCreateCount = null;
   Array.prototype.forEach.call(createCountRow.children, function(c){ c.classList.remove("selected"); });
-  $("create-room-btn").disabled = true;
+  renderCreateScreen();
   switchScreen("room-create");
 }
+function renderCreateScreen(){
+  var quick = roomCreateMode==="quick", kind = createOpts.mode;
+  $("create-title").textContent = quick ? "⚡ 빠른 매칭 인원 선택" : "방 만들기";
+  $("create-sub").textContent = quick ? "같은 인원을 고른 사람과 바로 매칭돼요. 빈자리는 AI가 채워요."
+    : kind==="team" ? "네 명이 둘씩 편을 나눠요. 같은 편은 모은 카드를 함께 쓰고, 빈자리는 AI가 채워요."
+    : kind==="cup" ? "3명부터 8명까지 둘씩 겨루는 토너먼트예요. 우승하면 하루 동안 이름 옆에 왕관이 붙어요."
+    : "방을 만들면 코드가 발급됩니다. 부족한 인원은 게임 시작 시 AI가 채웁니다.";
+  $("create-room-btn").textContent = quick ? "⚡ 매칭 시작" : "방 만들기";
+  Array.prototype.forEach.call(createKindRow.children, function(c, i){ c.classList.toggle("selected", ROOM_KINDS[i][0]===kind); });
+  $("create-kind-block").classList.toggle("hidden", quick);
+  $("create-count-block").classList.toggle("hidden", !quick && kind!=="solo");
+  if(quick) $("create-opts").innerHTML = "";
+  else renderRoomOptions($("create-opts"), createOpts, function(o){ Object.assign(createOpts, o); renderCreateScreen(); });
+  $("create-room-btn").disabled = !createSize();
+}
+function createSize(){ return roomCreateMode==="quick" || createOpts.mode==="solo" ? chosenCreateCount : createOpts.mode==="cup" ? 8 : 4; }
 $("online-create-btn").addEventListener("click", function(){
   sfxSelect();
   openCountScreen("create");
@@ -3872,7 +4032,7 @@ $("create-room-btn").addEventListener("click", function(){
     if(err){ sayModal(quick ? "빠른 매칭에 실패했어요" : "방을 만들지 못했어요", String(err)); return; }
     switchScreen("lobby");
   };
-  askRoom(function(cb){ if(quick) quickMatch(chosenCreateCount, cb); else createRoom(chosenCreateCount, cb); }, done);
+  askRoom(function(cb){ if(quick) quickMatch(chosenCreateCount, cb); else createRoom(createSize(), cb, createOpts); }, done);
 });
 
 $("online-join-btn").addEventListener("click", function(){
@@ -3932,7 +4092,8 @@ $("lobby-code-btn").addEventListener("click", function(){
 
 $("lobby-start-btn").addEventListener("click", function(){
   sfxSelect();
-  startOnlineGame();
+  if(lastRoomData && lastRoomData.mode==="cup") withPlay("cup", function(p){ p.start(); });
+  else startOnlineGame();
 });
 $("lobby-leave-btn").addEventListener("click", function(){
   leaveLobby();
@@ -3948,53 +4109,99 @@ $("rematch-btn").addEventListener("click", function(){
   rematch();
 });
 
+function lobbyRow(data, p, no){
+  var isMe = p.clientId===myClientId, isHostRow = p.clientId===data.hostClientId;
+  var readyMark = (!isHostRow && p.ready && !data.public) ? "<span class=\"lobby-ready\">✔ 준비</span>" : "";
+  var row = el("div","order-row lobby-slot", "<span class=\"lobby-slot-no\">"+no+"</span><span class=\"lobby-slot-tag\">"+playerTagHTML(p)+(isHostRow?" <span class=\"lobby-host\">방장</span>":"")+(isMe ? "<span class=\"lobby-host\">나</span>" : "")+readyMark+"</span><span></span>");
+  if(data.hostClientId===myClientId && !isMe){
+    var kick = el("button","btn lobby-kick","내보내기");
+    kick.addEventListener("click", function(){
+      askModal({ title:"내보낼까요?", body:bareName(p.name)+"님을 방에서 내보내요.", ok:"내보내기", danger:true }).then(function(yes){ if(yes) kickPlayer(p.clientId); });
+    });
+    row.lastChild.appendChild(kick);
+  }
+  return row;
+}
+/** An empty seat; onMove: my side can be changed to this one. */
+function emptyLobbyRow(no, onMove){
+  var row = el("div","order-row lobby-slot empty", "<span class=\"lobby-slot-no\">"+no+"</span><span class=\"lobby-slot-wait\">기다리는 중…</span>");
+  if(onMove){
+    var b = el("button","btn lobby-kick","옮기기");
+    b.addEventListener("click", function(){ sfxSelect(); onMove(); });
+    row.appendChild(b);
+  }
+  return row;
+}
+function changeMySeat(change){
+  return updateRoomPlayers(function(players, data){
+    var i = players.findIndex(function(p){ return p.clientId===myClientId; });
+    var next = i<0 ? null : change(players[i], players, data);
+    if(!next) return null;
+    players[i] = Object.assign({}, players[i], next);
+    return { players:players };
+  });
+}
+function moveToSide(side){
+  changeMySeat(function(me, players){
+    return players.filter(function(p){ return (p.side===1 ? 1 : 0)===side; }).length<2 ? { side:side, ready:false } : null;
+  });
+}
+// The host changes what is played: everyone says 준비 again.
+function changeRoomOptions(o){
+  updateRoomPlayers(function(players, data){
+    if(data.hostClientId!==myClientId) return null;
+    return Object.assign({ players:players.map(function(p){ return Object.assign({}, p, { ready:false, ab:null }); }) }, o);
+  });
+}
 function renderLobby(data){
   $("lobby-code").textContent = state.mpRoomCode || data.code;
-  var list = $("lobby-players");
+  var list = $("lobby-players"), isHost = data.hostClientId===myClientId, seat;
+  var me = data.players.filter(function(p){ return p.clientId===myClientId; })[0] || null;
   list.innerHTML = "";
+  list.classList.toggle("eight", data.mode==="cup");
   // One slot per seat; empty seats wait for players and are filled by AI at the start.
-  for(var seat=0; seat<data.maxPlayers; seat++){
-    var p = data.players[seat];
-    var row = el("div","order-row lobby-slot"+(p ? "" : " empty"));
-    if(!p){
-      row.innerHTML = "<span class=\"lobby-slot-no\">"+(seat+1)+"</span><span class=\"lobby-slot-wait\">기다리는 중…</span>";
-      list.appendChild(row);
-      continue;
-    }
-    var isMe = p.clientId===myClientId;
-    var isHostRow = p.clientId===data.hostClientId;
-    var readyMark = (!isHostRow && p.ready && !data.public) ? "<span class=\"lobby-ready\">✔ 준비</span>" : "";
-    row.innerHTML = "<span class=\"lobby-slot-no\">"+(seat+1)+"</span><span class=\"lobby-slot-tag\">"+playerTagHTML(p)+(isHostRow?" <span class=\"lobby-host\">방장</span>":"")+(isMe ? "<span class=\"lobby-host\">나</span>" : "")+readyMark+"</span><span></span>";
-    if(data.hostClientId===myClientId && !isMe){
-      (function(clientId, name){
-        var kick = el("button","btn lobby-kick","내보내기");
-        kick.addEventListener("click", function(){
-          askModal({ title:"내보낼까요?", body:name+"님을 방에서 내보내요.", ok:"내보내기", danger:true }).then(function(yes){ if(yes) kickPlayer(clientId); });
-        });
-        row.lastChild.appendChild(kick);
-      })(p.clientId, bareName(p.name));
-    }
-    list.appendChild(row);
-  }
+  if(data.mode==="team") [0,1].forEach(function(side){
+    var on = data.players.filter(function(p){ return p.side===side; });
+    list.appendChild(el("div","lobby-team-name team"+side, (side+1)+"팀"));
+    for(seat=0; seat<2; seat++) list.appendChild(on[seat] ? lobbyRow(data, on[seat], seat+1) : emptyLobbyRow(seat+1, me && me.side!==side ? function(){ moveToSide(side); } : null));
+  });
+  else for(seat=0; seat<data.maxPlayers; seat++) list.appendChild(data.players[seat] ? lobbyRow(data, data.players[seat], seat+1) : emptyLobbyRow(seat+1));
+  renderRoomOptions($("lobby-opts"), data, isHost && !data.public ? changeRoomOptions : null);
+  renderLobbyAbility(data, me);
   var me = null;
   for(var i=0;i<data.players.length;i++){ if(data.players[i].clientId===myClientId){ me=data.players[i]; break; } }
   var myPicked = !!(me && me.avatarPicked);
   // Quick-match rooms are found automatically, so there is no code to share.
-  $("lobby-title").textContent = data.public ? "빠른 매칭" : "대기실";
+  $("lobby-title").textContent = data.public ? "빠른 매칭" : data.mode==="team" ? "2:2 팀전" : data.mode==="cup" ? "친구 대회" : "대기실";
   ["lobby-share-hint","lobby-code","lobby-copy-btn"].forEach(function(id){ $(id).classList.toggle("hidden", !!data.public); });
 
-  var isHost = data.hostClientId===myClientId;
-  var allPicked = data.players.length>0 && data.players.every(function(p){ return p.avatarPicked; });
+  var allPicked = data.players.length>0 && data.players.every(function(p){ return p.avatarPicked && (!data.ability || p.ab); });
   // Friends' rooms wait for everyone's 준비; quick-match rooms just need characters picked.
   var allReady = data.public || data.players.every(function(p){ return p.clientId===data.hostClientId || p.ready; });
   $("lobby-start-btn").classList.toggle("hidden", !isHost);
-  $("lobby-start-btn").disabled = !(allPicked && allReady);
+  $("lobby-start-btn").disabled = !(allPicked && allReady && (data.mode!=="cup" || data.players.length>=3));
+  $("lobby-start-btn").textContent = data.mode==="cup" ? "대회 시작" : "게임 시작";
   $("lobby-wait-msg").classList.toggle("hidden", isHost);
   var readyBtn = $("lobby-ready-btn");
   readyBtn.classList.toggle("hidden", isHost || !myPicked || !!data.public);
   readyBtn.classList.toggle("primary", !!(me && me.ready));
   readyBtn.textContent = (me && me.ready) ? "준비 완료 (누르면 취소)" : "준비";
   updateLobbyAutoStart(data, isHost, allPicked);
+}
+
+// 능력 대결: everyone picks one of three before 준비. The three stay the same until the next game.
+var lobbyAbilityKey = "";
+function renderLobbyAbility(data, me){
+  var host = $("lobby-ability"), key = data.ability && me ? [state.mpRoomCode, data.game, me.ab].join(":") : "";
+  host.classList.toggle("hidden", !key);
+  if(key===lobbyAbilityKey) return;
+  lobbyAbilityKey = key;
+  host.innerHTML = "";
+  if(!key) return;
+  host.appendChild(el("p","setup-label","내 능력"));
+  var list = el("div","ability-list");
+  renderAbilityChoice(list, Rules.abilityChoice(state.mpRoomCode+":"+data.game+":"+myClientId), me.ab, function(id){ changeMySeat(function(){ return { ab:id }; }); });
+  host.appendChild(list);
 }
 
 /* ---- lobby extras: 준비, 내보내기, 나가기, 빠른 매칭 자동 시작 ---- */
@@ -4014,12 +4221,9 @@ function updateRoomPlayers(mutate){
   }).catch(function(e){ console.error("대기실 갱신 실패", e); });
 }
 function setMyReady(ready){
-  return updateRoomPlayers(function(players){
-    var i = players.findIndex(function(p){ return p.clientId===myClientId; });
-    if(i<0) return null;
-    players[i] = Object.assign({}, players[i], { ready:ready });
-    return { players:players };
-  });
+  var me = state.players[state.myIndex];
+  if(ready && lastRoomData && lastRoomData.ability && !(me && me.ab)){ coinToast("능력을 먼저 선택하세요"); return; }
+  return changeMySeat(function(){ return { ready:ready }; });
 }
 function kickPlayer(clientId){
   return updateRoomPlayers(function(players, data){
@@ -4073,7 +4277,7 @@ var QUICK_START_SECONDS = 180;
 var skipRooms = {};
 function quickRoomOpen(id, r){
   var ps = Array.isArray(r.players) ? r.players : [];
-  return !!ps.length && ps.length < (r.maxPlayers||4) && !skipRooms[id] && serverNow() - (Number(r.updatedAt)||0) < 60000
+  return !!ps.length && ps.length < (r.maxPlayers||4) && (r.v||1)===ROOM_V && !skipRooms[id] && serverNow() - (Number(r.updatedAt)||0) < 60000
     && !ps.some(function(p){ return p.clientId===myClientId; })
     && !(r.uids||[]).concat(ps.map(function(p){ return p && p.uid; })).some(isBlocked);
 }
@@ -4205,7 +4409,7 @@ function rematch(){
       var players = meFirst.map(function(p){
         return { clientId:p.clientId, uid:p.uid||null, name:p.name, characterName:p.characterName, avatar:p.avatar,
           avatarPicked:true, title:p.title||null, border:p.border||null, cheer:p.cheer||"", vip:!!p.vip, master:!!p.master, medal:p.medal||0, lv:p.lv||null,
-          ready:false, isAI:false, hand:[], score:[] };
+          side:p.side||0, set:p.set||"", crown:p.crown||0, ready:false, isAI:false, hand:[], score:[] };
       });
       tx.update(ref, { phase:"lobby", hostClientId:myClientId, players:players, floor:[], centerDeck:[], turnOrder:[],
         currentTurnPos:0, turnSeq:0, gameOver:false, winnerIndex:null, winnerStraight:null, isDraw:false,
@@ -4217,100 +4421,78 @@ function rematch(){
     .then(function(){ $("rematch-btn").disabled = false; });
 }
 
+function mySoloSeat(ch){
+  var mf = myMemberFields();
+  return { name:(chosenNickname||ch.name)+" (나)", characterName:ch.name, avatar:avatarIconHTML(ch), title:activeTitleLabel(), border:activeBorderCls(), cheer:activeCheer() ? activeCheer().id : "",
+    vip:mf.vip, master:mf.master, medal:mf.medal, lv:myRankLabel(), set:wornSet(ch), crown:crownOf(loadPlays().crown), isAI:false };
+}
 function runOrderCutscene(){
   switchScreen("order");
-  state.aiDifficulty = chosenAiDifficulty;
   var orderList = $("order-list");
   orderList.innerHTML = "";
   $("order-start-btn").classList.add("hidden");
 
-  var players = [];
-  players.push({ idx:0, name:(chosenNickname||chosenCharacter.name)+" (나)", characterName:chosenCharacter.name, avatar:avatarIconHTML(chosenCharacter), title:activeTitleLabel(), border:activeBorderCls(), cheer:activeCheer() ? activeCheer().id : "", vip:myMemberFields().vip, master:myMemberFields().master, medal:myMemberFields().medal, lv:myRankLabel(), isAI:false, hand:[], score:[] });
-  var used = {}; used[chosenCharacter.name]=true;
-  for(var i=1;i<chosenCount;i++){
-    var ch;
-    do{ ch = randomStarterCharacter(); }while(used[ch.name]);
-    used[ch.name]=true;
-    players.push({ idx:i, name:ch.name, characterName:ch.name, avatar:avatarIconHTML(ch), isAI:true, hand:[], score:[] });
+  var seats = [mySoloSeat(chosenCharacter)], used = {}, seed = newSeed();
+  used[chosenCharacter.name] = true;
+  while(seats.length<chosenCount){
+    var ch = randomStarterCharacter();
+    if(used[ch.name]) continue;
+    used[ch.name] = true;
+    seats.push({ name:ch.name, characterName:ch.name, avatar:avatarIconHTML(ch), isAI:true });
   }
-
-  var draws = players.map(function(){ return 1+Math.floor(Math.random()*10); });
-
-  players.forEach(function(p, i){
+  abilityOffer = null;
+  if(chosenAbility) seats.forEach(function(p, i){ p.ab = i ? Rules.abilityChoice(seed+":"+i)[0] : chosenAbility; });
+  var g = Rules.newGame({ seed:seed, seats:seats, variant:pendingVariant ? pendingVariant.id : null, difficulty:chosenAiDifficulty });
+  g.players.forEach(function(p, i){
     setTimeout(function(){
-      var row = el("div","order-row");
-      var pTag = playerTagHTML(p);
-      row.innerHTML = "<span>"+pTag+"</span><span class=\"card tiny\">"+Art.mini({ color:"YELLOW" }, String(draws[i]))+"</span>";
-      orderList.appendChild(row);
-      if(i===players.length-1){
-        setTimeout(function(){ finalizeOrder(players, draws); }, 500);
-      }
+      orderList.appendChild(el("div","order-row","<span>"+playerTagHTML(p)+"</span><span class=\"card tiny\">"+Art.mini({ color:"YELLOW" }, String(g.draws[i]))+"</span>"));
+      if(i===g.players.length-1) setTimeout(function(){ finalizeOrder(g); }, 500);
     }, i*350);
   });
 }
 
-function finalizeOrder(players, draws){
-  var order = players.map(function(p,i){ return {i:i, d:draws[i]}; })
-    .sort(function(a,b){ return b.d-a.d || a.i-b.i; })
-    .map(function(o){ return o.i; });
-
-  var summary = el("div","order-row");
-  summary.classList.add("first");
-  var firstPlayer = players[order[0]];
-  var firstTag = playerTagHTML(firstPlayer);
-  summary.innerHTML = "<b>선공</b>"+firstTag;
-  $("order-list").appendChild(summary);
-
+function finalizeOrder(g){
+  $("order-list").appendChild(el("div","order-row first","<b>선공</b>"+playerTagHTML(g.players[g.turnOrder[0]])));
   $("order-start-btn").classList.remove("hidden");
   $("order-start-btn").onclick = function(){
     sfxSelect();
-    startGame(players, order);
+    startLocalGame(g);
   };
 }
 
-function startGame(players, order){
-  var colors = colorsForCount(state.daily ? 2 : players.length);
-  var variant = state.daily ? null : pendingVariant;
-  state.variant = variant ? variant.id : null;
-  var prismRanks = pickPrismRanks(variant && variant.id==="prism3" ? 3 : 2);
-  var deck = shuffle(buildDeck(colors, prismRanks, state.variant));
-  state.players = players;
-  state.colors = colors;
-  state.prismRanks = prismRanks;
-  state.turnOrder = order;
-  state.currentTurnPos = 0;
-  state.floor = deck.splice(0,8);
-  players.forEach(function(p){ p.hand = deck.splice(0,8); p.score = []; });  state.centerDeck = deck;
-  state.gameOver = false;
-  state.animating = false;
-  state.log = [];
-  state.myIndex = 0;
-  state.mpRoomCode = null;
-  state.ceremonyShown = false;
-  state.ceremonyPlaying = false;
-  state.isDraw = false;
-  state.turnSeq = 0;
-  state.stagnantTurns = 0;
-  state.floorResetStreak = 0;
-  state.statsRecorded = false;
-  state.balance = { jokers:0, bombs:0, autoResets:0 };
+/** A table on this device: g is a new game from engine.js. extra: daily (the challenge) or play (plays/*.js). */
+function startLocalGame(g, extra){
+  gameRun++;
+  clearTurnTimer();
+  Object.assign(state, g, { daily:null, play:null, animating:false, log:[], myIndex:0, mpRoomCode:null, ceremonyShown:false, ceremonyPlaying:false, statsRecorded:false }, extra);
   aiDriveGuard = {};
   clearSelectionState();
+  $("screen-game").setAttribute("data-play", state.play ? state.play.kind : "");
 
   buildRulebookPanel();
   switchScreen("game");
-  pushLog("게임을 시작합니다! 선공은 "+logName(players[order[0]])+"입니다.");
-  if(variant) pushLog("🎪 주간 이벤트 "+variant.emo+" "+variant.name+": "+variant.desc);
-  pushLog("✨ 이번 게임의 프리즘 숫자: "+prismRanks.map(rankLabel).join(", "));
+  var first = currentPlayerIdx(), ev = variantById(state.variant);
+  pushLog("게임을 시작합니다! 선공은 "+logName(state.players[first])+"입니다.");
+  if(ev && !state.play) pushLog("🎪 주간 이벤트 "+ev.emo+" "+ev.name+": "+ev.desc);
+  pushLog("✨ 이번 게임의 프리즘 숫자: "+state.prismRanks.map(rankLabel).join(", "));
   render();
-  showPrismIntro(prismRanks);
+  showPrismIntro(state.prismRanks);
+  var run = gameRun;
+  if(state.players[first].isAI) maybeDriveAi(first);
+  else setTimeout(function(){ if(run===gameRun) startTurnTimer(); }, PRISM_INTRO_MS);
+}
 
-  var firstIdx = order[0];
-  if(players[firstIdx].isAI){
-    maybeDriveAi(firstIdx);
-  } else {
-    setTimeout(startTurnTimer, PRISM_INTRO_MS);
-  }
+/** The table of a play is put away: nothing of it may still move, sound or be counted. */
+function leaveTable(){
+  gameRun++;
+  clearTurnTimer();
+  closeGameWindows();
+  var intro = $("prism-intro");
+  if(intro) intro.remove();
+  state.play = null;
+  state.gameOver = true;
+  state.animating = state.ceremonyPlaying = false;
+  $("screen-game").setAttribute("data-play", "");
 }
 
 /* ---------------- log ---------------- */
@@ -4353,30 +4535,35 @@ function clearSelectionState(){
 }
 
 function endTurn(){
-  // A turn finished by the player themself breaks their timeout streak.
-  var actor = state.players[currentPlayerIdx()];
-  if(actor && !actor.isAI && !state.turnTimedOut) actor.timeoutStreak = 0;
-  state.turnTimedOut = false;
   clearSelectionState();
   clearTurnTimer();
-  // A full round of passes with the center deck empty: nobody can move any more — draw.
-  if(!state.gameOver && state.centerDeck.length===0 && state.stagnantTurns >= (state.daily ? 3 : state.turnOrder.length)){
-    declareDraw();
-    return;
-  }
-  state.currentTurnPos = (state.currentTurnPos+1) % state.turnOrder.length;
-  state.turnSeq++;
-  state.turnDeadline = serverNow() + turnLimitMs(state.players[currentPlayerIdx()]);
+  var before = currentPlayerIdx(), helped = Rules.endTurn(state);
+  if(state.gameOver){ showDraw(); return; }   // a full round of passes with the center deck empty
+  var nextIdx = currentPlayerIdx(), next = state.players[nextIdx];
+  if(helped==="near") pushLog("🃏 "+josa(logName(next),"이","가")+" 위기를 느끼고 카드 1장을 더 받았습니다.");
+  if(nextIdx===before) pushLog("🔁 "+logName(next)+"의 차례가 한 번 더 이어집니다.");
+  if(Rules.spying(state, nextIdx)) pushLog("👀 "+josa(logName(next),"이","가")+" 모은 카드를 엿봅니다.");
+  state.turnDeadline = serverNow() + turnLimitMs(next);
   render();
   pushRoomState();
-  if(state.gameOver) return;
-  var nextIdx = currentPlayerIdx();
-  if(state.players[nextIdx].isAI){
+  if(next.isAI){
     if(iAmHost()) maybeDriveAi(nextIdx, 850);
   } else if(nextIdx===state.myIndex){
     sfxTurn();
     startTurnTimer();
   }
+}
+/** After an action: a win, the rest of the same turn (두 장씩, 가벼운 조커), or the next player. */
+function afterAction(seat){
+  if(checkWin(seat)) return;
+  if(state.play && state.play.after && state.play.after(seat)) return;
+  if(!Rules.turnGoesOn(state)){ endTurn(); return; }
+  pushRoomState();
+  if(state.players[seat].isAI) aiSoon(seat, 700);
+}
+function aiSoon(seat, ms){
+  var run = gameRun;
+  setTimeout(function(){ if(run===gameRun) aiTakeTurn(seat); }, ms);
 }
 
 /* ---------------- turn timer ---------------- */
@@ -4384,7 +4571,7 @@ var turnTimerId = null;
 
 // Seconds left, inside a red ring that shortens with them.
 function clockHTML(sec, player){
-  var full = isMultiplayer() ? turnLimitMs(player)/1000 : 60;
+  var full = isMultiplayer() ? turnLimitMs(player)/1000 : soloSeconds();
   return "<span class=\"tt-clock\"><svg viewBox=\"0 0 44 44\" aria-hidden=\"true\"><circle cx=\"22\" cy=\"22\" r=\"20.5\" fill=\"#fff\" stroke=\"#1A1423\" stroke-width=\"3\"/>"+
     "<circle cx=\"22\" cy=\"22\" r=\"16.5\" fill=\"none\" stroke=\"#FF3B30\" stroke-width=\"5\" stroke-dasharray=\""+(103.7*Math.max(0, Math.min(1, sec/full))).toFixed(1)+" 104\" transform=\"rotate(-90 22 22)\"/></svg><em class=\"tt-num\">"+sec+"</em></span>";
 }
@@ -4465,7 +4652,7 @@ function clearTurnTimer(){
 
 function startTurnTimer(){
   clearTurnTimer();
-  if(state.daily) return;
+  if(state.daily || (state.play && state.play.noClock)) return;
   if(state.gameOver || !isHumanTurn()) return;
   var deadline;
   if(isMultiplayer() && state.turnDeadline){
@@ -4473,13 +4660,13 @@ function startTurnTimer(){
     if(state.timerSeq!==state.turnSeq){
       state.timerSeq = state.turnSeq;
       var limit = turnLimitMs(state.players[state.myIndex]);
-      if(deadline - serverNow() < limit - 3000){
+      if(deadline - serverNow() < limit - Math.min(3000, limit/2)){
         deadline = state.turnDeadline = serverNow() + limit;
         pushRoomState();
       }
     }
   } else {
-    deadline = serverNow() + 60000;
+    deadline = serverNow() + soloSeconds()*1000;
   }
   var lastShown = null;
   var tick = function(){
@@ -4497,22 +4684,16 @@ function startTurnTimer(){
     if(state.animating) return;
     if(remaining<=0){
       clearTurnTimer();
-      var player = state.players[state.myIndex];
-      var left = Math.min(2, state.centerDeck.length);
-      pushLog(logName(player)+"의 시간이 초과되어 "+(left ? "자동으로 "+left+"장을 뽑고 " : "")+"턴을 마칩니다.");
-      noteTimeout(state.myIndex);
+      var left = Rules.drawCount(state, state.myIndex, true);
+      pushLog(logName(state.players[state.myIndex])+"의 시간이 초과되어 "+(left ? "자동으로 "+left+"장을 뽑고 " : "")+"턴을 마칩니다.");
       sfxTimeout();
-      drawTwoAndEndTurn();
+      drawTwoAndEndTurn(true);
     }
   }, 250);
 }
 
 /* ---------------- win check ---------------- */
-function declareDraw(){
-  state.gameOver = true;
-  state.isDraw = true;
-  state.winnerIndex = null;
-  state.winnerStraight = null;
+function showDraw(){
   state.ceremonyShown = true;
   closeGameWindows();
   clearTurnTimer();
@@ -4522,24 +4703,36 @@ function declareDraw(){
   maybeRecordLocalGameResult("draw");
   afterGame(1000, showDrawScreen);
 }
-
-function passWithEmptyDeck(player){
-  pushLog(josa(logName(player),"이","가")+" 뽑을 카드가 없어 턴을 넘겼습니다.");
-  state.stagnantTurns++;
-  render();
-  endTurn();
-}
+/** Did I (or my side) win? */
+function iWon(){ return Rules.outcomeOf(state, state.myIndex)==="win"; }
 
 // The result screen: a comic panel with the hero sticker, the finished five and a title plate,
 // then everyone's progress. look: "win", "lose" or "draw".
 var WIN_LOGO = Art.logo(true);
 function showResult(look, hero, straight, plate, say){
-  var screen = $("screen-win");
+  var screen = $("screen-win"), play = state.play, own = play && play.result ? play.result(look) : null;   // { plate, say, acts:[{ label, primary, onClick }] }
+  if(own && own.plate) plate = own.plate;
+  if(own && own.say!==undefined) say = own.say;
+  var acts = $("win-play-acts");
+  acts.innerHTML = "";
+  acts.classList.toggle("hidden", !own);
+  $("win-acts").classList.toggle("hidden", !!own);
+  if(own) own.acts.forEach(function(a){
+    var b = el("button","btn"+(a.primary ? " primary big" : ""), a.label);
+    b.addEventListener("click", function(){ sfxSelect(); a.onClick(b); });
+    acts.appendChild(b);
+  });
+  // 도감: what this win stamped, and 명장면 남기기.
+  var extra = $("win-extra"), run = gameRun;
+  extra.innerHTML = "";
+  extra.classList.add("hidden");
+  if(look==="win" && straight && !(play && play.kind==="puzzle")) withPlay("book", function(b){ if(run===gameRun) b.onWin(extra, { hero:hero, straight:straight, stamps:lastStamps, cards:straightOf(state.winnerIndex, straight) }); });
   screen.classList.toggle("lose", look!=="win");
   $("win-hero").innerHTML = avatarLive(hero.avatar);
   var five = $("win-five");
   five.innerHTML = "";
-  if(straight) straightSteps(hero.score || [], straight.color, straight.start).forEach(function(c, i){
+  five.classList.toggle("six", !!straight && straight.len===6);
+  if(straight) straightOf(state.winnerIndex, straight).forEach(function(c, i){
     if(!c) return;
     var d = cardEl(c);
     d.style.setProperty("--i", i);
@@ -4557,13 +4750,21 @@ function showResult(look, hero, straight, plate, say){
   playCheerWin($("win-stage"), look==="draw" ? "" : hero.cheer);
   rainStickers(look==="win" ? PatternFx.rain(CARD_BACK_PRESETS[backPresetIndex].id) || ["flower","drop","star","leaf"] : look==="lose" ? ["drop"] : []);
 }
+/** The cards that make a seat's straight, in order. */
+function straightOf(seat, straight){ return Rules.straightCards(Rules.pileOf(state, seat), straight, Rules.rulesOf(state, seat)); }
 function renderWinRank(hero){
   var list = $("win-rank");
   list.innerHTML = "";
-  var rows = state.daily ? [] : (state.players || []).map(function(p){ return { p:p, n:straightProgress(p.score || [], state.colors).count }; });
-  rows.sort(function(a,b){ return (b.p===hero)-(a.p===hero) || b.n-a.n; });
+  if(state.daily || (state.play && state.play.alone)) return;
+  // 2:2: one row a side.
+  var rows = (state.team ? [0,1] : state.players.map(function(p, i){ return i; })).map(function(i){
+    var ps = state.team ? [state.players[i], state.players[i+2]] : [state.players[i]];
+    return { ps:ps, won:ps.indexOf(hero)!==-1, prog:Rules.progressOf(state, i) };
+  });
+  rows.sort(function(a,b){ return b.won-a.won || b.prog.count-a.prog.count; });
   rows.forEach(function(r){
-    list.appendChild(el("li", r.p===hero && !state.isDraw ? "one" : "", "<span class=\"wr-av\">"+r.p.avatar+"</span><b>"+r.p.name+"</b><em>"+r.n+"/5</em>"));
+    list.appendChild(el("li", r.won && !state.isDraw ? "one" : "", r.ps.map(function(p){ return "<span class=\"wr-av\">"+p.avatar+"</span>"; }).join("")+
+      "<b>"+r.ps.map(function(p){ return p.name; }).join(" · ")+"</b><em>"+r.prog.count+"/"+r.prog.len+"</em>"));
   });
 }
 // The winner's 승리 이펙트 (표현 세트) runs once over the stage; everybody at the table sees it.
@@ -4600,17 +4801,14 @@ function closeGameWindows(){
 }
 function checkWin(playerIdx){
   var player = state.players[playerIdx];
-  var straight = findStraight(player.score, state.colors);
+  var straight = Rules.checkStraight(state, playerIdx);
   if(straight){
-    state.gameOver = true;
-    state.winnerIndex = playerIdx;
-    state.winnerStraight = straight;
     state.ceremonyShown = true;
     closeGameWindows();
     clearTurnTimer();
     render();
     pushRoomState();
-    if(playerIdx===state.myIndex){
+    if(iWon()){
       maybeRecordLocalGameResult("win", {
         difficulty: state.aiDifficulty,
         isOnline: isMultiplayer(),
@@ -4628,16 +4826,11 @@ function checkWin(playerIdx){
   return false;
 }
 
-function straightRangeLabel(straight){
-  return rankLabel(straight.start)+"~"+rankLabel(straight.start+4);
-}
-
 function playWinCeremony(playerIdx, straight, cb){
   state.ceremonyPlaying = true;
   var player = state.players[playerIdx];
-  var targets = straightSteps(player.score, straight.color, straight.start).filter(Boolean);
-  var containerSel = playerIdx===state.myIndex ? "#score-body" : '.opponent-card[data-player-idx="'+playerIdx+'"] .opp-score-wrap';
-  var container = document.querySelector(containerSel);
+  var targets = straightOf(playerIdx, straight).filter(Boolean);
+  var container = pileBox(playerIdx);
   targets.forEach(function(c, i){
     setTimeout(function(){
       if(container){
@@ -4650,8 +4843,8 @@ function playWinCeremony(playerIdx, straight, cb){
   var fanfareDelay = targets.length*110 + 120;
   setTimeout(function(){
     duckBgm(2.2);
-    if(playerIdx===state.myIndex) sfxWin(); else sfxLose();
-    pushLog("🎉 "+josa(logName(player),"이","가")+" "+COLOR_NAMES[straight.color]+" 스트레이트를 완성했습니다!");
+    if(iWon()) sfxWin(); else sfxLose();
+    pushLog("🎉 "+josa(logName(player),"이","가")+" "+colorName(straight.color)+" 스트레이트를 완성했습니다!");
   }, fanfareDelay);
   var totalDelay = fanfareDelay + 700;
   afterGame(totalDelay, function(){ state.ceremonyPlaying = false; cb(); });
@@ -4672,10 +4865,9 @@ function playSurrenderCeremony(done){
   afterGame(1800, done);
 }
 function showWinScreen(player, straight, reason){
-  var isMe = player===state.players[state.myIndex];
-  if(isMe) showResult("win", player, straight, straight ? WIN_LOGO : "승리",
-    reason ? reason : state.daily ? ((state.turnSeq+1)+"턴 만에 완성 · "+fmtPlayTime(state.daily.ms)) : player.name+" 승리");
-  else showResult("lose", player, straight, "패배", reason ? reason : player.name+" 승리");
+  if(iWon()) showResult("win", player, straight, straight ? WIN_LOGO : "승리",
+    reason ? reason : state.team ? "우리 편 승리" : state.daily ? ((state.turnSeq+1)+"턴 만에 완성 · "+fmtPlayTime(state.daily.ms)) : player.name+" 승리");
+  else showResult("lose", player, straight, "패배", reason ? reason : state.team ? "상대 편 승리" : player.name+" 승리");
 }
 
 $("restart-btn").addEventListener("click", function(){
@@ -4835,11 +5027,7 @@ function startDailyChallenge(){
 }
 function startDailyGame(key, ch){
   // The whole season (month) plays the same deal, so day by day players can learn it.
-  gameRng = seededRng("straight-season-"+seasonKey());
-  state.daily = { key:key, startedAt:Date.now() };
-  var mf = myMemberFields();
-  var me = { idx:0, name:(chosenNickname||ch.name)+" (나)", characterName:ch.name, avatar:avatarIconHTML(ch), title:activeTitleLabel(), border:activeBorderCls(), cheer:activeCheer() ? activeCheer().id : "", vip:mf.vip, master:mf.master, medal:mf.medal, lv:myRankLabel(), isAI:false, hand:[], score:[] };
-  startGame([me], [0]);
+  startLocalGame(Rules.newGame({ seed:"straight-season-"+seasonKey(), seats:[mySoloSeat(ch)], daily:true }), { daily:{ key:key, startedAt:Date.now() } });
   pushLog("🏆 오늘의 챌린지 — 가장 빠른 턴에 스트레이트를 완성하세요!");
 }
 function finishDaily(outcome){
@@ -4941,7 +5129,7 @@ function lpForGame(outcome){
   var lp = 5;
   (state.turnOrder||[]).forEach(function(i){
     var p = state.players[i];
-    if(!p || i===state.myIndex) return;
+    if(!p || Rules.sameSide(state, i, state.myIndex)) return;
     lp += p.aiTakeover ? LP_WEIGHTS.easy : p.isAI ? (LP_WEIGHTS[state.aiDifficulty]||LP_WEIGHTS.normal) : LP_WEIGHTS.human;
   });
   return lp;
@@ -5075,7 +5263,7 @@ var FIRST_STEPS = [
 ];
 var MISSION_KEYS = ["games","wins","hardWins","jokersBanked","prismBanked","bombsUsed","challengeClears"];
 function periodMissions(P){
-  var rng = seededRng(P.legacySeed ? "straight-mission-"+P.seed() : "straight-mission-"+P.id+"-"+P.seed());
+  var rng = Rules.seededRng(P.legacySeed ? "straight-mission-"+P.seed() : "straight-mission-"+P.id+"-"+P.seed());
   return P.slots.map(function(slot){ return slot[Math.floor(rng()*slot.length)]; });
 }
 // Stats at the period's first look; progress is what was gained since.
@@ -5239,7 +5427,7 @@ function renderWinProgress(){
   var host = $("win-progress");
   if(!host) return;
   host.innerHTML = "";
-  if(state.daily || !account){ host.classList.add("hidden"); return; }
+  if(state.daily || state.play || !account){ host.classList.add("hidden"); return; }
   var lines = nextGoalLines();
   if(state.lastRank) renderLpGain(host);
   host.classList.toggle("hidden", !lines.length && !state.lastRank);
@@ -5717,7 +5905,6 @@ $("daily-back-btn").addEventListener("click", function(){ sfxSelect(); switchScr
 $("daily-start-btn").addEventListener("click", function(){ sfxSelect(); startDailyChallenge(); });
 $("daily-rank-btn").addEventListener("click", function(){
   sfxSelect();
-  gameRng = null;
   state.daily = null;
   dailyBoardTab = "season";
   openDaily();
@@ -5748,9 +5935,13 @@ function animateFly(fromRect, toRect, coinData, duration, cb, turn){
     if(cb) cb();
   }, duration+20);
 }
+/** The box a seat's collected cards are in: mine (in 2:2 my side's), or that player's small cards. */
+function pileBox(seat){
+  return Rules.sameSide(state, seat, state.myIndex) ? $("score-body") : document.querySelector('.opp-score-wrap[data-pile="'+(state.team ? seat%2 : seat)+'"]');
+}
 // Where a taken card goes: the first open step of my pile, or the player's small cards.
 function pileRect(playerIdx){
-  var mine = playerIdx===state.myIndex, box = mine ? $("score-body") : document.querySelector('.opponent-card[data-player-idx="'+playerIdx+'"] .opp-score-wrap');
+  var box = pileBox(playerIdx), mine = !!box && box.id==="score-body";
   if(!box) return null;
   var spot = mine && box.querySelector(".slot"), r = (spot || box).getBoundingClientRect();
   var w = parseFloat(getComputedStyle($("screen-game")).getPropertyValue(mine ? "--mine-w" : "--opp-w")) || 28;
@@ -5845,305 +6036,189 @@ function playCaptureAnimation(opts, onComplete){
 /* ---------------- eat / exchange execution ---------------- */
 
 function doEat(playerIdx, handIdx, floorIdx){
-  var floorCoin = state.floor[floorIdx];
-  finishEat(playerIdx, handIdx, floorIdx, floorCoin);
-}
-
-function finishEat(playerIdx, handIdx, floorIdx, capturedCoin){
-  var player = state.players[playerIdx];
-  var handCoin = player.hand[handIdx];
+  var player = state.players[playerIdx], handCoin = player.hand[handIdx], floorCoin = state.floor[floorIdx], run = gameRun;
   state.animating = true;
-
-  playCaptureAnimation({
-    playerIdx: playerIdx,
-    handIdx: handIdx,
-    floorIdx: floorIdx,
-    isHuman: playerIdx===state.myIndex,
-    handCoin: handCoin,
-    capturedCoin: capturedCoin
-  }, function(){
-    var readyBefore = straightProgress(player.score, state.colors).count;
-    player.hand.splice(handIdx,1);
-    // A reset card isn't a score card — taking it from the floor puts it in your hand to use later.
-    if(capturedCoin.isReset) player.hand.push(capturedCoin);
-    else player.score.push(capturedCoin);
-    if(capturedCoin.isPrism && playerIdx===state.myIndex) bumpStatAndCheck("prismBanked", 1);
-    recordFx({ k:"cap", p:playerIdx, f:floorIdx, c:capturedCoin, e:playerIdx===state.myIndex ? myPatternHit() : "" });
-    state.floor[floorIdx] = { id:handCoin.id, isJoker:handCoin.isJoker, isReset:!!handCoin.isReset, color:handCoin.color, value:handCoin.value, isPrism:handCoin.isPrism };
-    pushLog(josa(logName(player),"이","가")+" "+josaRo(coinLabel(handCoin))+" 바닥의 "+josa(coinLabel(capturedCoin),"을","를")+" 가져왔습니다!");
-    announceReady(playerIdx, readyBefore);
-    state.stagnantTurns = 0;
-    state.floorResetStreak = 0;
+  if(!floorCoin.down){ takeCard(); return; }
+  // 뒤집힌 바닥: the card turns over first; when the hand card can't take it, that was the turn.
+  if(playerIdx===state.myIndex) render();
+  turnFaceUp(floorIdx, function(){
+    if(run!==gameRun) return;
+    if(!Rules.missDown(state, playerIdx, handCoin.id, floorCoin.id)){ takeCard(); return; }
+    pushLog(josa(logName(player),"이","가")+" 뒤집은 카드는 "+josa(coinLabel(floorCoin),"이라","라")+" 가져오지 못했습니다.");
+    sfxInvalid();
     state.animating = false;
-    clearSelectionState();
     render();
-    if(checkWin(playerIdx)) return;
-    endTurn();
+    afterAction(playerIdx);
   });
-}
-
-function drawTwoAndEndTurn(){
-  if(state.animating || !isHumanTurn()) return;
-  var player = state.players[state.myIndex];
-  clearSelectionState();
-  var n = Math.min(2, state.centerDeck.length);
-  if(n<=0){
-    passWithEmptyDeck(player);
-    return;
+  function takeCard(){
+    playCaptureAnimation({
+      playerIdx: playerIdx,
+      handIdx: handIdx,
+      floorIdx: floorIdx,
+      isHuman: playerIdx===state.myIndex,
+      handCoin: handCoin,
+      capturedCoin: floorCoin
+    }, function(){
+      if(run!==gameRun) return;
+      var readyBefore = Rules.progressOf(state, playerIdx).count;
+      Rules.capture(state, playerIdx, handCoin.id, floorCoin.id);
+      if(floorCoin.isPrism && playerIdx===state.myIndex) bumpStatAndCheck("prismBanked", 1);
+      recordFx({ k:"cap", p:playerIdx, f:floorIdx, c:floorCoin, e:playerIdx===state.myIndex ? myPatternHit() : "" });
+      pushLog(josa(logName(player),"이","가")+" "+josaRo(coinLabel(handCoin))+" 바닥의 "+josa(coinLabel(floorCoin),"을","를")+" 가져왔습니다!");
+      announceReady(playerIdx, readyBefore);
+      state.animating = false;
+      clearSelectionState();
+      render();
+      afterAction(playerIdx);
+    });
   }
-  state.animating = true;
-  render();
-  animateDrawFromDeck(n, $("hand-coins"), function(){
-    var drawn = state.centerDeck.splice(0, n);
-    player.hand = player.hand.concat(drawn);
-    pushLog(josa(logName(player),"이","가")+" 중앙 덱에서 "+n+"장을 뽑고 턴을 마쳤습니다.");
+}
+/** A floor card lying face down is turned over on the table. */
+function turnFaceUp(floorIdx, cb){
+  var slot = document.querySelectorAll("#floor-board .floor-slot")[floorIdx];
+  if(!slot){ cb(); return; }
+  sfxDraw();
+  slot.innerHTML = "";
+  var c = Object.assign({}, state.floor[floorIdx]);
+  delete c.down;
+  slot.appendChild(cardEl(c, { cls:"turn-up" }));
+  setTimeout(cb, 620);
+}
+
+/** timedOut: my time ran out (two in a row and the AI takes the seat). */
+function drawTwoAndEndTurn(timedOut){
+  if(state.animating || !isHumanTurn()) return;
+  if(timedOut) noteTimeout(state.myIndex);
+  drawAndPass(state.myIndex, $("hand-coins"), timedOut);
+}
+function drawAndPass(seat, destEl, timedOut){
+  var player = state.players[seat], n = Rules.drawCount(state, seat, timedOut), acted = state.acted, run = gameRun;
+  clearSelectionState();
+  var done = function(){
+    if(run!==gameRun) return;
+    Rules.drawTwo(state, seat, timedOut);
+    if(n) pushLog(josa(logName(player),"이","가")+" 중앙 덱에서 "+n+"장을 뽑고 턴을 마쳤습니다.");
+    else if(!acted && !timedOut) pushLog(josa(logName(player),"이","가")+" 뽑을 카드가 없어 턴을 넘겼습니다.");
     state.animating = false;
-    state.stagnantTurns++;
     render();
     endTurn();
-  });
+  };
+  if(!n){ done(); return; }
+  state.animating = true;
+  render();
+  animateDrawFromDeck(n, destEl, done);
 }
 
-function bankJoker(handIdx){
+function bankMyJoker(handIdx){
   if(state.animating || !isHumanTurn()) return;
-  var player = state.players[state.myIndex];
-  var joker = player.hand.splice(handIdx,1)[0];
-  var readyBefore = straightProgress(player.score, state.colors).count;
-  player.score.push(joker);
-  state.balance.jokers++;
   bumpStatAndCheck("jokersBanked", 1);
-  pushLog(josa(logName(player),"이","가")+" 조커를 모은 카드에 내려놓았습니다!");
-  announceReady(state.myIndex, readyBefore);
+  bankJoker(state.myIndex, state.players[state.myIndex].hand[handIdx].id);
+}
+// Banking a joker uses the turn (it used to be free, which made jokers too strong).
+function bankJoker(seat, id){
+  var readyBefore = Rules.progressOf(state, seat).count;
+  Rules.bankJoker(state, seat, id);
+  pushLog(josa(logName(state.players[seat]),"이","가")+" 조커를 모은 카드에 내려놓았습니다!");
+  announceReady(seat, readyBefore);
   clearSelectionState();
   render();
-  if(checkWin(state.myIndex)) return;
-  // Banking a joker uses the turn (it used to be free, which made jokers too strong).
-  state.stagnantTurns++;
-  endTurn();
+  afterAction(seat);
 }
 
-// Reset card: sweep every floor card back into the center deck, reshuffle, deal a fresh
-// floor, then shuffle the used reset card into the remaining deck (after the deal, so it
-// can't land straight back on the new floor). Like banking a joker, this is a free
-// action — the turn continues on the new floor.
+// Bomb card: sweep every floor card back into the center deck, reshuffle, deal a fresh floor; the
+// used card goes back into the deck. A free action — the turn continues on the new floor.
 function useResetCard(playerIdx, handIdx, cb){
-  var player = state.players[playerIdx];
+  var player = state.players[playerIdx], run = gameRun;
   var card = player.hand[handIdx];
   if(!card || !card.isReset) return;
-  player.hand.splice(handIdx, 1);
-  state.balance.bombs++;
+  Rules.lightBomb(state, playerIdx, card.id);
   state.animating = true;
   clearSelectionState();
   render();
   playBombBlast();
   recordFx({ k:"bomb", p:playerIdx, f:0, c:null });
 
-  function swept(){
-    var recycled = state.floor.splice(0, state.floor.length);
-    state.centerDeck = shuffle(state.centerDeck.concat(recycled));
-    var n = Math.min(8, state.centerDeck.length);
-    var fresh = state.centerDeck.splice(0, n);
-    state.centerDeck.splice(Math.floor(gameRand()*(state.centerDeck.length+1)), 0, card);
-    state.stagnantTurns = 0;
+  blowFloor(function(){
+    if(run!==gameRun) return;
     dealtUntil = Date.now()+700;
-    state.floor = fresh;
+    state.floor = Rules.blastFloor(state, card);
     render();
     sfxDraw();
     setTimeout(function(){
+      if(run!==gameRun) return;
       pushLog(josa(logName(player),"이","가")+" 💣 폭탄으로 바닥을 새로 깔았습니다!");
       state.animating = false;
       render();
       pushRoomState();
       if(cb) cb();
     }, 520);
-  }
-  blowFloor(swept);
+  });
+}
+
+/* ---------------- 능력 한 장 ---------------- */
+// What each does is in engine.js (useAbility); here: its name and how it looks.
+var ABILITY_TEXT = {
+  swap:  { name:"바닥 바꾸기", desc:"바닥 카드 한 장을 덱 맨 위 카드와 바꿔요.", ask:"바꿀 바닥 카드를 선택하세요" },
+  peek:  { name:"덱 엿보기", desc:"덱 맨 위 카드 두 장을 미리 봐요.", ask:"" },
+  again: { name:"한 번 더", desc:"이번 턴이 끝나면 한 턴 더 진행해요.", ask:"" },
+  fresh: { name:"새 손패", desc:"손패를 모두 덱에 넣고 같은 수만큼 새로 받아요.", ask:"" },
+  prism: { name:"프리즘 변신", desc:"손패 한 장을 프리즘 카드로 바꿔요.", ask:"프리즘으로 바꿀 손패를 선택하세요" },
+  lock:  { name:"자물쇠", desc:"바닥 카드 한 장을 다음 내 차례까지 나만 가져갈 수 있어요.", ask:"잠글 바닥 카드를 선택하세요" }
+};
+/** My ability button: at once, or first the card it is for. */
+function onAbilityClick(){
+  var me = state.players[state.myIndex];
+  if(state.animating || !isHumanTurn() || !me.ab || me.abUsed) return;
+  sfxSelect();
+  if(Rules.abilityNeeds(me.ab)){ clearSelectionState(); state.mode = "ability"; render(); return; }
+  var t = ABILITY_TEXT[me.ab];
+  askModal({ title:t.name, body:t.desc, ok:"사용" }).then(function(yes){ if(yes && isHumanTurn() && !state.animating) doAbility(state.myIndex); });
+}
+function doAbility(seat, cardId, cb){
+  var p = state.players[seat], card = state.floor.concat(p.hand).filter(function(c){ return c.id===cardId; })[0], run = gameRun;
+  if(!Rules.useAbility(state, seat, cardId)){ sfxInvalid(); coinToast("이 카드에는 쓸 수 없어요"); return false; }
+  clearSelectionState();
+  var t = ABILITY_TEXT[p.ab];
+  pushLog("🪄 "+josa(logName(p),"이","가")+" 능력 "+josa(t.name,"을","를")+" 사용했습니다."+(card && p.ab!=="prism" ? " ("+coinLabel(card)+")" : ""));
+  recordFx({ k:"ab", p:seat, f:0, c:null, e:p.ab });
+  popAbility(seat, p.ab);
+  sfxJoker();
+  if(p.ab==="swap" || p.ab==="fresh") dealtUntil = Date.now()+500;
+  render();
+  pushRoomState();
+  if(p.ab==="peek" && seat===state.myIndex) showPeek();
+  if(cb) setTimeout(function(){ if(run===gameRun) cb(); }, 1000);
+  return true;
+}
+/** The ability's sign jumps out next to whoever used it. */
+function popAbility(seat, id){
+  popSign(seat, "<div class=\"ep-in ab-pop\">"+Art.icon("ab-"+id, "ep-ic")+"<b>"+ABILITY_TEXT[id].name+"</b></div>");
+}
+function showPeek(){
+  var top = state.centerDeck.slice(0,2);
+  coinModal("덱 맨 위 카드", "<div class=\"peek-cards\"></div><p class=\"coin-note\">왼쪽 카드가 먼저 나와요.</p>", [{ label:"확인", primary:true }]);
+  var box = tooltipLayer.querySelector(".peek-cards");
+  top.forEach(function(c){ box.appendChild(cardEl(c)); });
+  if(!top.length) box.textContent = "남은 카드가 없어요.";
 }
 
 /* ---------------- AI ---------------- */
 
-function findValidCaptures(hand, floor){
-  var options = [];
-  hand.forEach(function(h, hi){
-    floor.forEach(function(f, fi){
-      if(isValidEat(h,f)) options.push({ hi:hi, fi:fi, hand:h, floor:f });
-    });
-  });
-  return options;
-}
-
-
-// How many more cards a score pile needs to make a straight: the best 5-in-a-row window
-// over every color (prisms count for all colors), minus banked jokers. 0 = straight.
-// With `others` (the other players' score piles — public info), windows needing a card
-// whose every copy is already in someone else's pile are dead and skipped: card counting.
-function straightNeed(score, colors, others){
-  var jokers = 0;
-  score.forEach(function(c){ if(c.isJoker) jokers++; });
-  var best = 5;
-  colors.forEach(function(color){
-    var vals = {};
-    score.forEach(function(c){ if(!c.isJoker && !c.isReset && (c.color===color || c.isPrism)) markStraightValue(vals, c.value); });
-    for(var start=1; start<=7; start++){
-      var missing = 0, dead = false;
-      for(var k=0;k<5;k++){
-        var v = start+k;
-        if(vals[v]) continue;
-        missing++;
-        if(others && !cardStillOut(color, v, colors, others)) dead = true;
-      }
-      if(!dead && missing<best) best = missing;
-    }
-  });
-  return Math.max(0, best - jokers);
-}
-// Copies that can fill (color, value): its colored copies plus that value's prisms
-// (a prism rank has 1 colored copy + 1 prism per color; other ranks 2 colored copies).
-function cardStillOut(color, v, colors, others){
-  if(v===1) v = ACE;
-  var isPrismRank = (state.prismRanks||[]).indexOf(v)!==-1;
-  var total = isPrismRank ? 1 + colors.length : 2;
-  var taken = 0;
-  others.forEach(function(pile){
-    pile.forEach(function(c){ if(!c.isJoker && !c.isReset && c.value===v && (c.color===color || c.isPrism)) taken++; });
-  });
-  return taken < total;
-}
-function needAfter(score, card, colors, others){ return straightNeed(score.concat([card]), colors, others); }
-
-// Difficulty is how well the AI plays, not just how it breaks ties:
-// - easy: sometimes passes up captures, often grabs a random one, doesn't always bank jokers
-// - normal: always takes the capture that moves its own straight forward most
-// - hard: also blocks opponents close to a straight (peeking at their hands), avoids
-//   leaving them the card they need, and wipes the floor with a reset card when someone
-//   is one card away.
-var AI_PROFILES = {
-  easy:   { skipCapture:0.35, randomPick:0.75, bankJoker:0.35, useReset:0.3, progressW:8,  deny:false, placeCost:false, countCards:false },
-  normal: { skipCapture:0,    randomPick:0.1,  bankJoker:1,    useReset:1,   progressW:20, deny:false, placeCost:false, countCards:false },
-  hard:   { skipCapture:0,    randomPick:0,    bankJoker:1,    useReset:1,   progressW:30, deny:true,  placeCost:true,  countCards:true }
-};
-// A seat the AI took over from a player who left plays at 쉬움.
-function aiProfile(playerIdx){
-  var p = playerIdx===undefined ? null : state.players[playerIdx];
-  if(p && p.aiTakeover) return AI_PROFILES.easy;
-  return AI_PROFILES[state.aiDifficulty] || AI_PROFILES.normal;
-}
-
-function scoreCaptureOption(o, ai, opponents, prof){
-  var colors = state.colors;
-  var others = prof.countCards ? opponents.map(function(p){ return p.score; }) : null;
-  var s = 0;
-  if(o.floor.isReset){
-    s += 6;
-  } else {
-    if(needAfter(ai.score, o.floor, colors)===0) return 1000;
-    var after = needAfter(ai.score, o.floor, colors, others);
-    s += (straightNeed(ai.score, colors, others) - after) * prof.progressW;
-    s += pointValue(o.floor) * 0.3;
-    if(o.floor.isPrism) s += 3;
-  }
-  opponents.forEach(function(opp){
-    var oppNeed = straightNeed(opp.score, colors);
-    function oppCanUse(card){
-      if(card.isReset) return false;
-      var na = needAfter(opp.score, card, colors);
-      return na<oppNeed && opp.hand.some(function(h){ return isValidEat(h, card); }) ? na : -1;
-    }
-    if(prof.deny){
-      var taken = oppCanUse(o.floor);
-      if(taken===0) s += 200; else if(taken>0) s += oppNeed<=2 ? 25 : 8;
-    }
-    if(prof.placeCost){
-      // The hand card stays on the floor in the captured card's place.
-      var left = oppCanUse(o.hand);
-      if(left===0) s -= 150; else if(left>0) s -= oppNeed<=2 ? 20 : 6;
-    }
-  });
-  return s - pointValue(o.hand) * 0.05;
-}
-
-function aiPickCapture(options, ai, opponents, prof){
-  if(!options.length) return null;
-  if(Math.random() < prof.skipCapture) return null;
-  var scored = options.map(function(o){ return { o:o, s:scoreCaptureOption(o, ai, opponents, prof) }; });
-  scored.sort(function(a,b){ return b.s-a.s; });
-  if(scored[0].s>=1000) return scored[0];
-  if(Math.random() < prof.randomPick) return scored[Math.floor(Math.random()*scored.length)];
-  return scored[0];
-}
-
-// What an AI does this turn (after banking jokers). Pure: reads state, never touches the
-// DOM — aiTakeTurn executes it, and the balance simulation reuses it as-is.
-function aiDecide(playerIdx){
-  var player = state.players[playerIdx];
-  var prof = aiProfile(playerIdx);
-  var opponents = state.players.filter(function(p, i){ return i!==playerIdx; });
-  var resetIdx = -1;
-  player.hand.forEach(function(c,i){ if(c.isReset && resetIdx<0) resetIdx = i; });
-  var canReset = resetIdx>=0 && state.centerDeck.length>0;
-  var pick = aiPickCapture(findValidCaptures(player.hand, state.floor), player, opponents, prof);
-  if(prof.deny && canReset){
-    var threat = Math.min.apply(null, opponents.map(function(o){ return straightNeed(o.score, state.colors); }));
-    if(threat<=1 && (!pick || pick.s<30)) return { type:"reset", idx:resetIdx };
-  }
-  // Hard won't hand an opponent their winning card just to make a capture.
-  if(pick && !(prof.placeCost && pick.s < -50 && state.centerDeck.length>0)) return { type:"capture", hi:pick.o.hi, fi:pick.o.fi };
-  if(canReset && Math.random() < prof.useReset) return { type:"reset", idx:resetIdx };
-  return { type:"draw" };
-}
-
+// What it does is decided in engine.js (aiMove).
 function aiTakeTurn(playerIdx){
-  if(state.gameOver) return;
+  if(state.gameOver || state.animating) return;
   var player = state.players[playerIdx];
   if(!player || !player.isAI || currentPlayerIdx()!==playerIdx) return;
+  var at = function(cards, id){ return cards.findIndex(function(c){ return c.id===id; }); };
 
-  if(player.aiTakeover && player.aiTurnSeq!==state.turnSeq){
-    player.aiTurnSeq = state.turnSeq;
-    player.aiTurns = (player.aiTurns||0) + 1;
-  }
-  var move = aiDecide(playerIdx);
-  // Banking a joker takes the whole turn, so the AI does it instead of drawing.
-  var jokerIdx = player.hand.findIndex(function(c){ return c.isJoker; });
-  if(jokerIdx>=0 && move.type!=="capture" && move.type!=="reset" && Math.random() < aiProfile(playerIdx).bankJoker){
-    var readyBefore = straightProgress(player.score, state.colors).count;
-    player.score.push(player.hand.splice(jokerIdx,1)[0]);
-    state.balance.jokers++;
-    pushLog(josa(logName(player),"이","가")+" 조커를 모은 카드에 내려놓았습니다!");
-    announceReady(playerIdx, readyBefore);
-    render();
-    if(checkWin(playerIdx)) return;
-    state.stagnantTurns++;
-    endTurn();
-    return;
-  }
-  if(move.type==="capture"){
-    doEat(playerIdx, move.hi, move.fi);
-    return;
-  }
-  if(move.type==="reset"){
-    // Free action: wipe the floor, then decide again on the fresh one.
-    useResetCard(playerIdx, move.idx, function(){ aiTakeTurn(playerIdx); });
-    return;
-  }
-
-  var destEl = document.querySelector('.opponent-card[data-player-idx="'+playerIdx+'"]');
-
-  var n2 = Math.min(2, state.centerDeck.length);
-  if(n2<=0){
-    passWithEmptyDeck(player);
-    return;
-  }
-  state.animating = true;
-  render();
-  animateDrawFromDeck(n2, destEl, function(){
-    var drawn = state.centerDeck.splice(0, n2);
-    player.hand = player.hand.concat(drawn);
-    pushLog(josa(logName(player),"이","가")+" 중앙 덱에서 "+n2+"장을 뽑고 턴을 마쳤습니다.");
-    state.animating = false;
-    state.stagnantTurns++;
-    render();
-    endTurn();
-  });
+  Rules.countAiTurn(state, playerIdx);
+  var move = Rules.aiMove(state, playerIdx), next = function(){ aiTakeTurn(playerIdx); };
+  if(move.type==="capture") doEat(playerIdx, at(player.hand, move.hand), at(state.floor, move.floor));
+  // Free actions: then it decides again.
+  else if(move.type==="bomb") useResetCard(playerIdx, at(player.hand, move.id), next);
+  else if(move.type==="ability" && doAbility(playerIdx, move.id, next)) return;
+  else if(move.type==="joker") bankJoker(playerIdx, move.id);
+  else drawAndPass(playerIdx, seatBox(playerIdx));
 }
 
 /* ---------------- rendering ---------------- */
@@ -6282,7 +6357,8 @@ function renderInstruction(){
     case "eat-target": bar.textContent = "바닥 카드를 선택하세요"; break;
     case "joker-choice": bar.textContent = "바닥이나 모은 카드를 선택하세요"; break;
     case "reset-choice": bar.textContent = "바닥을 누르면 카드를 전부 새로 깝니다"; break;
-    default: bar.textContent = "손패를 선택해 바닥 카드를 가져오세요";
+    case "ability": bar.textContent = ABILITY_TEXT[state.players[state.myIndex].ab].ask; break;
+    default: bar.textContent = state.acted ? "한 장 더 가져올 수 있습니다" : "손패를 선택해 바닥 카드를 가져오세요";
   }
 }
 
@@ -6291,79 +6367,90 @@ var landed = { id:null, until:0 };
 function landing(c){ return c.id===landed.id && Date.now()<landed.until ? " land" : ""; }
 
 function renderOpponents(){
-  var row = $("opponents-row");
+  var row = $("opponents-row"), me = state.myIndex, play = state.play;
   row.innerHTML = "";
-  row.classList.toggle("many", state.players.length>=4);
-  state.players.forEach(function(p, i){
-    if(i===state.myIndex) return;
-    var card = el("div","opponent-card"+(currentPlayerIdx()===i?" active":""));
-    card.setAttribute("data-player-idx", i);
+  row.classList.toggle("many", state.players.length>=4 && !state.team);
+  row.classList.toggle("team", !!state.team);
+  if(play && play.panel){ play.panel(row); return; }
+  if(state.team){   // the other side with the pile they share, then my partner
+    row.appendChild(opponentCard([(me+1)%4, (me+3)%4]));
+    row.appendChild(partnerCard((me+2)%4));
+    return;
+  }
+  state.players.forEach(function(p, i){ if(i!==me) row.appendChild(opponentCard([i])); });
+}
+function seatTag(seat){
+  return "<span class=\"opp-seat"+(currentPlayerIdx()===seat ? " on" : "")+"\" data-seat=\""+seat+"\">"+playerTagHTML(state.players[seat], "compact")+"</span>";
+}
+function opponentCard(seats){
+  var play = state.play, pile = Rules.pileOf(state, seats[0]), active = seats.indexOf(currentPlayerIdx())!==-1;
+  var card = el("div","opponent-card"+(active ? " active" : "")+(seats.length>1 ? " pair" : ""));
+  card.setAttribute("data-player-idx", seats[0]);
 
-    // Hand size isn't shown (not needed to play), so the tag gets the full width and the
-    // score cards get the height.
-    var headRow = el("div","opp-head-row");
-    headRow.innerHTML = playerTagHTML(p, "compact");
+  // Hand size isn't shown (not needed to play), so the tag gets the full width and the
+  // score cards get the height.
+  var headRow = el("div","opp-head-row", seats.map(seatTag).join(""));
+  var scoreWrap = el("div","opp-score-wrap");
+  scoreWrap.setAttribute("data-pile", state.team ? seats[0]%2 : seats[0]);
+  var group = function(c){ return c.isJoker ? -2 : c.isPrism ? -1 : state.colors.indexOf(c.color); };
+  pile.slice().sort(function(a,b){ return group(a)-group(b) || (group(a)<0 ? 0 : a.value-b.value); })
+    .forEach(function(c){ scoreWrap.appendChild(cardEl(c, { cls:"opp"+landing(c) })); });
 
-    var scoreWrap = el("div","opp-score-wrap");
-    p.score.filter(function(c){ return c.isJoker; }).forEach(function(c){
-      scoreWrap.appendChild(cardEl(c, { cls:"opp"+landing(c) }));
-    });
-    p.score.filter(function(c){ return c.isPrism; }).forEach(function(c){
-      scoreWrap.appendChild(cardEl(c, { cls:"opp"+landing(c) }));
-    });
-    state.colors.forEach(function(color){
-      var coins = p.score.filter(function(c){ return !c.isJoker && c.color===color; }).sort(function(a,b){ return a.value-b.value; });
-      coins.forEach(function(c){ scoreWrap.appendChild(cardEl(c, { cls:"opp"+landing(c) })); });
-    });
-
-    var prog = straightProgress(p.score, state.colors);
-    headRow.appendChild(el("em","pg", prog.count+"/5"));
-    card.appendChild(headRow);
-    card.appendChild(scoreWrap);
-    if(prog.count>=4) card.appendChild(el("span","ready-tag", Art.sticker("bolt","nod")+"<b>레디</b>"));
-    row.appendChild(card);
-  });
+  var prog = Rules.progressOf(state, seats[0]);
+  headRow.appendChild(el("em","pg", prog.count+"/"+prog.len));
+  card.appendChild(headRow);
+  card.appendChild(scoreWrap);
+  if(prog.count>=prog.len-1) card.appendChild(el("span","ready-tag", Art.sticker("bolt","nod")+"<b>레디</b>"));
+  var note = play && play.note ? play.note(seats[0]) : "";   // a boss's rule
+  if(note) card.appendChild(el("span","opp-note", note));
+  return card;
+}
+// 2:2: my partner. The pile is the one I see at the bottom, so only the tag is here.
+function partnerCard(seat){
+  var card = el("div","opponent-card partner"+(currentPlayerIdx()===seat ? " active" : ""));
+  card.setAttribute("data-player-idx", seat);
+  card.appendChild(el("div","opp-head-row", seatTag(seat)));
+  card.appendChild(el("p","partner-word", "우리 편"));
+  return card;
 }
 
+/** May my chosen hand card go for this floor card? A face-down one can always be tried. */
+function canTryFloor(handCoin, fc){
+  if(!handCoin || handCoin.isReset || Rules.isLocked(state, state.myIndex, fc)) return false;
+  return !!fc.down || Rules.canTake(state, state.myIndex, handCoin, fc);
+}
 function renderFloor(){
-  var area = $("floor-board");
+  var area = $("floor-board"), myTurn = isHumanTurn(), mode = myTurn ? state.mode : "idle", me = state.players[state.myIndex];
+  var aiming = mode==="ability" && Rules.abilityNeeds(me.ab)==="floor";
   area.innerHTML = "";
-  area.classList.toggle("joker-mode", isHumanTurn() && state.mode==="joker-choice");
-  area.classList.toggle("reset-mode", isHumanTurn() && state.mode==="reset-choice");
+  area.classList.toggle("joker-mode", mode==="joker-choice");
+  area.classList.toggle("reset-mode", mode==="reset-choice");
   state.floor.forEach(function(fc, fi){
     var slot = el("div","floor-slot");
-    var opts = { wild: fc.isJoker };
-    var jokerArmed = isHumanTurn() && state.mode==="joker-choice";
-    var resetArmed = isHumanTurn() && state.mode==="reset-choice";
-    var canTarget = isHumanTurn() && (state.mode==="eat-target" || jokerArmed || resetArmed);
-    var valid = false;
-    if(resetArmed){
-      valid = true;
-      opts.cls = "reset-target";
-    } else if(jokerArmed){
-      valid = true;
-      opts.cls = "joker-target";
-    } else if(canTarget){
-      var handCoin = state.players[state.myIndex].hand[state.selectedHandIdx];
-      valid = handCoin ? isValidEat(handCoin, fc) : false;
-      opts.cls = valid ? "take" : "disabled";
+    var opts = { wild: fc.isJoker && !fc.down, faceDown: !!fc.down };
+    var canTarget = mode!=="idle" && (mode!=="ability" || aiming);
+    if(mode==="reset-choice") opts.cls = "reset-target";
+    else if(aiming) opts.cls = Rules.isLocked(state, state.myIndex, fc) ? "disabled" : "joker-target";
+    else if(canTarget){
+      var ok = canTryFloor(me.hand[state.selectedHandIdx], fc);
+      opts.cls = !ok ? "disabled" : mode==="joker-choice" ? "joker-target" : "take";
     }
     var d = cardEl(fc, opts);
     // Reset mode is handled by the board-level click below (one handler, so a card tap
     // can't fire the reset twice). One that can't be taken says so (onFloorTargetClick).
-    if(canTarget && !resetArmed){
+    if(canTarget && mode!=="reset-choice"){
       d.addEventListener("click", function(){ onFloorTargetClick(fi); });
     }
     if(Date.now()<dealtUntil){ slot.classList.add("stick"); slot.style.setProperty("--i", fi); }
     slot.appendChild(d);
+    if(fc.lock!==undefined && state.turnSeq<fc.till) slot.appendChild(el("span","lock-sign"+(Rules.sameSide(state, fc.lock, state.myIndex) ? " mine" : ""), Art.icon("ab-lock")));
     area.appendChild(slot);
   });
 
-  var hintMode = isHumanTurn() ? state.mode : "idle";
-  area.onclick = hintMode==="reset-choice" ? function(){ onFloorTargetClick(0); } : null;
+  area.onclick = mode==="reset-choice" ? function(){ onFloorTargetClick(0); } : null;
   var hint = null;
-  if(hintMode==="joker-choice") hint = el("div","floor-hint joker","아무 카드나 선택");
-  else if(hintMode==="reset-choice") hint = el("div","floor-hint reset","바닥을 누르면 폭발");
+  if(mode==="joker-choice") hint = el("div","floor-hint joker","아무 카드나 선택");
+  else if(mode==="reset-choice") hint = el("div","floor-hint reset","바닥을 누르면 폭발");
   if(hint) area.appendChild(hint);
 }
 
@@ -6376,6 +6463,7 @@ function renderHand(){
     var cls = "hand";
     if((state.mode==="eat-target" || state.mode==="reset-choice") && state.selectedHandIdx===hi) cls+=" selected";
     if(state.mode==="joker-choice" && state.selectedHandIdx===hi) cls+=" joker-armed";
+    if(state.mode==="ability" && Rules.abilityNeeds(player.ab)==="hand" && !hc.isJoker && !hc.isReset && !hc.isPrism) cls+=" pick-me";
     if(!isHumanTurn()) cls += " disabled";
     var d = cardEl(hc, { cls:cls.trim() });
     d.addEventListener("click", function(){ onHandClick(hi); });
@@ -6385,11 +6473,26 @@ function renderHand(){
   var selCard = state.selectedHandIdx!==null && state.selectedHandIdx!==undefined ? player.hand[state.selectedHandIdx] : null;
   lastFlashedHand = selCard ? selCard.id : null;
 
-  var drawN = Math.min(2, state.centerDeck.length);
+  var drawN = isHumanTurn() ? Rules.drawCount(state, state.myIndex) : 0;
   $("exchange-btn").innerHTML = drawN ? drawN+"장 뽑고<br>턴 종료" : "턴 종료";
-  $("exchange-btn").classList.toggle("hidden", !(isHumanTurn() && state.mode==="idle"));
+  $("exchange-btn").classList.toggle("hidden", !(isHumanTurn() && state.mode==="idle") || !!(state.play && state.play.noPass));
   $("sort-hand-btn").classList.toggle("hidden", !(isHumanTurn() && state.mode==="idle"));
   $("cancel-action-btn").classList.toggle("hidden", state.mode==="idle" || state.animating);
+  renderAbilityButton();
+}
+// 능력 한 장: next to the deck, for as long as it can still be used.
+function renderAbilityButton(){
+  var b = $("ability-btn"), me = state.players[state.myIndex], id = me && me.ab;
+  b.classList.toggle("hidden", !id);
+  if(!id) return;
+  if(b.getAttribute("data-ab")!==id){
+    b.setAttribute("data-ab", id);
+    b.innerHTML = "<b>"+Art.icon("ab-"+id)+"</b><span></span>";
+  }
+  b.lastChild.textContent = me.abUsed ? "사용함" : ABILITY_TEXT[id].name;
+  b.classList.toggle("used", !!me.abUsed);
+  b.classList.toggle("armed", state.mode==="ability");
+  b.disabled = !!me.abUsed || !isHumanTurn();
 }
 
 function renderScore(){
@@ -6397,15 +6500,14 @@ function renderScore(){
   area.innerHTML = "";
   var banking = isHumanTurn() && state.mode==="joker-choice";
   area.classList.toggle("bank-target", banking);
-  var player = state.players[state.myIndex];
-  var best = straightProgress(player.score, state.colors);
-  var steps = best.count ? straightSteps(player.score, best.color, best.start) : [null,null,null,null,null];
+  var pile = Rules.pileOf(state, state.myIndex), rules = Rules.rulesOf(state, state.myIndex), best = Rules.progressOf(state, state.myIndex);
+  var steps = best.count ? Rules.straightCards(pile, best, rules) : new Array(best.len).fill(null);
   var flow = el("div","score-flow"), inSteps = {};
   steps.forEach(function(c, k){
     if(c){ inSteps[c.id] = true; flow.appendChild(cardEl(c, { cls:"tiny"+landing(c) })); }
-    else flow.appendChild(el("span","slot"+(best.count===4 ? " hot" : ""), best.count ? "<b>"+rankLabel(best.start+k)+"</b>" : ""));
+    else flow.appendChild(el("span","slot"+(best.count===best.len-1 ? " hot" : ""), best.count ? "<b>"+rankLabel(best.start+k)+"</b>" : ""));
   });
-  var rest = player.score.filter(function(c){ return !inSteps[c.id]; });
+  var rest = pile.filter(function(c){ return !inSteps[c.id]; });
   rest.sort(function(a,b){ return state.colors.indexOf(a.color)-state.colors.indexOf(b.color) || a.value-b.value; });
   rest.forEach(function(c, i){
     var d = cardEl(c, { cls:"tiny"+landing(c) });
@@ -6413,7 +6515,7 @@ function renderScore(){
     flow.appendChild(d);
   });
   area.appendChild(flow);
-  $("my-progress").textContent = best.count+"/5";
+  $("my-progress").textContent = best.count+"/"+best.len;
   if(banking) area.appendChild(el("div","bank-hint","여기에 보관"));
 }
 
@@ -6433,6 +6535,7 @@ function onHandClick(hi){
     render();
     return;
   }
+  if(state.mode==="ability" && Rules.abilityNeeds(player.ab)==="hand"){ doAbility(state.myIndex, coin.id); return; }
   if(coin.isJoker) sfxJoker(); else sfxSelect();
   state.selectedHandIdx = hi;
   state.mode = coin.isJoker ? "joker-choice" : coin.isReset ? "reset-choice" : "eat-target";
@@ -6442,11 +6545,12 @@ function onHandClick(hi){
 function onScoreBodyClick(){
   if(state.animating || !isHumanTurn()) return;
   if(state.mode!=="joker-choice") return;
-  bankJoker(state.selectedHandIdx);
+  bankMyJoker(state.selectedHandIdx);
 }
 
 function onFloorTargetClick(fi){
   if(state.animating || !isHumanTurn()) return;
+  if(state.mode==="ability"){ doAbility(state.myIndex, state.floor[fi].id); return; }
   var handIdx = state.selectedHandIdx;
   if(handIdx===null || handIdx===undefined) return;
   var player = state.players[state.myIndex];
@@ -6459,9 +6563,9 @@ function onFloorTargetClick(fi){
     return;
   }
   if(state.mode==="eat-target"){
-    if(!isValidEat(handCoin, floorCoin)){ sfxInvalid(); coinToast("가져올 수 없는 카드예요"); return; }
+    if(!canTryFloor(handCoin, floorCoin)){ sfxInvalid(); coinToast("가져올 수 없는 카드예요"); return; }
     doEat(state.myIndex, handIdx, fi);
-  } else if(state.mode==="joker-choice" && handCoin && handCoin.isJoker){
+  } else if(state.mode==="joker-choice" && handCoin && handCoin.isJoker && canTryFloor(handCoin, floorCoin)){
     doEat(state.myIndex, handIdx, fi);
   }
 }
@@ -6479,6 +6583,7 @@ function sortHand(){
 
 $("exchange-btn").addEventListener("click", function(){ drawTwoAndEndTurn(); });
 $("sort-hand-btn").addEventListener("click", function(){ sortHand(); });
+$("ability-btn").addEventListener("click", function(){ onAbilityClick(); });
 $("score-body").addEventListener("click", function(){ onScoreBodyClick(); });
 $("cancel-action-btn").addEventListener("click", function(){ if(state.animating) return; clearSelectionState(); render(); });
 
@@ -6518,15 +6623,20 @@ function sendChatEmoji(q){
   }
 }
 
+/** Where a seat is on the table: my pile, or that player's tag at the top. */
+function seatBox(seat){ return seat===state.myIndex ? $("score-body") : document.querySelector('#opponents-row [data-seat="'+seat+'"]'); }
 // The icon also jumps out big next to whoever sent it, shakes and goes; one per player.
-function popEmote(idx, q){
-  var host = $("screen-game"), mine = idx===state.myIndex;
-  var at = mine ? $("score-body") : document.querySelector('.opponent-card[data-player-idx="'+idx+'"]');
-  if(!q || !host || !at || host.classList.contains("hidden")) return;   // a set this version does not know
-  var old = host.querySelector('.emote-pop[data-p="'+idx+'"]');
+function popEmote(seat, q){
+  if(!q) return;   // a set this version does not know
+  popSign(seat, "<div class=\"ep-in\">"+(q.art ? Art.cheer(q.art, "ep-art") : Art.icon(Art.EMOJI[q.emo], "ep-ic"))+"<b>"+q.text+"</b></div>");
+}
+function popSign(seat, html){
+  var host = $("screen-game"), mine = seat===state.myIndex, at = seatBox(seat);
+  if(!host || !at || host.classList.contains("hidden")) return;
+  var old = host.querySelector('.emote-pop[data-p="'+seat+'"]');
   if(old) old.remove();
-  var pop = el("div","emote-pop"+(mine ? " mine" : ""), "<div class=\"ep-in\">"+(q.art ? Art.cheer(q.art, "ep-art") : Art.icon(Art.EMOJI[q.emo], "ep-ic"))+"<b>"+q.text+"</b></div>");
-  pop.setAttribute("data-p", idx);
+  var pop = el("div","emote-pop"+(mine ? " mine" : ""), html);
+  pop.setAttribute("data-p", seat);
   host.appendChild(pop);
   var h = host.getBoundingClientRect(), r = at.getBoundingClientRect(), half = pop.offsetWidth/2+12;
   // by the avatar of an opponent, right of the middle for me: the two never cover each other
@@ -6623,7 +6733,7 @@ function tsMillis(t){ return t && t.toMillis ? t.toMillis() : (typeof t==="numbe
 function setPresence(online){
   if(!account || !fbDb || accountDeleting) return;
   var F = fbFs;
-  F.setDoc(F.doc(fbDb,"presence",account.uid), { nick:myNick(), avatar:getDefaultAvatarName()||"", online:!!online, at:F.serverTimestamp() }).catch(function(){});
+  F.setDoc(F.doc(fbDb,"presence",account.uid), { nick:myNick(), avatar:getDefaultAvatarName()||"", online:!!online, tower:Math.min(20, loadPlays().tower||0), at:F.serverTimestamp() }).catch(function(){});
 }
 function friendOnline(id){
   var p = friendPresence[id];
@@ -6745,7 +6855,7 @@ function friendRowEl(id, buttons){
   var ch = presetByName("avatar", currentCharacterName(p.avatar||""));
   var row = el("div","fr-row"+(on?" on":""));
   row.innerHTML = "<span class=\"fr-ava\">"+(ch ? avatarIconHTML(ch) : "🙂")+"<i class=\"presence-dot"+(on?" on":"")+"\"></i></span>"+
-    "<span class=\"fr-meta\"><b translate=\"no\">"+cleanText(p.nick || myFriends[id].nick, 16)+"</b><small>"+(on ? "온라인" : agoText(tsMillis(p.at)))+"</small></span>";
+    "<span class=\"fr-meta\"><b translate=\"no\">"+cleanText(p.nick || myFriends[id].nick, 16)+"</b><small>"+(on ? "온라인" : agoText(tsMillis(p.at)))+(p.tower>0 && p.tower<=20 ? " · 탑 "+Math.floor(p.tower)+"층" : "")+"</small></span>";
   var btns = el("span","fr-btns");
   buttons.forEach(function(b){ btns.appendChild(b); });
   row.appendChild(btns);
@@ -7935,21 +8045,26 @@ function buildRulebookPanel(){
   var panel = $("rulebook-panel");
   // The game on the table: weekly events and the challenge have their own numbers.
   var n = state.colors && state.colors.length ? state.colors.length : 0;
-  var prisms = n ? state.prismRanks.length : 2;
-  var jokers = state.variant==="jokers4" ? 4 : state.variant==="nojoker" ? 0 : 2;
-  var bombs = n ? n-1 + (state.variant==="bombs" ? 2 : 0) : 0;
+  var prisms = n ? state.prismRanks.length : 2, R = Rules.rulesFor(n ? state.variant : null), ev = n && variantById(state.variant), play = n && state.play;
+  var jokers = R.jokers, bombs = n ? n-1 + R.bombs : 0;
+  var own = (ev ? ["<b>"+ev.emo+" "+ev.name+"</b>: "+ev.desc] : [])
+    .concat(n && state.team ? ["<b>2:2 팀전</b>: 두 편이 번갈아 두고, 같은 편은 모은 카드를 함께 씁니다."] : [])
+    .concat(n && state.players.some(function(p){ return p && p.ab; }) ? ["<b>능력 대결</b>: 한 사람당 능력 하나를 한 게임에 한 번 쓸 수 있습니다. 턴은 소모하지 않습니다."] : [])
+    .concat(play && play.rules ? play.rules : []);
   panel.innerHTML =
     "<h2>📖 게임 규칙 요약</h2>"+
+    (own.length ? "<ul class=\"rule-own\">"+own.map(function(x){ return "<li>"+x+"</li>"; }).join("")+"</ul>" : "")+
     "<ul>"+
     "<li><b>숫자</b>: A, 2~10. A는 스트레이트에서 1과 11로 판정됩니다. 예) 7-8-9-10-A</li>"+
-    "<li><b>가져오기</b>: 손패 카드가 바닥 카드와 같은 색상이면서 숫자가 같거나 높으면 획득할 수 있습니다. 이때 A는 1로 계산합니다.</li>"+
+    (R.upside ? "<li><b>가져오기</b>: 손패 카드가 바닥 카드와 같은 색상이면서 숫자가 같거나 낮으면 획득할 수 있습니다. 이때 A는 1로 계산합니다.</li>"
+      : "<li><b>가져오기</b>: 손패 카드가 바닥 카드와 같은 색상이면서 숫자가 같거나 높으면 획득할 수 있습니다. 이때 A는 1로 계산합니다.</li>")+
     "<li><b>숫자 일치 예외</b>: 숫자가 정확히 같으면 색상이 달라도 가져올 수 있습니다.</li>"+
     "<li><b>프리즘 카드</b>: 매 게임 숫자 "+prisms+"개가 무작위로 프리즘 카드로 정해집니다. 프리즘 카드는 색 상관없이 가져오거나 다른 카드를 가져올 수 있고, 모은 카드에서는 어느 색으로든 인정됩니다.</li>"+
     (jokers ? "<li><b>바닥 조커</b>: 바닥에 놓인 조커는 손패의 A 또는 조커로만 가져올 수 있습니다.</li>"+
     "<li><b>조커</b>: 이번 게임에 "+jokers+"장 있습니다. 손패의 조커를 누르면 둘 중 하나의 행동을 할 수 있습니다. ① 바닥 카드 아무거나 하나 가져오기 ② 모은 카드에 내려놓기(턴 사용) — 스트레이트의 빈 자리를 색·숫자 상관없이 채워줍니다.</li>" : "")+
     "<li><b>폭탄 카드</b>: "+(bombs ? "이번 게임에 "+bombs+"장 있습니다. " : "")+"손패에서 누른 뒤 바닥판을 누르면 바닥 카드 전부가 중앙 덱으로 돌아가 섞이고 새 8장이 깔립니다. 사용한 폭탄 카드는 중앙 덱에 다시 섞이며, 턴은 소모하지 않습니다. 바닥에 놓인 폭탄 카드는 어떤 카드로든 가져올 수 있고, 가져오면 손패로 들어옵니다.</li>"+
     "<li><b>패스(2장 뽑기)</b>: 가져올 카드가 없으면 중앙 덱에서 2장을 뽑고 턴을 마칩니다. 손패가 마르지 않습니다.</li>"+
-    "<li><b>승리 = 스트레이트!</b>: 모은 카드로 같은 색 숫자 5개를 연달아 가장 먼저 완성하면 즉시 승리합니다. 중앙 덱이 다 떨어진 뒤 모두 연달아 패스하면 무승부입니다.</li>"+
+    "<li><b>승리 = 스트레이트!</b>: 모은 카드로 "+(R.rainbow ? "색에 상관없이" : "같은 색")+" 숫자 "+R.len+"개를 연달아 가장 먼저 완성하면 즉시 승리합니다. 중앙 덱이 다 떨어진 뒤 모두 연달아 패스하면 무승부입니다.</li>"+
     (state.daily ? "" : "<li><b>색상 수</b>: 참가 인원 수만큼 색상이 사용됩니다 (2인=2색, 3인=3색, 4인=4색).</li>")+
     "</ul>";
 }
@@ -8837,9 +8952,19 @@ function openSettingsModal(){
     quitRow = el("div","settings-row");
     quitRow.style.justifyContent = "center";
     quitRow.style.borderBottom = "none";
-    var quitBtn = el("button","btn","🏳️ 항복하고 메인으로");
+    var play = state.play;
+    var quitBtn = el("button","btn",play ? "🏳️ 그만하기" : "🏳️ 항복하고 메인으로");
     quitBtn.style.width = "100%";
     quitBtn.addEventListener("click", function(){
+      if(play){   // back to the play's own screen
+        askModal({ title:"그만할까요?", body:play.quitNote || "", ok:"그만하기", cancel:"계속하기", danger:true }).then(function(yes){
+          if(!yes || state.play!==play) return;
+          closeModal();
+          leaveTable();
+          play.onQuit();
+        });
+        return;
+      }
       var leave = function(){
         quitBtn.disabled = true;
         if(isMultiplayer() && !state.gameOver){
@@ -8950,6 +9075,60 @@ $("coll-back-btn").addEventListener("click", function(){
   switchScreen("start");
 });
 
+/* ---------------- plays/*.js ---------------- */
+// Each play is a module of its own, fetched when it is first needed (or once the menu has been
+// quiet for a while). It gets G: what it may use of the game. docs/2026-12-28-plays.md
+var G = {
+  Rules:Rules, Art:Art, state:state, $:$, el:el, COIN_SVG:COIN_SVG,
+  sounds:{ select:sfxSelect, invalid:sfxInvalid, capture:sfxCapture, joker:sfxJoker, win:sfxWin, lose:sfxLose, reveal:sfxReveal, ready:sfxReady },
+  /** The plays' own screen, emptied: returns its body. o: { title, cls, back() } */
+  screen:function(o){
+    $("play-title").textContent = o.title;
+    var body = $("play-body");
+    body.className = "scr-body "+(o.cls||"");
+    body.innerHTML = "";
+    body.scrollTop = 0;
+    $("play-back-btn").onclick = function(){ sfxSelect(); o.back(); };
+    switchScreen("play");
+    return body;
+  },
+  screenOpen:function(name){ return !$("screen-"+name).classList.contains("hidden"); },
+  go:switchScreen,
+  ask:askModal, say:sayModal, modal:coinModal, closeModal:closeModal, toast:coinToast,
+  card:cardEl, tag:playerTagHTML, rank:rankLabel, colorName:colorName, josa:josa, josaRo:josaRo, avatarLive:avatarLive,
+  avatars:CHARACTERS, avatarHTML:avatarIconHTML, avatarById:function(id){ return CHARACTERS.filter(function(c){ return c.id===id; })[0] || null; },
+  borders:BORDER_PRESETS, titles:TITLE_PRESETS, patterns:CARD_BACK_PRESETS, patternArt:patternArt,
+  myPattern:function(){ return CARD_BACK_PRESETS[backPresetIndex]; },
+  mySeat:function(){ return mySoloSeat(myCharacter()); },
+  /** An AI at the table: extra may hold name, border, title, mods, prof. */
+  aiSeat:function(ch, extra){ return Object.assign({ name:ch.name, characterName:ch.name, avatar:avatarIconHTML(ch), isAI:true }, extra); },
+  /** Deals nothing: g comes from Rules.newGame (or is made by hand). play: see docs/2026-12-28-plays.md */
+  startTable:function(g, play){ startLocalGame(g, { play:play }); },
+  leaveTable:leaveTable, render:render, afterGame:afterGame,
+  /** The end of a table that no straight decided. outcome: "win", "lose" or "draw". */
+  finish:function(outcome){
+    clearTurnTimer();
+    state.gameOver = true;
+    maybeRecordLocalGameResult(outcome==="lose" ? "loss" : outcome);
+    showResult(outcome, state.players[state.myIndex], null, outcome==="win" ? "승리" : outcome==="draw" ? "무승부" : "패배", "");
+  },
+  plays:loadPlays, change:changePlays, bookCount:bookCount, bookRewards:bookRewards, adventureStars:adventureStars,
+  coins:playCoins, claimed:playClaimed, claim:claimPlayCoins, refreshBadges:function(){ refreshMissionBadge(); refreshBookBadge(); },
+  account:function(){ return account; }, needsLogin:needsLogin, serverNow:serverNow, kstDay:kstDayNum, kstMonth:kstMonthNum,
+  newSeed:newSeed, clientId:myClientId,
+  db:function(){ return { F:fbFs, db:fbDb }; }
+};
+/** The number on 도감's button: rewards that are there to take. */
+function refreshBookBadge(){
+  var n = account && account.wallet ? bookRewards().filter(function(r){ return r.ready; }).length : 0, badge = $("book-btn").querySelector(".side-badge");
+  badge.textContent = n;
+  badge.classList.toggle("hidden", !n);
+}
+refreshBookBadge();
+$("book-btn").addEventListener("click", function(){ sfxSelect(); withPlay("book", function(b){ b.open(); }); });
+setTimeout(function(){
+  if(!$("screen-start").classList.contains("hidden")) ["book","puzzle","tower","adventure"].forEach(function(n){ loadPlay(n).catch(function(){}); });
+}, 6000);
 
 }
 bootAuth();
