@@ -4,29 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>스트레이트!</title>
-<script src="i18n/i18n.js?v=20261229a"></script>
+<script src="i18n/i18n.js?v=20261229b"></script>
 <meta name="apple-mobile-web-app-title" content="스트레이트!">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261229a">
-<link rel="stylesheet" href="art/borders-a.css?v=20261229a">
-<link rel="stylesheet" href="art/borders-b.css?v=20261229a">
-<link rel="stylesheet" href="art/borders-play.css?v=20261229a">
-<link rel="stylesheet" href="art/themes.css?v=20261229a">
-<link rel="stylesheet" href="ui.css?v=20261229a">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261229a">
-<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229a">
-<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229a">
-<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229a">
-<link rel="stylesheet" href="art/avatar-motion.css?v=20261229a">
-<link rel="stylesheet" href="art/cheer-fx.css?v=20261229a">
-<link rel="stylesheet" href="art/motion.css?v=20261229a">
+<link rel="stylesheet" href="art/borders.css?v=20261229b">
+<link rel="stylesheet" href="art/borders-a.css?v=20261229b">
+<link rel="stylesheet" href="art/borders-b.css?v=20261229b">
+<link rel="stylesheet" href="art/borders-play.css?v=20261229b">
+<link rel="stylesheet" href="art/themes.css?v=20261229b">
+<link rel="stylesheet" href="ui.css?v=20261229b">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261229b">
+<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229b">
+<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229b">
+<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229b">
+<link rel="stylesheet" href="art/avatar-motion.css?v=20261229b">
+<link rel="stylesheet" href="art/cheer-fx.css?v=20261229b">
+<link rel="stylesheet" href="art/motion.css?v=20261229b">
 </head>
 <body>
-<script src="art/kit.js?v=20261229a"></script>
+<script src="art/kit.js?v=20261229b"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -324,21 +324,21 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261229a"></script>
-<script src="art/icons-play.js?v=20261229a"></script>
-<script src="art/avatars.js?v=20261229a"></script>
-<script src="art/avatars-a.js?v=20261229a"></script>
-<script src="art/avatars-b.js?v=20261229a"></script>
-<script src="art/avatars-c.js?v=20261229a"></script>
-<script src="art/patterns.js?v=20261229a"></script>
-<script src="art/patterns-a.js?v=20261229a"></script>
-<script src="art/patterns-b.js?v=20261229a"></script>
-<script src="art/pattern-fx.js?v=20261229a"></script>
-<script src="art/pattern-fx-old.js?v=20261229a"></script>
-<script src="art/pattern-fx-a.js?v=20261229a"></script>
-<script src="art/pattern-fx-b.js?v=20261229a"></script>
-<script src="art/cheers.js?v=20261229a"></script>
-<script src="art/cheer-fx.js?v=20261229a"></script>
+<script src="art/icons.js?v=20261229b"></script>
+<script src="art/icons-play.js?v=20261229b"></script>
+<script src="art/avatars.js?v=20261229b"></script>
+<script src="art/avatars-a.js?v=20261229b"></script>
+<script src="art/avatars-b.js?v=20261229b"></script>
+<script src="art/avatars-c.js?v=20261229b"></script>
+<script src="art/patterns.js?v=20261229b"></script>
+<script src="art/patterns-a.js?v=20261229b"></script>
+<script src="art/patterns-b.js?v=20261229b"></script>
+<script src="art/pattern-fx.js?v=20261229b"></script>
+<script src="art/pattern-fx-old.js?v=20261229b"></script>
+<script src="art/pattern-fx-a.js?v=20261229b"></script>
+<script src="art/pattern-fx-b.js?v=20261229b"></script>
+<script src="art/cheers.js?v=20261229b"></script>
+<script src="art/cheer-fx.js?v=20261229b"></script>
 <script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -2251,7 +2251,7 @@ var tooltipLayer = document.getElementById("tooltip-layer");
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
 
-var PLAY_V = "20261229a", playParts = {};
+var PLAY_V = "20261229b", playParts = {};
 /** plays/<name>.js with its styles; ready to use (it has been given G) when the promise is kept. */
 function loadPlay(name){
   if(playParts[name]) return playParts[name];
@@ -4827,11 +4827,11 @@ function showResult(look, hero, straight, plate, say){
     b.addEventListener("click", function(){ sfxSelect(); a.onClick(b); });
     acts.appendChild(b);
   });
-  // 도감: what this win stamped, and 명장면 남기기.
-  var extra = $("win-extra"), run = gameRun;
+  // 도감: what this win stamped.
+  var extra = $("win-extra"), run = gameRun, news = (lastStamps || []).filter(function(s){ return s.isNew; });
   extra.innerHTML = "";
   extra.classList.add("hidden");
-  if(look==="win" && straight && !(play && play.kind==="puzzle")) withPlay("book", function(b){ if(run===gameRun) b.onWin(extra, { hero:hero, straight:straight, stamps:lastStamps, cards:straightOf(state.winnerIndex, straight) }); });
+  if(look==="win" && straight && news.length && !(play && play.kind==="puzzle")) withPlay("book", function(b){ if(run===gameRun) b.onWin(extra, news); });
   screen.classList.toggle("lose", look!=="win");
   $("win-hero").innerHTML = avatarLive(hero.avatar);
   var five = $("win-five");
@@ -5941,6 +5941,13 @@ function pileRect(playerIdx){
 // The hit: a white starburst over the card and three speed lines along the way it came.
 // Some patterns leave their own mark where a card was taken: seen by everyone at the table. It
 // lies over the board, because the board is drawn anew while the mark is still there.
+// Each comes in at the pace it was drawn for and then hurries, so that it is off the table within .7s.
+function playMark(host, mark, ms){
+  var IN = 300, HURRY = 2.5, quick = !!mark.getAnimations && ms>IN;
+  host.appendChild(mark);
+  if(quick) setTimeout(function(){ mark.getAnimations({ subtree:true }).forEach(function(a){ a.updatePlaybackRate(HURRY); }); }, IN);
+  setTimeout(function(){ mark.remove(); }, quick ? IN+(ms-IN)/HURRY : ms);
+}
 function myPatternHit(){ var p = CARD_BACK_PRESETS[backPresetIndex]; return p && PatternFx.hit(p.id) ? p.id : ""; }
 function playPatternHit(slot, id){
   var fx = id ? PatternFx.hit(id) : null, host = $("screen-game");
@@ -5950,8 +5957,7 @@ function playPatternHit(slot, id){
   mark.style.cssText = "left:"+(r.left-h.left)+"px;top:"+(r.top-h.top)+"px;width:"+r.width+"px;height:"+r.height+"px";
   var before = host.querySelectorAll(".pt-hit");
   if(before.length>1) before[0].remove();
-  host.appendChild(mark);
-  setTimeout(function(){ mark.remove(); }, fx.ms);
+  playMark(host, mark, fx.ms);
 }
 function hitMark(slot, fromRect){
   slot.classList.add("impact");
@@ -8258,8 +8264,7 @@ function previewPatternHit(idx){
   var mark = el("div","pt-hit pt-hit-"+p.id, fx.html);
   mark.style.cssText = "left:"+(r.left+r.width/2-w/2-h.left-host.clientLeft)+"px;top:"+(r.top+r.height/2-hh/2-h.top-host.clientTop)+"px;width:"+w+"px;height:"+hh+"px";
   Array.prototype.forEach.call(host.querySelectorAll(".pt-hit"), function(m){ m.remove(); });
-  host.appendChild(mark);
-  setTimeout(function(){ mark.remove(); }, fx.ms);
+  playMark(host, mark, fx.ms);
 }
 
 // Collection try-on: one pick per part (avatar, title, border, pattern, theme) — owned or
@@ -9181,8 +9186,7 @@ var G = {
   ask:askModal, say:sayModal, modal:coinModal, closeModal:closeModal, toast:coinToast,
   card:cardEl, tag:playerTagHTML, rank:rankLabel, colorName:colorName, josa:josa, josaRo:josaRo, avatarLive:avatarLive,
   avatars:CHARACTERS, avatarHTML:avatarIconHTML, avatarById:function(id){ return CHARACTERS.filter(function(c){ return c.id===id; })[0] || null; },
-  borders:BORDER_PRESETS, titles:TITLE_PRESETS, patterns:CARD_BACK_PRESETS, patternArt:patternArt,
-  myPattern:function(){ return CARD_BACK_PRESETS[backPresetIndex]; },
+  borders:BORDER_PRESETS,
   mySeat:function(){ return mySoloSeat(myCharacter()); },
   /** An AI at the table: extra may hold name, border, title, mods, prof. */
   aiSeat:function(ch, extra){ return Object.assign({ name:ch.name, characterName:ch.name, avatar:avatarIconHTML(ch), isAI:true }, extra); },

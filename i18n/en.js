@@ -1,7 +1,7 @@
 /* English. Names are new jokes for the same pictures, not translations. How keys work: tools/i18n/README.md
    Words: straight · hand · table (바닥) · deck (중앙 덱) · stash (모은 카드) · take · pass · joker · bomb card ·
    Prism card · forfeit (항복) · card back (패턴, tab "Cards") · frame (테두리) · emote (표현) · quest (미션)
-   Plays (2026-12-28): Stamps (도감 · 도장 stamp · 금 도장 gold stamp) · moment (명장면) · charm (부적) · heart (하트) · floor (층) · boss (대장) · stage (스테이지) ·
+   Plays (2026-12-28): Stamps (도감 · 도장 stamp · 금 도장 gold stamp) · charm (부적) · heart (하트) · floor (층) · boss (대장) · stage (스테이지) ·
    bracket (대진표) · watch (관전) · bye (부전승) · power (능력) · Power play (능력 대결) · 2v2 teams (2:2 팀전) · Friends cup, "the cup" (친구 대회) ·
    special rule (특별 규칙) · Daily puzzle (오늘의 퍼즐, one of them a puzzle) · turn (턴) · Tower climb (탑 오르기) · Adventure (모험) */
 (function(){
@@ -1180,17 +1180,6 @@ text: {
   "도감에 새 도장": "New stamp",
   "도감에 금 도장": "Gold stamp",
   // moments: picture cards of won games
-  "명장면": "Moments",
-  "게임에서 이기면 결과 화면에서 명장면을 남길 수 있습니다.": "Win a game, then save the moment on the results screen.",
-  "{0}/{1}장": "{0}/{1}",
-  "명장면 남기기": "Save moment",
-  "저장했습니다": "Saved",
-  "저장": "Save",
-  "앨범이 가득 찼습니다": "Your album is full",
-  "가장 오래된 명장면 1장을 지우고 저장할까요?": "Delete your oldest moment and save this one?",
-  "저장하지 못했습니다. 기기의 저장 공간을 확인해 주세요.": "Couldn't save. Please check your device's storage.",
-  "명장면을 삭제할까요?": "Delete this moment?",
-  "삭제한 명장면은 되돌릴 수 없습니다.": "Deleted moments can't be restored.",
   // the daily puzzle: the list, the table, the rules, the result
   "정해진 턴 안에 스트레이트를 완성하세요": "Complete a straight in the turns you have",
   "2턴": "2 turns",
