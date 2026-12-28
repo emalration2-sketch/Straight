@@ -1298,7 +1298,7 @@ var UNLOCK_MILESTONES = [
   // play:true — the plays' own rewards; 레전드 and 솔라리스 (every achievement) don't ask for them.
   { id:"play:book",    kind:"title",  label:"도장 깨기", play:true, check:function(){ return bookCount(1)>=28; }, detail:function(){ return "도감 "+bookCount(1)+"/28칸"; } },
   { id:"play:gold",    kind:"border", label:"금도장", play:true, check:function(){ return bookCount(2)>=28; }, detail:function(){ return "도감 금 도장 "+bookCount(2)+"/28개"; } },
-  { id:"play:puzzle",  kind:"title",  label:"퍼즐러", play:true, check:function(){ return Object.keys(loadPlays().puz || {}).length>0; }, boolCond:true, detail:function(){ return "오늘의 퍼즐 완료"; } },
+  { id:"play:puzzle",  kind:"title",  label:"퍼즐러", play:true, check:function(){ return Object.keys(loadPlays().puz || {}).length>0; }, boolCond:true, detail:function(){ return "오늘의 퍼즐 풀기"; } },
   { id:"play:tower",   kind:"border", label:"꼭대기", play:true, check:function(){ return (loadPlays().tower||0)>=20; }, detail:function(){ return "탑 오르기 "+Math.min(loadPlays().tower||0, 20)+"/20층"; } },
   { id:"play:stars",   kind:"title",  label:"별 볼 일 있음", play:true, check:function(){ return adventureStars()>=144; }, detail:function(){ return "모험 별 "+adventureStars()+"/144개"; } },
   { id:"play:team1",   kind:"title",  label:"짝꿍", play:true, check:function(){ return (loadPlays().team||0)>=1; }, boolCond:true, detail:function(){ return "2:2 팀전 승리"; } },
@@ -4152,7 +4152,7 @@ function lobbyRow(data, p, no){
 function emptyLobbyRow(no, onMove){
   var row = el("div","order-row lobby-slot empty", "<span class=\"lobby-slot-no\">"+no+"</span><span class=\"lobby-slot-wait\">기다리는 중…</span>");
   if(onMove){
-    var b = el("button","btn lobby-kick","옮기기");
+    var b = el("button","btn lobby-kick","자리 이동");
     b.addEventListener("click", function(){ sfxSelect(); onMove(); });
     row.appendChild(b);
   }
@@ -4573,7 +4573,7 @@ function endTurn(){
   var nextIdx = currentPlayerIdx(), next = state.players[nextIdx];
   if(helped==="near") pushLog("🃏 "+josa(logName(next),"이","가")+" 위기를 느끼고 카드 1장을 더 받았습니다.");
   if(nextIdx===before) pushLog("🔁 "+logName(next)+"의 차례가 한 번 더 이어집니다.");
-  if(Rules.spying(state, nextIdx)) pushLog("👀 "+josa(logName(next),"이","가")+" 모은 카드를 엿봅니다.");
+  if(Rules.spying(state, nextIdx)) pushLog("👀 "+josa(logName(next),"이","가")+" 상대가 모은 카드를 엿봅니다.");
   state.turnDeadline = serverNow() + turnLimitMs(next);
   render();
   pushRoomState();
@@ -6196,7 +6196,7 @@ var ABILITY_TEXT = {
   again: { name:"한 번 더", desc:"이번 턴이 끝나면 한 턴 더 진행해요.", ask:"" },
   fresh: { name:"새 손패", desc:"손패를 모두 덱에 넣고 같은 수만큼 새로 받아요.", ask:"" },
   prism: { name:"프리즘 변신", desc:"손패 한 장을 프리즘 카드로 바꿔요.", ask:"프리즘으로 바꿀 손패를 선택하세요" },
-  lock:  { name:"자물쇠", desc:"바닥 카드 한 장을 다음 내 차례까지 나만 가져갈 수 있어요.", ask:"잠글 바닥 카드를 선택하세요" }
+  lock:  { name:"자물쇠", desc:"바닥 카드 한 장을 잠가요. 다음 내 차례까지 나만 가져갈 수 있어요.", ask:"잠글 바닥 카드를 선택하세요" }
 };
 /** My ability button: at once, or first the card it is for. */
 function onAbilityClick(){

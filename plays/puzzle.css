@@ -1,0 +1,88 @@
+/* 오늘의 퍼즐 (plays/puzzle.js) */
+
+/* the list of the day */
+.pz-list{gap:12px;touch-action:pan-y;}
+.pz-list > *{flex:none;}
+.pz-lead{max-width:340px;font-size:15px;line-height:1.35;color:var(--on-bg);}
+.pz-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(360px,100%);padding:0 3px 3px 0;}
+.pz-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 4px 9px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);box-shadow:2.5px 2.5px 0 var(--shade);text-align:center;}
+.pz-tile:active{transform:translate(2.5px,2.5px);box-shadow:none;}
+.pz-art{display:grid;place-items:center;align-self:stretch;height:clamp(66px,11vh,88px);margin:0 -4px 6px;border-bottom:2px solid var(--line);border-radius:2px 2px 0 0;background:color-mix(in srgb,var(--m1) 34%,#fff);}
+.pz-art svg{width:86%;height:84%;}
+.pz-tile > b{font:400 19px/1.1 var(--han);}
+.pz-tile small{font-size:13.5px;line-height:1.25;color:var(--muted);}
+.pz-tile em{display:flex;align-items:center;justify-content:center;min-height:25px;margin-top:4px;padding:3px 8px;border-radius:3px;background:var(--panel2);font-weight:900;font-size:12.5px;line-height:1.15;color:var(--text);}
+.pz-tile.done em{background:#2CCB82;color:#1A1423;}
+.pz-wait{font-size:14.5px;color:var(--on-bg-muted);}
+.pz-wait b{font:400 17px/1 var(--num);color:var(--on-bg);font-variant-numeric:tabular-nums;}
+
+/* this month */
+.pz-month{display:flex;flex-direction:column;gap:8px;width:min(360px,100%);padding:10px 12px 9px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);box-shadow:3px 3px 0 var(--drop);}
+.pz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;text-align:left;}
+.pz-head b{font:400 19px/1.15 var(--han);}
+.pz-head .ms-claim{min-height:40px;}
+.pz-days{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;gap:1px 0;}
+.pz-days i{padding:3px 0 1px;font-size:12.5px;line-height:1.2;color:var(--muted);}
+.pz-days i.sun{color:var(--bad);}
+.pz-days span{position:relative;display:grid;place-items:center;width:38px;height:clamp(31px,4.7vh,38px);}
+.pz-days span b{font:400 15.5px/1 var(--num);}
+.pz-days .later b{color:var(--muted);}
+.pz-days .today::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border:2px solid var(--line);border-radius:4px;background:var(--cta);}
+.pz-days .today b{position:relative;color:var(--cta-text);}
+.pz-days .has svg{position:absolute;left:50%;top:50%;width:37px;height:37px;margin:-20px 0 0 -18px;}
+.pz-days .has b{position:relative;color:#1A1423;}
+
+/* the table: nothing to draw from, nobody to talk to */
+#screen-game[data-play=puzzle] :is(.deck-stack,#exchange-btn,#emoji-btn,.log-panel,.ready-band){display:none;}
+#screen-game[data-play=puzzle] .floor-board{display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--card-w)*4 + 30px);}
+/* five or six cards: three in a row */
+#screen-game[data-play=puzzle] .floor-board:has(.floor-slot:nth-child(5)):not(:has(.floor-slot:nth-child(7))){width:calc(var(--card-w)*3 + 20px);}
+#screen-game[data-play=puzzle] .hand-actions{justify-content:center;}
+.pz-task{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:clamp(6px,1.1vh,11px) 10px;padding:14px 10px 5px 13px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);box-shadow:3px 3px 0 var(--drop);text-align:left;}
+.pz-level{position:absolute;left:-4px;top:-13px;}
+.pz-level span{display:block;padding:4px 10px 3px;border:2px solid #1A1423;border-radius:3px;background:color-mix(in srgb,var(--m1) 62%,#fff);color:#1A1423;font:400 15px/1.1 var(--han);transform:rotate(-2deg);}
+.pz-task h2{font:400 clamp(17px,5.3vw,22px)/1.15 var(--han);}
+.pz-turns{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;height:clamp(34px,5vh,42px);overflow:hidden;}
+.pz-turns i{position:relative;flex:none;width:clamp(28px,4.2vh,36px);height:clamp(34px,5vh,42px);border:2px solid var(--line);border-radius:4px;background:var(--cta);}
+.pz-turns i .stk{left:15%;top:18%;width:70%;height:64%;}
+.pz-turns i.used{border-style:dashed;background:var(--panel2);}
+.pz-turns i.used::after{content:"";position:absolute;left:50%;top:50%;width:84%;height:3.5px;margin:-1.75px 0 0 -42%;border-radius:2px;background:var(--text);transform:rotate(-45deg);}
+.pz-turns i.used.now{animation:pzUsed .3s var(--pop);}
+.pz-turns i.next{box-shadow:inset 0 0 0 2px #fff;}
+.pz-turns span{padding-left:3px;line-height:clamp(34px,5vh,42px);font-weight:900;font-size:14px;white-space:nowrap;}
+.pz-again{grid-column:2;grid-row:1/3;max-width:82px;color:var(--text);text-shadow:none;}
+.pz-again.rd.s > b{width:44px;height:44px;}
+.pz-again.rd.s .ic{width:27px;height:27px;}
+.pz-again span{white-space:normal;line-height:1.15;}
+@keyframes pzUsed{0%{transform:scale(1.5) rotate(-9deg);}}
+
+/* out of turns: over the hand, so that the floor and the collected cards can still be looked at */
+#screen-game .bottom-area{position:relative;}
+.pz-over{position:absolute;inset:0 0 0 -4px;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);box-shadow:3px 3px 0 var(--drop);text-align:center;animation:pzOver .26s .25s var(--pop) backwards;}
+.pz-over h2{font:400 clamp(21px,6.4vw,27px)/1.1 var(--han);}
+.pz-apart svg{width:104px;height:70px;}
+.pz-over p{font-size:15px;line-height:1.3;color:var(--muted);}
+.pz-acts{display:flex;justify-content:center;gap:12px;width:100%;margin-top:5px;}
+.pz-acts .btn{flex:0 1 140px;min-width:0;min-height:44px;}
+#screen-game:not([data-play=puzzle]) .pz-over{display:none;}
+@keyframes pzOver{from{opacity:0;transform:scale(.9);}}
+
+@media (max-height:740px){.pz-apart{display:none;}}
+@media (max-height:620px){
+  .pz-list{gap:9px;}
+  .pz-task{gap:3px 8px;padding:9px 8px 3px 11px;}
+  .pz-task h2{font-size:16px;line-height:1.1;}
+  .pz-level{top:-17px;}
+  .pz-level span{padding:3px 8px 2px;font-size:13.5px;}
+  .pz-turns{height:28px;}
+  .pz-turns i{width:23px;height:28px;}
+  .pz-turns span{line-height:28px;font-size:13px;}
+}
+@media (max-width:359px){
+  .pz-tiles{gap:7px;}
+  .pz-tile > b{font-size:17px;}
+  .pz-tile em{font-size:12px;padding:3px 5px;}
+  .pz-days span{width:34px;}
+}
+@media (prefers-reduced-motion:reduce){.pz-turns i.used.now,.pz-over{animation:none;}}
+html.low-power :is(.pz-turns i.used.now,.pz-over){animation:none;}

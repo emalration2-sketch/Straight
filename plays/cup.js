@@ -203,7 +203,7 @@ function tick() {
   if (!C || !C.cup) return;
   const m = myMatch(), now = G.serverNow();
   if (m && now >= m.at + LEAD) {
-    if (G.state.watch) { G.toast("내 차례가 왔습니다"); back(); }
+    if (G.state.watch) { G.toast("내 경기가 시작됩니다"); back(); }
     if (onBracket()) enter(m, now);
   }
   report();

@@ -15,11 +15,11 @@ export const HABITS = {
   yellow:  { line:"옐로우 카드를 먼저 모아요.", prof:{ fond:{ YELLOW:35 } } },
   green:   { line:"그린 카드를 먼저 모아요.", prof:{ fond:{ GREEN:35 } } },
   prism:   { line:"프리즘 카드를 보면 가져가요.", prof:{ fond:{ prism:60 } } },
-  twin:    { line:"같은 숫자를 보면 가져가요.", prof:{ fond:{ twin:35 } } },
+  twin:    { line:"손패와 같은 숫자를 보면 가져가요.", prof:{ fond:{ twin:35 } } },
   bomb:    { line:"폭탄을 챙기고 바로 써요.", prof:{ fond:{ bomb:60 }, useReset:1 } },
   calm:    { line:"폭탄을 쓰지 않아요.", prof:{ useReset:0 } },
-  block:   { line:"내게 필요한 카드를 먼저 가져가요.", prof:{ deny:true } },
-  careful: { line:"내게 필요한 카드는 내놓지 않아요.", prof:{ placeCost:true } },
+  block:   { line:"다른 사람에게 필요한 카드를 먼저 가져가요.", prof:{ deny:true } },
+  careful: { line:"다른 사람에게 필요한 카드는 내놓지 않아요.", prof:{ placeCost:true } },
   count:   { line:"모두가 모은 카드를 기억해요.", prof:{ countCards:true } },
 };
 

@@ -108,7 +108,7 @@
     if(!s || !HAN.test(s)) return null;
     if(own(cache, s)) return cache[s];
     // a name with its particle comes marked (josa() in index.html): it travels as one sign, without the particle
-    var held = [], m = /^(\s*)([^]*?)(\s*)$/.exec(s), core = m[2].replace(/\u2060([^\u2060]*)\u2060(으로|로|이|가|을|를)/g, function(all, w){
+    var held = [], m = /^(\s*)([^]*?)(\s*)$/.exec(s), core = m[2].replace(/\u2060([^\u2060]*)\u2060(으로|로|이라|라|이|가|을|를|과|와)/g, function(all, w){
       return String.fromCharCode(0xE000+held.push(w)-1);
     }).replace(/\s+/g, " "), r = look(core, 0);
     if(r!==null && held.length) r = r.replace(/[\uE000-\uE00F]/g, function(c){
