@@ -152,7 +152,7 @@ function put(node, x, y, w) {
 // o: { up: just came up from the floor below, fall: what lose() said, top: all twenty are done }
 function tower(o) {
   const at = o.top ? D.TOP + 1 : run.floor, from = o.up ? at - 1 : at;
-  const body = G.screen({ title:"탑 오르기", cls:"tw", back:() => G.go("mode") });
+  const body = G.screen({ title:"탑 오르기", cls:"tw", bgm:"tower", back:() => G.go("mode") });
   const view = G.el("div", "tw-view"), art = G.el("div", "tw-tower", drawing());
   art.style.aspectRatio = W+" / "+H;
   const paint = (n) => art.querySelectorAll(`[data-f="${n}"]`).forEach((g) => g.classList.add("done"));
@@ -276,7 +276,7 @@ function confetti(body) {
 /* ---------------- choosing a charm ---------------- */
 // The offer comes from the climb's seed: closing and coming back shows the same ones.
 function pickCharm() {
-  const body = G.screen({ title:"부적 선택", cls:"tw-pick", back:() => G.go("mode") }), ids = D.offers(run);
+  const body = G.screen({ title:"부적 선택", cls:"tw-pick", bgm:"tower", back:() => G.go("mode") }), ids = D.offers(run);
   let chosen = null;
   body.appendChild(G.el("div", "tw-won", `<b>${run.floor}층 통과</b>${hearts(run.hearts, -1)}`));
   const list = G.el("div", "tw-offer"), go = G.el("button", "btn primary big", "선택");

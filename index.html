@@ -4,29 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>스트레이트!</title>
-<script src="i18n/i18n.js?v=20261229c"></script>
+<script src="i18n/i18n.js?v=20261229d"></script>
 <meta name="apple-mobile-web-app-title" content="스트레이트!">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261229c">
-<link rel="stylesheet" href="art/borders-a.css?v=20261229c">
-<link rel="stylesheet" href="art/borders-b.css?v=20261229c">
-<link rel="stylesheet" href="art/borders-play.css?v=20261229c">
-<link rel="stylesheet" href="art/themes.css?v=20261229c">
-<link rel="stylesheet" href="ui.css?v=20261229c">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261229c">
-<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229c">
-<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229c">
-<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229c">
-<link rel="stylesheet" href="art/avatar-motion.css?v=20261229c">
-<link rel="stylesheet" href="art/cheer-fx.css?v=20261229c">
-<link rel="stylesheet" href="art/motion.css?v=20261229c">
+<link rel="stylesheet" href="art/borders.css?v=20261229d">
+<link rel="stylesheet" href="art/borders-a.css?v=20261229d">
+<link rel="stylesheet" href="art/borders-b.css?v=20261229d">
+<link rel="stylesheet" href="art/borders-play.css?v=20261229d">
+<link rel="stylesheet" href="art/themes.css?v=20261229d">
+<link rel="stylesheet" href="ui.css?v=20261229d">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261229d">
+<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229d">
+<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229d">
+<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229d">
+<link rel="stylesheet" href="art/avatar-motion.css?v=20261229d">
+<link rel="stylesheet" href="art/cheer-fx.css?v=20261229d">
+<link rel="stylesheet" href="art/motion.css?v=20261229d">
 </head>
 <body>
-<script src="art/kit.js?v=20261229c"></script>
+<script src="art/kit.js?v=20261229d"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -324,21 +324,21 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261229c"></script>
-<script src="art/icons-play.js?v=20261229c"></script>
-<script src="art/avatars.js?v=20261229c"></script>
-<script src="art/avatars-a.js?v=20261229c"></script>
-<script src="art/avatars-b.js?v=20261229c"></script>
-<script src="art/avatars-c.js?v=20261229c"></script>
-<script src="art/patterns.js?v=20261229c"></script>
-<script src="art/patterns-a.js?v=20261229c"></script>
-<script src="art/patterns-b.js?v=20261229c"></script>
-<script src="art/pattern-fx.js?v=20261229c"></script>
-<script src="art/pattern-fx-old.js?v=20261229c"></script>
-<script src="art/pattern-fx-a.js?v=20261229c"></script>
-<script src="art/pattern-fx-b.js?v=20261229c"></script>
-<script src="art/cheers.js?v=20261229c"></script>
-<script src="art/cheer-fx.js?v=20261229c"></script>
+<script src="art/icons.js?v=20261229d"></script>
+<script src="art/icons-play.js?v=20261229d"></script>
+<script src="art/avatars.js?v=20261229d"></script>
+<script src="art/avatars-a.js?v=20261229d"></script>
+<script src="art/avatars-b.js?v=20261229d"></script>
+<script src="art/avatars-c.js?v=20261229d"></script>
+<script src="art/patterns.js?v=20261229d"></script>
+<script src="art/patterns-a.js?v=20261229d"></script>
+<script src="art/patterns-b.js?v=20261229d"></script>
+<script src="art/pattern-fx.js?v=20261229d"></script>
+<script src="art/pattern-fx-old.js?v=20261229d"></script>
+<script src="art/pattern-fx-a.js?v=20261229d"></script>
+<script src="art/pattern-fx-b.js?v=20261229d"></script>
+<script src="art/cheers.js?v=20261229d"></script>
+<script src="art/cheer-fx.js?v=20261229d"></script>
 <script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -2251,7 +2251,7 @@ var tooltipLayer = document.getElementById("tooltip-layer");
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
 
-var PLAY_V = "20261229c", playParts = {};
+var PLAY_V = "20261229d", playParts = {};
 /** plays/<name>.js with its styles; ready to use (it has been given G) when the promise is kept. */
 function loadPlay(name){
   if(playParts[name]) return playParts[name];
@@ -2290,18 +2290,16 @@ function switchScreen(name){
   });
   if(name==="start"){ renderStartFan(); renderStartMe(); }
   // Result screen: music off, and the next game moves on to the next track. Elsewhere it
-  // comes back on (산책 on menus, the picked track in a game).
+  // comes back on (산책 on menus, the play's own songs from its first screen on).
   if(name==="win"){
     closeGameWindows();
     if(bgmPlaying) stopBgm();
-    if(bgmMode==="random"){
-      var others = GAME_BGM_TRACKS.filter(function(i){ return i!==gameBgmIndex; });
-      setGameBgm(others[Math.floor(Math.random()*others.length)]);
-    }
+    if(bgmPlace && bgmMode==="random") setPlaceSong(bgmPlace, otherSong(bgmPlace));
     // Prepare the next game's track while the results are on screen.
-    if(audioCtx && bgmOn) renderBgm(gameBgmIndex).catch(function(){});
+    if(bgmPlace && audioCtx && bgmOn) renderBgm(placeSong(bgmPlace)).catch(function(){});
   } else {
-    setBgmTrack(name==="game" ? gameBgmIndex : MENU_BGM);
+    bgmPlace = placeOf(name);
+    setBgmTrack(screenSong());
     if(!bgmPlaying && audioCtx) startBgm();
   }
 }
@@ -2545,50 +2543,111 @@ var BGM_TRACKS = [
   // 미뉴에트 G장조: Minuet in G, BWV Anh. 114 (public domain), our arrangement — no drums.
   {"name":"미뉴에트","stepSec":0.19,"barSteps":6,"lead":{"type":"triangle","vol":0.05,"len":1.4},"bassType":"triangle","bassVol":0.055,"bassLen":1.4,"padVol":0.012,"melody":[74,0,67,69,71,72,74,0,67,0,67,0,76,0,72,74,76,78,79,0,67,0,67,0,72,0,74,72,71,69,71,0,72,71,69,67,66,0,67,69,71,67,69,0,0,0,0,0,74,0,67,69,71,72,74,0,67,0,67,0,76,0,72,74,76,78,79,0,67,0,67,0,72,0,74,72,71,69,71,0,72,71,69,67,71,0,69,0,66,0,67,0,0,0,0,0,74,0,67,69,71,72,74,0,67,0,67,0,76,0,72,74,76,78,79,0,67,0,67,0,72,0,74,72,71,69,71,0,72,71,69,67,66,0,67,69,71,67,69,0,0,0,0,0,74,0,67,69,71,72,74,0,67,0,67,0,76,0,72,74,76,78,79,0,67,0,67,0,72,0,74,72,71,69,71,0,72,71,69,67,71,0,69,0,66,0,67,0,0,0,0,0],"bass":[43,0,50,0,50,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,38,0,45,0,45,0,38,0,45,0,45,0,43,0,50,0,50,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,38,0,45,0,45,0,43,0,50,0,50,0,43,0,50,0,50,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,38,0,45,0,45,0,38,0,45,0,45,0,43,0,50,0,50,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,48,0,55,0,55,0,43,0,50,0,50,0,38,0,45,0,45,0,43,0,50,0,50,0],"pads":[[55,59,62],[55,59,62],[55,60,64],[55,59,62],[55,60,64],[55,59,62],[54,57,62],[54,57,62],[55,59,62],[55,59,62],[55,60,64],[55,59,62],[55,60,64],[55,59,62],[54,57,62],[55,59,62],[55,59,62],[55,59,62],[55,60,64],[55,59,62],[55,60,64],[55,59,62],[54,57,62],[54,57,62],[55,59,62],[55,59,62],[55,60,64],[55,59,62],[55,60,64],[55,59,62],[54,57,62],[55,59,62]]}
 ];
-// Menus and lobbies always play 산책; games play the track picked in settings (saved).
+// Songs kept as files, bgm/<id>.mp3: made by tools/bgm/ship.py, which also says how long each one is.
+// In a file: BGM_EDGE seconds of the loop's end, the loop, BGM_EDGE of its beginning, BGM_EDGE of its
+// end once more and what rings on after the last bar (BGM_RING), for when the song is over.
+var BGM_V = 1, BGM_EDGE = 0.25, BGM_RING = 2.5;
+var BGM_FILES = {
+  "main-1":{ name:"첫 장", sec:76.8 },
+  "main-3":{ name:"노란 배경", sec:72.4528 },
+  "solo-2":{ name:"손패 여덟 장", sec:71.1111 },
+  "solo-3":{ name:"탁 내려놓기", sec:73.8461 },
+  "multi-2":{ name:"네 사람", sec:66.2069 },
+  "multi-3":{ name:"모여라", sec:68.5714 },
+  "weekly-1":{ name:"월요일 천막", sec:38.4 },
+  "weekly-2":{ name:"뒤집힌 간판", sec:68.5714 },
+  "challenge-2":{ name:"조용한 승부", sec:83.4783 },
+  "challenge-3":{ name:"한 턴이라도 빨리", sec:68.5714 },
+  "tower-1":{ name:"계단참", sec:76.8 },
+  "tower-3":{ name:"꼭대기 불빛", sec:71.1111 },
+  "adventure-1":{ name:"지도 한 장", sec:71.1111 },
+  "adventure-3":{ name:"여섯 지역", sec:73.8461 },
+  "ability-1":{ name:"마술 모자", sec:76.8 },
+  "ability-2":{ name:"비장의 한 수", sec:73.8461 }
+};
+function songName(id){ return (BGM_FILES[id] || BGM_TRACKS[id]).name; }
+// The main screens play 산책. 혼자하기 has the tracks above, every other play songs of its own.
 var MENU_BGM = 1;
-var GAME_BGM_TRACKS = [0, 2, 3, 4, 5, 6];
-var gameBgmIndex = 2;
+var PLACE_BGM = {
+  solo:{ name:"혼자하기", songs:[0, 2, 3, 4, 5, 6] },
+  multi:{ name:"멀티플레이", songs:["multi-2","multi-3","main-3"] },
+  weekly:{ name:"주간 이벤트", songs:["weekly-1","weekly-2","solo-3"] },
+  challenge:{ name:"챌린지", songs:["challenge-2","challenge-3"] },
+  puzzle:{ name:"오늘의 퍼즐", songs:["solo-2","main-1"] },
+  tower:{ name:"탑 오르기", songs:["tower-1","tower-3"] },
+  adventure:{ name:"모험", songs:["adventure-1","adventure-3"] },
+  ability:{ name:"능력 대결", songs:["ability-1","ability-2"] }
+};
+// The song each place is at, kept on this device.
+var placeSongs = {};
 try{
-  var savedBgm = Number(localStorage.getItem("straightGameBgm"));
-  if(GAME_BGM_TRACKS.indexOf(savedBgm)!==-1) gameBgmIndex = savedBgm;
+  placeSongs = JSON.parse(localStorage.getItem("straightPlaceBgm")) || {};
+  if(placeSongs.solo===undefined && localStorage.getItem("straightGameBgm")) placeSongs.solo = Number(localStorage.getItem("straightGameBgm"));   // how it was kept before 2026-12-29
 }catch(e){}
+function placeSong(place){
+  var songs = PLACE_BGM[place].songs;
+  return songs.indexOf(placeSongs[place])!==-1 ? placeSongs[place] : place==="solo" ? 2 : songs[0];
+}
+function setPlaceSong(place, id){
+  placeSongs[place] = id;
+  try{ localStorage.setItem("straightPlaceBgm", JSON.stringify(placeSongs)); }catch(e){}
+}
+function otherSong(place){
+  var now = placeSong(place), others = PLACE_BGM[place].songs.filter(function(i){ return i!==now; });
+  return others[Math.floor(Math.random()*others.length)];
+}
+// The place whose songs are on, or null on the main screens (and while 혼자하기 is being set up).
+var bgmPlace = null, playPlace = null;   // playPlace: what plays/*.js said of their own screen
+function placeOf(screen){
+  if(screen==="play") return playPlace;
+  if(screen==="daily") return "challenge";
+  if(["online-choice","room-create","join","lobby"].indexOf(screen)!==-1) return "multi";
+  if(["count","ability","avatar","order"].indexOf(screen)!==-1) return soloMode==="solo" ? null : soloMode;
+  if(screen!=="game") return null;
+  if(isMultiplayer()) return "multi";
+  if(state.daily) return "challenge";
+  if(state.play) return PLACE_BGM[state.play.kind] ? state.play.kind : "solo";
+  if(state.variant) return "weekly";
+  return state.players.some(function(p){ return p.ab; }) ? "ability" : "solo";
+}
+function screenSong(){ return bgmPlace ? placeSong(bgmPlace) : MENU_BGM; }
 var bgmTrackIndex = MENU_BGM;
-// After each game: 고정 keeps the picked track, 랜덤 moves to another game track at random.
+// 고정 keeps a place at its picked song. 랜덤 moves on after each game, and between the songs
+// kept as files also within one (planSongEnd).
 var bgmMode = "random";
 try{ if(localStorage.getItem("straightBgmMode")==="fixed") bgmMode = "fixed"; }catch(e){}
 function setBgmMode(m){ bgmMode = m; try{ localStorage.setItem("straightBgmMode", m); }catch(e){} }
-function setGameBgm(i){
-  gameBgmIndex = i;
-  try{ localStorage.setItem("straightGameBgm", String(i)); }catch(e){}
-}
 // After the settings preview: back to what the current screen should play.
-function restoreScreenBgm(){
-  var inGame = !$("screen-game").classList.contains("hidden");
-  setBgmTrack(inGame ? gameBgmIndex : MENU_BGM);
-}
+function restoreScreenBgm(){ setBgmTrack(screenSong()); }
 var bgmPlaying = false;
-var bgmSource = null;
+var bgmSource = null, bgmEnding = null;   // bgmEnding: the last ring of a song, set for when its time is up
+var bgmSounding = null, bgmSong = null;    // bgmSong: what planSongEnd needs to know of a file that sounds
 var bgmGen = 0;
 var bgmMasterGain = null;
 var bgmFilter = null;
+var bgmFileGain = null;
 var bgmBus = null;
+// The files are mastered much louder than the tracks played from notes: this brings them level.
+var BGM_FILE_LEVEL = 0.11;
 
 // Each start/track switch gets a fresh bus so notes already scheduled ahead for the old
 // track can be faded out instead of overlapping the new one.
-function bgmOutput(){
+function bgmOutput(isFile){
   if(!bgmMasterGain){
     bgmMasterGain = audioCtx.createGain();
     bgmMasterGain.gain.value = BGM_LEVEL;
     bgmFilter = audioCtx.createBiquadFilter();
     bgmFilter.type = "lowpass"; bgmFilter.frequency.value = 3200;
     bgmFilter.connect(bgmMasterGain);
+    bgmFileGain = audioCtx.createGain();   // the filter is for the bare tones of the note tracks
+    bgmFileGain.gain.value = BGM_FILE_LEVEL;
+    bgmFileGain.connect(bgmMasterGain);
     bgmMasterGain.connect(audioCtx.destination);
   }
   if(!bgmBus){
     bgmBus = audioCtx.createGain();
     bgmBus.gain.value = 1;
-    bgmBus.connect(bgmFilter);
+    bgmBus.connect(isFile ? bgmFileGain : bgmFilter);
   }
   return bgmBus;
 }
@@ -2665,9 +2724,39 @@ function bgmLoopSteps(track){
     .forEach(function(l){ n = n / gcd(n, l) * l; });
   return n;
 }
+/** bgm/<id>.mp3 as sound, at the files' own 32 kHz: at a phone's 48 kHz it would take half as much memory again. */
+function loadSong(id){
+  var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  return fetch("bgm/"+id+".mp3?v="+BGM_V).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.arrayBuffer();
+  }).then(function(data){
+    return new Promise(function(res, rej){
+      var p = new Off(2, 1, 32000).decodeAudioData(data, res, rej);
+      if(p && p.catch) p.catch(rej);
+    });
+  });
+}
 var bgmBuffers = {}, bgmBufferOrder = [];
+// Ready tracks: three at most, and two at most of those from files (each takes about 19 MB).
+function keepBuffer(idx, p){
+  p.catch(function(){ delete bgmBuffers[idx]; });
+  bgmBuffers[idx] = p;
+  bgmBufferOrder = bgmBufferOrder.filter(function(i){ return i!==idx && bgmBuffers[i]; }).concat([idx]);
+  var spare = function(list, most){
+    list.slice(0, Math.max(0, list.length-most)).forEach(function(i){
+      if(i===bgmTrackIndex || i===idx || i===MENU_BGM) return;
+      delete bgmBuffers[i];
+      bgmBufferOrder.splice(bgmBufferOrder.indexOf(i), 1);
+    });
+  };
+  spare(bgmBufferOrder.filter(function(i){ return BGM_FILES[i]; }), 2);
+  spare(bgmBufferOrder.slice(), 3);
+  return p;
+}
 function renderBgm(idx){
   if(bgmBuffers[idx]) return bgmBuffers[idx];
+  if(BGM_FILES[idx]) return keepBuffer(idx, loadSong(idx));
   var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if(!Off) return Promise.reject(new Error("no OfflineAudioContext"));
   var track = BGM_TRACKS[idx], steps = bgmLoopSteps(track), rate = 22050, tail = 3;
@@ -2706,40 +2795,73 @@ function renderBgm(idx){
     loop.getChannelData(0).set(sum);
     return loop;
   });
-  p.catch(function(){ delete bgmBuffers[idx]; });
-  bgmBuffers[idx] = p;
-  bgmBufferOrder.push(idx);
-  // Keep at most three tracks in memory.
-  while(bgmBufferOrder.length > 3){
-    var old = bgmBufferOrder.shift();
-    if(old!==bgmTrackIndex) delete bgmBuffers[old]; else bgmBufferOrder.push(old);
-  }
-  return p;
+  return keepBuffer(idx, p);
 }
 
+// What is sounding goes on until the new track is ready: a file may have to come over the network.
 function playBgmBuffer(){
-  stopBgmSource();
-  var gen = bgmGen, idx = bgmTrackIndex;
+  var gen = ++bgmGen, idx = bgmTrackIndex, file = BGM_FILES[idx];
+  var still = function(){ return gen===bgmGen && bgmPlaying && bgmOn; };
+  if(bgmSource && !file && bgmSounding===idx) return;   // back before the other one was ready
   renderBgm(idx).then(function(buf){
-    if(gen!==bgmGen || !bgmPlaying || !bgmOn || idx!==bgmTrackIndex) return;
-    var src = audioCtx.createBufferSource();
+    if(!still()) return;
+    stopBgmSource();
+    gen = bgmGen;
+    var src = audioCtx.createBufferSource(), t0 = audioCtx.currentTime, place = bgmPlace;
     src.buffer = buf;
     src.loop = true;
-    src.connect(bgmOutput());
-    src.start();
+    src.connect(bgmOutput(!!file));
+    if(file){
+      src.loopStart = BGM_EDGE;
+      src.loopEnd = BGM_EDGE + file.sec;
+      src.start(t0, BGM_EDGE);
+    } else src.start(t0);
     bgmSource = src;
+    bgmSounding = idx;
+    if(file){
+      bgmSong = { id:idx, place:place, src:src, t0:t0, still:still };
+      planSongEnd();
+      return;
+    }
     // Next likely track, rendered while this one plays.
-    var next = idx===MENU_BGM ? gameBgmIndex : MENU_BGM;
-    setTimeout(function(){ if(bgmPlaying) renderBgm(next).catch(function(){}); }, 1500);
-  }).catch(function(e){ console.error("BGM 준비 실패", e); });
+    var likely = idx===MENU_BGM ? placeSong("solo") : MENU_BGM;
+    setTimeout(function(){ if(bgmPlaying) renderBgm(likely).catch(function(){}); }, 1500);
+  }).catch(function(e){
+    console.error("BGM 준비 실패", e);
+    if(!still() || !file) return;
+    bgmTrackIndex = placeSong("solo");   // no network: the tracks played from notes are always there
+    playBgmBuffer();
+  });
+}
+// 랜덤: about two and a half minutes of a song, always up to its last bar and with its last ring,
+// then another one of the same place. 고정: the song goes round and round.
+function planSongEnd(){
+  var g = bgmSong;
+  if(!g) return;
+  if(bgmEnding){ bgmEnding.onended = null; try{ bgmEnding.stop(0); }catch(e){} bgmEnding = null; }
+  if(bgmMode!=="random" || !g.place){ g.src.stop(1e9); return; }
+  var sec = BGM_FILES[g.id].sec, rounds = Math.max(Math.round(150/sec), Math.ceil((audioCtx.currentTime+1-g.t0)/sec)), ends = g.t0 + rounds*sec;
+  var next = otherSong(g.place), last = bgmEnding = audioCtx.createBufferSource();
+  setTimeout(function(){ if(g.still() && bgmEnding===last) renderBgm(next).catch(function(){}); }, 20000);
+  last.buffer = g.src.buffer;
+  last.connect(bgmBus);
+  last.onended = function(){
+    if(!g.still()) return;
+    renderBgm(next).then(function(){
+      if(!g.still()) return;
+      setPlaceSong(g.place, next);
+      bgmTrackIndex = next;
+      var shown = document.querySelector(".bgm-name");
+      if(shown) shown.textContent = songName(next);
+    }).catch(function(){}).then(function(){ if(g.still()) playBgmBuffer(); });   // not to be had: the same one again
+  };
+  g.src.stop(ends);
+  last.start(ends, 3*BGM_EDGE + sec, BGM_RING);
 }
 function stopBgmSource(){
   bgmGen++;
-  if(bgmSource){
-    var s = bgmSource;
-    bgmSource = null;
-    try{ s.stop(audioCtx.currentTime + 0.3); }catch(e){}
-  }
+  [bgmSource, bgmEnding].forEach(function(s){ if(s){ try{ s.stop(audioCtx.currentTime + 0.3); }catch(e){} } });
+  bgmSource = bgmEnding = bgmSong = null;
   releaseBgmBus();
 }
 
@@ -8869,7 +8991,7 @@ function deleteAccountData(){
 // Local copies of this account's progress go too; sound settings and the device id stay.
 function clearLocalAccountData(){
   try{
-    var keep = { straightSound:1, straightClientId:1, straightAppCheckDebug:1, straightBgmMode:1, straightGameBgm:1 };
+    var keep = { straightSound:1, straightClientId:1, straightAppCheckDebug:1, straightBgmMode:1, straightGameBgm:1, straightPlaceBgm:1 };
     var drop = [];
     for(var i=0;i<localStorage.length;i++){
       var k = localStorage.key(i);
@@ -8969,17 +9091,19 @@ function openSettingsModal(){
   avBtns.appendChild(bgmBtn);
   avRow.appendChild(avBtns);
 
-  // Game BGM: ‹ name › — the arrows switch (and play) the next/previous game track.
-  var trackLabel = el("div","");
+  // BGM: ‹ name › — the arrows switch (and play) the next/previous song of the place that is open,
+  // on the main screens those of 혼자하기.
+  var trackPlace = bgmPlace || "solo";
+  var trackLabel = el("div","bgm-place", PLACE_BGM[trackPlace].name+" 음악");
   var trackRow = el("div","settings-track-row bgm-picker");
   var prevBtn = el("button","btn bgm-arrow","‹");
-  var nameEl = el("b","bgm-name", BGM_TRACKS[gameBgmIndex].name);
+  var nameEl = el("b","bgm-name", songName(placeSong(trackPlace)));
   var nextBtn = el("button","btn bgm-arrow","›");
   function stepTrack(dir){
-    var k = GAME_BGM_TRACKS.indexOf(gameBgmIndex);
-    setGameBgm(GAME_BGM_TRACKS[(k + dir + GAME_BGM_TRACKS.length) % GAME_BGM_TRACKS.length]);
-    nameEl.textContent = BGM_TRACKS[gameBgmIndex].name;
-    if(bgmOn){ unlockAudio(); startBgm(); setBgmTrack(gameBgmIndex); }
+    var songs = PLACE_BGM[trackPlace].songs, id = songs[(songs.indexOf(placeSong(trackPlace)) + dir + songs.length) % songs.length];
+    setPlaceSong(trackPlace, id);
+    nameEl.textContent = songName(id);
+    if(bgmOn){ unlockAudio(); startBgm(); setBgmTrack(id); }
     sfxSelect();
   }
   prevBtn.addEventListener("click", function(){ stepTrack(-1); });
@@ -8990,7 +9114,7 @@ function openSettingsModal(){
   [["fixed","🔁 고정"],["random","🔀 랜덤"]].forEach(function(pair){
     var b = el("button","btn"+(bgmMode===pair[0]?" primary":""), pair[1]);
     b.addEventListener("click", function(){
-      setBgmMode(pair[0]);
+      if(bgmMode!==pair[0]){ setBgmMode(pair[0]); planSongEnd(); }
       Array.prototype.forEach.call(modeRow.children, function(c){ c.classList.remove("primary"); });
       b.classList.add("primary");
       sfxSelect();
@@ -9169,9 +9293,10 @@ $("coll-back-btn").addEventListener("click", function(){
 var G = {
   Rules:Rules, Art:Art, state:state, $:$, el:el, COIN_SVG:COIN_SVG,
   sounds:{ select:sfxSelect, invalid:sfxInvalid, capture:sfxCapture, joker:sfxJoker, win:sfxWin, lose:sfxLose, reveal:sfxReveal, ready:sfxReady },
-  /** The plays' own screen, emptied: returns its body. o: { title, cls, back() } */
+  /** The plays' own screen, emptied: returns its body. o: { title, cls, back(), bgm: whose songs (PLACE_BGM) } */
   screen:function(o){
     $("play-title").textContent = o.title;
+    playPlace = o.bgm || null;
     var body = $("play-body");
     body.className = "scr-body "+(o.cls||"");
     body.innerHTML = "";

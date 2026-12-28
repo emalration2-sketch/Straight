@@ -231,8 +231,9 @@ STRUM = {"island": "D-DU-UDU", "easy": "D-D-DUDU", "back": "--D---D-", "eight": 
 # What the numbers in songs.py leave out, set after measuring what is left on a phone speaker.
 LIFT = {"drum": 6, "pad": 7, "comp": 4, "arp": 2, "strum": 1}
 
-def render(song, only=None, levels=None):
-    """only: names of parts to hear alone. levels: a list that gets (part, sections, loudness from 350 Hz up, dB)."""
+def render(song, only=None, levels=None, ring=False):
+    """only: names of parts to hear alone. levels: a list that gets (part, sections, loudness from 350 Hz up, dB).
+    ring: also returns what rings on after the last bar when the loop does not start over."""
     global rng
     rng = np.random.default_rng(abs(hash(song["id"])) % 1 + sum(map(ord, song["id"])))
     L, step = song.get("bar", 8), 60 / song["bpm"] / (2 if song.get("bar", 8) != 6 or song.get("waltz") else 3)
@@ -320,6 +321,7 @@ def render(song, only=None, levels=None):
     ir = np.stack([flt(noise(k), "bandpass", [250, 6500]) * np.exp(-tt / (sec / 5)) for _ in range(2)]); ir /= np.sqrt((ir ** 2).sum(axis=1, keepdims=True))
     mix = dry + np.stack([fftconvolve(wet[c], ir[c])[:n + tail_n] for c in range(2)])
     out = mix[:, :n].copy(); out[:, :tail_n] += mix[:, n:n + tail_n]    # what rings past the end belongs to the start
+    rest = np.stack([flt(np.concatenate([c, m[n:]]), "highpass", 35)[n:] for c, m in zip(out, mix)])
     out = np.stack([flt(np.concatenate([c[-SR:], c]), "highpass", 35)[SR:] for c in out])
-    out /= np.percentile(np.abs(out), 99.9) + 1e-9
-    return np.tanh(out * .9) * .8
+    top = np.percentile(np.abs(out), 99.9) + 1e-9; done = lambda x: np.tanh(x / top * .9) * .8
+    return (done(out), done(rest)) if ring else done(out)

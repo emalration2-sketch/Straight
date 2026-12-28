@@ -70,7 +70,7 @@ export function open() {
   now = null;
   clearInterval(clock);
   const day = G.kstDay(), today = dateOf(day), bits = solvedOn(day), days = stamped(today.key);
-  const body = G.screen({ title: "오늘의 퍼즐", cls: "pz-list", back() { asked++; clearInterval(clock); G.go("mode"); } });
+  const body = G.screen({ title: "오늘의 퍼즐", cls: "pz-list", bgm: "puzzle", back() { asked++; clearInterval(clock); G.go("mode"); } });
 
   body.appendChild(G.el("p", "pz-lead", "정해진 턴 안에 스트레이트를 완성하세요"));
   const tiles = G.el("div", "pz-tiles");

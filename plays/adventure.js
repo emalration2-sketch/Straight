@@ -66,7 +66,7 @@ function put(node, [x, y]) {
 // o: { at:[region, stage] to look at, from:[region, stage] just won (one walks on from it), then() }
 function map(o = {}) {
   const adv = progress(), next = nextUp(adv), look = o.at || next || [D.REGIONS.length, D.STAGES];
-  const body = G.screen({ title:"모험", cls:"adv", back:() => G.go("mode") }), list = G.el("div", "adv-list");
+  const body = G.screen({ title:"모험", cls:"adv", bgm:"adventure", back:() => G.go("mode") }), list = G.el("div", "adv-list");
   body.append(total(adv), list);
   let me = null;
   // the journey climbs: the last place lies on top

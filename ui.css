@@ -767,6 +767,7 @@ html:not([lang=ko]) .title-sub{display:none;}
 .nickname-input{width:130px;text-align:right;}
 .nickname-input:disabled{opacity:.55;}
 .bgm-mode,.bgm-picker{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;}
+.bgm-place{padding-top:10px;text-align:center;font-size:13px;color:var(--muted);font-weight:900;}
 .bgm-name{min-width:112px;text-align:center;font-weight:900;font-size:16px;}
 .bgm-arrow{min-width:44px;padding:6px 0;}
 .tutorial-box{position:relative;text-align:center;}

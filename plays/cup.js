@@ -335,7 +335,7 @@ function oneMore() {
 /* ---------------- the bracket on the screen ---------------- */
 const lost = (i) => C.cup.rounds.some((r) => r.m.some((m) => m.w !== null && m.w !== i && (m.a === i || m.b === i)));
 function bracket() {
-  C.host = G.screen({ title: "친구 대회", cls: "cup", back: leave });
+  C.host = G.screen({ title: "친구 대회", cls: "cup", bgm: "multi", back: leave });
   draw();
 }
 function draw() {
