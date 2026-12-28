@@ -9191,7 +9191,14 @@ var G = {
   db:function(){ return { F:fbFs, db:fbDb }; },
   /** Rooms, for 친구 대회. follow: listen to a room as the game does; deal: its cards go out. */
   online:{
-    V:ROOM_V, newCode:genRoomCode, clean:sanitizeRoomData, freshSeat:freshSeat, deal:dealRoom, reclaim:reclaimSeat, surrender:forfeitOnline,
+    V:ROOM_V, newCode:genRoomCode, clean:sanitizeRoomData, freshSeat:freshSeat, deal:dealRoom, surrender:forfeitOnline,
+    reclaim:function(code, seat){ return reclaimSeat(fbDoc(fbDb,"rooms",code), seat); },
+    /** Two at the table and an AI plays for the other one: the game is mine (seat). */
+    claimWin:function(code, seat, game){
+      var upd = { updatedAt:serverNow() };
+      upd["quit."+(1-seat)] = { n:serverNow(), g:game };
+      return fbFs.updateDoc(fbDoc(fbDb,"rooms",code), upd);
+    },
     follow:function(code){ leaveRoom(); state.mpRoomCode = code; state.mpMaxPlayers = 2; subscribeRoom(code); },
     unfollow:function(){ stopLobbyTimers(); leaveRoom(); },
     lobby:function(code){ switchScreen("lobby"); G.online.follow(code); }

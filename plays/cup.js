@@ -118,7 +118,7 @@ export function room(code, data) {
   const mine = data.players.findIndex((p) => p.clientId === G.clientId);
   if (mine < 0) {   // back on another device, or after a reload
     const uid = G.account() && G.account().uid, seat = data.players.findIndex((p) => p.uid && p.uid === uid);
-    if (seat >= 0 && C.reclaimed !== code) { C.reclaimed = code; const { F, db } = G.db(); G.online.reclaim(F.doc(db, "rooms", code), seat).catch((e) => console.error("자리 되찾기 실패", e)); }
+    if (seat >= 0 && C.reclaimed !== code) { C.reclaimed = code; G.online.reclaim(code, seat).catch((e) => console.error("자리 되찾기 실패", e)); }
     return true;
   }
   C.started = code;
@@ -127,8 +127,7 @@ export function room(code, data) {
   if (other && other.aiTakeover && !data.players[mine].aiTakeover && C.gave !== code) {
     C.gave = code;
     G.state.cup.away = true;
-    const { F, db } = G.db();
-    F.updateDoc(F.doc(db, "rooms", code), { ["quit." + (1 - mine)]: { n: G.serverNow(), g: data.game || 0 }, updatedAt: G.serverNow() }).catch((e) => console.error("기권 처리 실패", e));
+    G.online.claimWin(code, mine, data.game || 0).catch((e) => console.error("기권 처리 실패", e));
   }
   return false;
 }

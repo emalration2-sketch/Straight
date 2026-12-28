@@ -36,6 +36,20 @@ test("2:2: sides take turns, share one pile and win together", () => {
   assert.ok(wins[0] > 6 && wins[1] > 6, `wins ${wins}`);
 });
 
+test("written down online: a capture that lets the turn go on, and the win over an empty seat", () => {
+  const g = R.newGame({ seed: "m", seats: seatsOf(2).map(() => ({ isAI: false })), variant: "twice" }), seat = R.currentSeat(g), o = 1 - seat;
+  const free = (left) => { for (const h of g.players[seat].hand) for (const f of g.floor) if (!f.isJoker && !f.isReset && R.canTake(g, seat, h, f)) return `${left > 1 ? "m" : "c"}${h.id}-${f.id}`; return null; };
+  const first = free(2);
+  assert.ok(first && R.play(g, seat, first, { online: true }) && R.currentSeat(g) === seat);
+  const second = free(1);
+  if (second) { assert.equal(R.play(g, seat, second.replace("c", "m"), { online: true }), false, "it would end the turn"); assert.ok(R.play(g, seat, second, { online: true })); }
+  assert.equal(R.play(g, seat, "v", { online: true }), false, "the other one is there");
+  Object.assign(g.players[o], { isAI: true, aiTakeover: true });
+  assert.equal(R.play(g, seat, "v"), false, "online only");
+  assert.ok(R.play(g, seat, "v", { online: true }));
+  assert.deepEqual([g.gameOver, g.winnerIndex, R.hasLeft(g.players[o])], [true, seat, true]);
+});
+
 test("special rules: what may be taken and what completes the straight", () => {
   const up = R.rulesFor("upside"), base = R.rulesFor(null);
   assert.deepEqual([R.isValidEat(C(1, "PINK", 3), C(2, "PINK", 8), base), R.isValidEat(C(1, "PINK", 3), C(2, "PINK", 8), up)], [false, true]);

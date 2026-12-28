@@ -589,10 +589,11 @@ function aiAbility(g, seat, pick, hand, foes, prof, r, rand) {
 }
 
 /* ---------------- playing a game again ---------------- */
-// One action as text: c<hand>-<floor> capture (or a try at a face-down card) · j<card> bank a joker ·
-// b<card> bomb · x or x<card> the ability · d pass (drawing two) · t time ran out · r seat taken back ·
-// f forfeit · i the AI's whole turn (online only).
-export const ACTION = /^(?:c(\d{1,3})-(\d{1,3})|([jb])(\d{1,3})|x(\d{1,3})?|([dtrfi]))$/;
+// One action as text: c<hand>-<floor> capture (or a try at a face-down card) · m<hand>-<floor> a
+// capture after which the turn goes on (두 장씩) · j<card> bank a joker · b<card> bomb · x or x<card>
+// the ability · d pass (drawing two) · t time ran out. Online only: r seat taken back · f forfeit ·
+// v the win, when an AI is all that is left of the one opponent · i the AI's whole turn.
+export const ACTION = /^(?:[cm](\d{1,3})-(\d{1,3})|([jb])(\d{1,3})|x(\d{1,3})?|([dtrfvi]))$/;
 
 function finishAction(g, seat) { if (!checkStraight(g, seat) && !turnGoesOn(g)) endTurn(g); }
 function playAi(g) {
@@ -628,6 +629,12 @@ export function play(g, seat, text, { online = false, waited, tally } = {}) {
     forfeit(g, seat);
     return true;
   }
+  if (kind === "v") {
+    const other = g.turnOrder.find((i) => i !== seat);
+    if (!online || p.isAI || g.turnOrder.length !== 2 || !g.players[other].aiTakeover) return false;
+    forfeit(g, other);
+    return true;
+  }
   if (!mine) return false;
   if (kind === "i") {
     if (!online || !p.isAI) return false;
@@ -636,6 +643,7 @@ export function play(g, seat, text, { online = false, waited, tally } = {}) {
   }
   if (p.isAI) return false;
   if (kind === "x") return useAbility(g, seat, m[5] === undefined ? undefined : Number(m[5]));   // the turn goes on
+  if (text[0] === "m" && !(g.left > 1)) return false;
   if (kind === "c") {
     const got = capture(g, seat, Number(m[1]), Number(m[2]));
     if (!got && !missDown(g, seat, Number(m[1]), Number(m[2]))) return false;
