@@ -237,7 +237,11 @@ export function newGame({ seed, seats, daily = false, variant = null, difficulty
   const prisms = Math.max(r.prisms, ...seats.map((s) => (s.mods && s.mods.prisms) || 0));
   const rand = seededRng(daily ? seed : `${seed}:deal`);
   const prismRanks = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, ACE], rand).slice(0, prisms);
-  const centerDeck = shuffle(buildDeck(colors, prismRanks, r), rand);
+  // Cards a seat starts with are set aside before the deal, so that nobody else is dealt them. Bombs are
+  // few: when more seats start with one than the deck has, it gets enough.
+  const wanted = seats.reduce((n, s) => n + ((s.mods && s.mods.startBomb) || 0), 0);
+  const centerDeck = shuffle(buildDeck(colors, prismRanks, { ...r, bombs: Math.max(r.bombs, wanted - colors.length + 1) }), rand);
+  const kept = seats.map((s) => (s.mods ? startCards(centerDeck, s.mods) : []));
   const floor = turnDown(centerDeck.splice(0, 8), r);
   const players = seats.map((s) => ({ ...s, isAI: !!s.isAI, hand: centerDeck.splice(0, 8), score: [] }));
   const dice = seededRng(`${seed}:order`);
@@ -247,12 +251,12 @@ export function newGame({ seed, seats, daily = false, variant = null, difficulty
   const g = {
     seed, stream: daily ? rand : null, daily, variant, team, aiDifficulty: difficulty,
     players, floor, centerDeck, colors, prismRanks, draws, turnOrder,
-    currentTurnPos: 0, turnSeq: 0, stagnantTurns: 0, turnTimedOut: false,
+    currentTurnPos: 0, turnSeq: 0, dir: 1, steps: 0, stagnantTurns: 0, turnTimedOut: false,
     left: 1, acted: false, again: false,
     balance: { jokers: 0, bombs: 0, autoResets: 0 },
     gameOver: false, winnerIndex: null, winnerStraight: null, isDraw: false,
   };
-  players.forEach((p, i) => { if (p.mods) headStart(g, i, rand); });
+  players.forEach((p, i) => { p.hand.push(...kept[i]); if (p.mods) headStart(g, i, rand); });
   startTurn(g);
   return g;
 }
@@ -261,15 +265,19 @@ function turnDown(floor, r) {
   for (let i = 0; i < r.down; i++) { const c = floor[i ? 6 : 1]; if (c) c.down = true; }
   return floor;
 }
-// What a seat's mods give it before the first turn. Cards come out of the deck, so none is added.
-function headStart(g, seat, rand) {
-  const p = g.players[seat], m = p.mods, deck = g.centerDeck;
-  const take = (n, ok) => { for (; n > 0; n--) { const i = deck.findIndex(ok); if (i >= 0) p.hand.push(deck.splice(i, 1)[0]); } };
+function startCards(deck, m) {
+  const cards = [];
+  const take = (n, ok) => { for (; n > 0; n--) { const i = deck.findIndex(ok); if (i >= 0) cards.push(deck.splice(i, 1)[0]); } };
   take(m.startJoker || 0, (c) => c.isJoker);
   take(m.startBomb || 0, (c) => c.isReset);
   take(m.startPrism || 0, (c) => c.isPrism);
   take(m.startAce || 0, (c) => c.value === ACE && !c.isPrism);
   take(m.startHand || 0, (c) => !c.isJoker && !c.isReset);
+  return cards;
+}
+// The rest of what a seat's mods give it before the first turn.
+function headStart(g, seat, rand) {
+  const p = g.players[seat], m = p.mods, deck = g.centerDeck;
   for (let i = 0; i < (m.startScore || 0); i++) { const k = deck.findIndex((c) => !c.isJoker && !c.isReset); if (k >= 0) p.score.push(deck.splice(k, 1)[0]); }
   if (m.foeHand) g.players.forEach((q, i) => { if (i !== seat) deck.push(...shuffle(q.hand, rand).splice(0, m.foeHand)); });
   if (m.goFirst) g.turnOrder = [seat, ...g.turnOrder.filter((i) => i !== seat)];
@@ -385,9 +393,13 @@ export function endTurn(g) {
   }
   const rests = actor.mods && actor.mods.foeRest && !actor.rested;   // 느긋한 상대: the others sit out one turn
   if (rests) actor.rested = true;
-  // 그러게: the table turns round after every round, so whoever ended one begins the next.
-  if (g.players.some((p) => p.mods && p.mods.flip) && (g.turnSeq + 1) % n === 0) g.dir = -(g.dir || 1);
-  else if (!g.again && !rests) g.currentTurnPos = (g.currentTurnPos + (g.dir || 1) + n) % n;
+  // 그러게: the table turns round after every round, so whoever ended one begins the next. An extra turn
+  // is not a step of the round.
+  if (!g.again && !rests) {
+    const flip = g.players.some((p) => p.mods && p.mods.flip);
+    if (flip && ++g.steps % n === 0) g.dir = -g.dir;
+    else g.currentTurnPos = (g.currentTurnPos + (flip ? g.dir : 1) + n) % n;
+  }
   g.again = false;
   g.turnSeq++;
   return startTurn(g);
@@ -551,6 +563,8 @@ export function aiMove(g, seat) {
   }
   const ability = me.ab && !me.abUsed && !g.acted ? aiAbility(g, seat, pick, hand, foes, prof, r, rand) : null;
   if (ability) return ability;
+  // 코뿔났소: the first bomb of a turn costs nothing, so it is lit whenever the floor is no help.
+  if (bomb && r.bombBack === "turn" && !g.bombedBack && (!pick || pick.s < prof.progressW)) return useBomb();
   if (prof.deny && bomb) {
     const threat = Math.min(...foes.map((f) => straightNeed(f.score, g.colors, f.r)));
     if (threat <= 1 && (!pick || pick.s < 30)) return useBomb();

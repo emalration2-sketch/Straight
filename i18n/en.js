@@ -1,9 +1,9 @@
 /* English. Names are new jokes for the same pictures, not translations. How keys work: tools/i18n/README.md
    Words: straight · hand · table (바닥) · deck (중앙 덱) · stash (모은 카드) · take · pass · joker · bomb card ·
    Prism card · forfeit (항복) · card back (패턴, tab "Cards") · frame (테두리) · emote (표현) · quest (미션)
-   Plays (2026-12-28): Stamps (도감 · 도장 stamp · 금 도장 gold stamp) · highlight (명장면) · charm (부적) · floor (층) · boss (대장) · stage (스테이지) ·
+   Plays (2026-12-28): Stamps (도감 · 도장 stamp · 금 도장 gold stamp) · moment (명장면) · charm (부적) · floor (층) · boss (대장) · stage (스테이지) ·
    bracket (대진표) · watch (관전) · bye (부전승) · power (능력) · Power play (능력 대결) · 2v2 teams (2:2 팀전) · Friends cup, "the cup" (친구 대회) ·
-   special rule (특별 규칙) · Daily puzzle (오늘의 퍼즐) · Tower climb (탑 오르기) · Adventure (모험) */
+   special rule (특별 규칙) · Daily puzzle (오늘의 퍼즐, one of them a puzzle) · turn (턴) · Tower climb (탑 오르기) · Adventure (모험) */
 (function(){
 "use strict";
 var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -1022,6 +1022,7 @@ text: {
   "그만할까요?": "Quit this game?",
   "온라인 · 탑 {0}층": "Online · Tower {0}F",
   "{0} · 탑 {1}층": "{0} · Tower {1}F",
+  "탑 {0}층": "Tower {0}F",
   "· 탑 {0}층": "· Tower {0}F",
   // making a room: the rule, powers, teams, the cup
   "게임 방식": "Game type",
@@ -1066,7 +1067,7 @@ text: {
   "{0}장을 뽑고": "drew {0} {0|card|cards} and",
   "{0} 위기를 느끼고 카드 1장을 더 받았습니다.": "{0} sensed danger and got 1 extra card.",
   "{0}의 차례가 한 번 더 이어집니다.": "{0} gets another turn.",
-  "{0} 상대가 모은 카드를 엿봅니다.": "{0} is peeking at everyone's collected cards.",
+  "{0} 상대가 모은 카드를 엿봅니다.": "{0} is peeking at everyone's stash.",
   "{0} 뒤집은 카드는 {1} 가져오지 못했습니다.": "{0} flipped {1} and couldn't take it.",
   "{0} 능력 {1} 사용했습니다. ({2})": "{0} used {1}. ({2})",
   "{0} 능력 {1} 사용했습니다.": "{0} used {1}.",
@@ -1133,6 +1134,65 @@ text: {
   "다른 사람에게 필요한 카드를 먼저 가져가요.": "Takes the cards you need first.",
   "다른 사람에게 필요한 카드는 내놓지 않아요.": "Won't put down cards you need.",
   "모두가 모은 카드를 기억해요.": "Remembers everyone's stash.",
+  // the stamp book
+  "도장": "Stamps",
+  "금 도장": "Gold stamps",
+  "게임에서 이기면 완성한 스트레이트의 도장이 찍힙니다.": "Win a game to stamp the straight you completed.",
+  "28칸 완성 보상": "Full set rewards",
+  "도장 28칸": "28 stamps",
+  "금 도장 28개": "28 gold stamps",
+  "조커와 프리즘 없이 완성한 금 도장입니다.": "A gold stamp, completed with no jokers or Prism cards.",
+  "조커와 프리즘 없이 완성하면 금 도장으로 바뀝니다.": "Complete it with no jokers or Prism cards to turn it gold.",
+  "이 스트레이트로 이기면 도장이 찍힙니다.": "Win with this straight to get its stamp.",
+  "조커와 프리즘 없이 완성하면 금 도장입니다.": "Use no jokers or Prism cards to get a gold stamp.",
+  "도감에 새 도장": "New stamp",
+  "도감에 금 도장": "Gold stamp",
+  // moments: picture cards of won games
+  "명장면": "Moments",
+  "게임에서 이기면 결과 화면에서 명장면을 남길 수 있습니다.": "Win a game, then save the moment on the results screen.",
+  "{0}/{1}장": "{0}/{1}",
+  "명장면 남기기": "Save moment",
+  "저장했습니다": "Saved",
+  "저장": "Save",
+  "앨범이 가득 찼습니다": "Your album is full",
+  "가장 오래된 명장면 1장을 지우고 저장할까요?": "Delete your oldest moment and save this one?",
+  "저장하지 못했습니다. 기기의 저장 공간을 확인해 주세요.": "Couldn't save. Please check your device's storage.",
+  "명장면을 삭제할까요?": "Delete this moment?",
+  "삭제한 명장면은 되돌릴 수 없습니다.": "Deleted moments can't be restored.",
+  // the daily puzzle: the list, the table, the rules, the result
+  "정해진 턴 안에 스트레이트를 완성하세요": "Complete a straight in the turns you have",
+  "2턴": "2 turns",
+  "3턴": "3 turns",
+  "4턴": "4 turns",
+  "완료": "Done",
+  "풀지 않음": "Not yet",
+  "새 문제까지 <0>{0}</0>": "New puzzles in <0>{0}</0>",
+  "이번 달 {0}/{1}일": "This month {0}/{1}",
+  "코인 {0}개 받기": "Claim {0} {0|coin|coins}",
+  "두 턴 안에 완성하세요": "Finish in 2 turns",
+  "세 턴 안에 완성하세요": "Finish in 3 turns",
+  "네 턴 안에 완성하세요": "Finish in 4 turns",
+  "{0}턴 남음": "{0} {0|turn|turns} left",
+  "처음부터": "Restart",
+  "나중에 처음부터 다시 풀 수 있어요.": "You can start it over later.",
+  "턴을 모두 사용했습니다": "You're out of turns",
+  "가져올 수 있는 카드가 없습니다": "There's no card you can take",
+  "다시 도전하세요": "Try again",
+  "카드 {0}장이 부족했습니다": "You were {0} {0|card|cards} short",
+  "목록으로": "Go back",
+  "다음 문제": "Next puzzle",
+  "<0>오늘의 퍼즐</0>: 정해진 턴 안에 스트레이트를 완성하세요. 상대와 시간 제한이 없고, 카드를 뽑을 수 없습니다.": "<0>Daily puzzle</0>: Complete a straight in the turns you have. There are no opponents and no time limit, and you can't draw cards.",
+  "<0>턴</0>: 카드를 한 장 가져오면 한 턴이 지나갑니다. 조커를 모은 카드에 내려놓아도 한 턴이 지나갑니다.": "<0>Turns</0>: Taking a card uses one turn. Laying a joker down in your stash uses one too.",
+  "<0>놓인 카드</0>: 사용한 손패 카드는 가져온 카드의 자리에 놓이며, 다음 턴에 다시 가져올 수 있습니다.": "<0>Cards you use</0>: The hand card you use stays on the table in place of the card you took, and you can take it again from the next turn.",
+  "<0>프리즘 카드</0>: 색 상관없이 가져오거나 다른 카드를 가져올 수 있고, 모은 카드에서는 어느 색으로든 인정됩니다.": "<0>Prism cards</0>: Color doesn't matter when you take a Prism card or take with one, and in your stash it counts as any color.",
+  "<0>조커</0>: 손패의 조커를 누르면 둘 중 하나의 행동을 할 수 있습니다. ① 바닥 카드 아무거나 하나 가져오기 ② 모은 카드에 내려놓기(턴 사용) — 스트레이트의 빈 자리를 색·숫자 상관없이 채워줍니다.": "<0>Jokers</0>: Tap a joker in your hand to do one of two things. ① Take any one table card. ② Lay it down in your stash (uses your turn), where it fills any gap in a straight, whatever the color or number.",
+  "<0>스트레이트</0>: 모은 카드에서 같은 색 숫자 5개가 이어지면 완성입니다.": "<0>Straight</0>: You complete it with 5 numbers in a row in the same color in your stash.",
+  "쉬운 퍼즐을 풀었어요": "You solved the Easy puzzle",
+  "보통 퍼즐을 풀었어요": "You solved the Normal puzzle",
+  "어려운 퍼즐을 풀었어요": "You solved the Hard puzzle",
+  "오늘 날짜에 도장을 찍었어요": "You got today's stamp",
+  "오늘의 퍼즐을 모두 풀었어요": "You solved all of today's puzzles",
+  "이번 달 보상을 받을 수 있어요": "This month's reward is ready",
 
   // ---- not in keys.json: put together while the game runs, so the plain keys above miss them ----
   // the log joins names with 이/가, 을/를, (으)로; the longer keys here win over the general ones

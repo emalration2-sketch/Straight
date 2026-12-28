@@ -13,9 +13,9 @@ export function init(g) {
 const maker = () => Maker ? Promise.resolve(Maker) : import("./puzzle-maker.js" + new URL(import.meta.url).search).then((m) => (Maker = m));
 
 const LEVELS = [
-  { name: "쉬움", turns: "2턴", task: "두 턴 안에 완성하세요", done: "쉬움 퍼즐을 풀었어요", color: "m-green" },
+  { name: "쉬움", turns: "2턴", task: "두 턴 안에 완성하세요", done: "쉬운 퍼즐을 풀었어요", color: "m-green" },
   { name: "보통", turns: "3턴", task: "세 턴 안에 완성하세요", done: "보통 퍼즐을 풀었어요", color: "m-blue" },
-  { name: "어려움", turns: "4턴", task: "네 턴 안에 완성하세요", done: "어려움 퍼즐을 풀었어요", color: "m-pink" },
+  { name: "어려움", turns: "4턴", task: "네 턴 안에 완성하세요", done: "어려운 퍼즐을 풀었어요", color: "m-pink" },
 ];
 const DAYS_FOR_REWARD = 20;
 
@@ -187,7 +187,7 @@ function after() {
   G.render();
   G.$("instruction-bar").textContent = out ? "턴을 모두 사용했습니다" : "가져올 수 있는 카드가 없습니다";
   G.sounds.invalid();
-  const over = G.el("div", "pz-over", `<span class="pz-apart">${piecesSVG(now.level, false)}</span><h2>다시 도전하세요</h2><p>카드 ${prog.len - prog.count}장이 모자랐어요</p>`), acts = G.el("div", "pz-acts");
+  const over = G.el("div", "pz-over", `<span class="pz-apart">${piecesSVG(now.level, false)}</span><h2>다시 도전하세요</h2><p>카드 ${prog.len - prog.count}장이 부족했습니다</p>`), acts = G.el("div", "pz-acts");
   [["목록으로", "btn", () => { G.sounds.select(); G.leaveTable(); over.remove(); open(); }], ["처음부터", "btn primary", restart]].forEach(([label, cls, run]) => {
     const b = G.el("button", cls, label);
     b.addEventListener("click", run);
@@ -224,7 +224,7 @@ function onEnd(outcome) {
   const bits = solvedOn(now.day);
   said = G.account() && rewardReady() ? "이번 달 보상을 받을 수 있어요"
     : bits === 7 && before !== 7 ? "오늘의 퍼즐을 모두 풀었어요"
-    : !before ? "오늘의 도장을 찍었어요" : LEVELS[now.level].done;
+    : !before ? "오늘 날짜에 도장을 찍었어요" : LEVELS[now.level].done;
 }
 function result() {
   const { day, level } = now, bits = solvedOn(day);

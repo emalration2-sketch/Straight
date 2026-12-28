@@ -8114,7 +8114,7 @@ function buildRulebookPanel(){
   var jokers = R.jokers, bombs = n ? n-1 + R.bombs : 0;
   var own = (ev ? ["<b>"+ev.emo+" "+ev.name+"</b>: "+ev.desc] : [])
     .concat(n && state.team ? ["<b>2:2 팀전</b>: 두 편이 번갈아 두고, 같은 편은 모은 카드를 함께 씁니다."] : [])
-    .concat(n && state.players.some(function(p){ return p && p.ab; }) ? ["<b>능력 대결</b>: 한 사람당 능력 하나를 한 게임에 한 번 쓸 수 있습니다. 턴은 소모하지 않습니다."] : [])
+    .concat(n && !state.play && state.players.some(function(p){ return p && p.ab; }) ? ["<b>능력 대결</b>: 한 사람당 능력 하나를 한 게임에 한 번 쓸 수 있습니다. 턴은 소모하지 않습니다."] : [])
     .concat(play && play.rules ? play.rules : []);
   panel.innerHTML =
     "<h2>📖 게임 규칙 요약</h2>"+

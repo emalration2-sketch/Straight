@@ -285,7 +285,7 @@ function tell(color, start, state) {
   const cards = ranksOf(start).map((_, i) => ({ color, value: start + i === 1 ? G.Rules.ACE : start + i }));
   const say = state === 2 ? ["조커와 프리즘 없이 완성한 금 도장입니다."]
     : state ? ["조커와 프리즘 없이 완성하면 금 도장으로 바뀝니다."]
-      : ["이 스트레이트로 이기면 도장이 찍힙니다.", "조커와 프리즘 없이 완성하면 금 도장이 찍힙니다."];
+      : ["이 스트레이트로 이기면 도장이 찍힙니다.", "조커와 프리즘 없이 완성하면 금 도장입니다."];
   G.modal(`${G.colorName(color)} ${ranksOf(start).join("-")}`, `<div class="bk-tell"><div class="bk-row"></div>${slip(color, state, state ? turnOf(color, start) : 0)}${say.map((x) => `<p>${x}</p>`).join("")}</div>`, [{ label: "닫기", primary: true }]);
   const row = document.querySelector(".bk-tell .bk-row");
   cards.forEach((c) => row.append(G.card(c)));

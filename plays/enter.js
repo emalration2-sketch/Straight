@@ -231,7 +231,7 @@ function spot(host, tag) {
   const win = host.querySelector(".prism-intro"), W = win && box(win), seat = tag.closest(".opponent-card"), C = !seat ? T : box(seat.matches(".pair") ? tag : seat);   // 2:2 puts two on one card
   const wide = seat && C.width > 200, big = H.width < 360 ? 84 : 98;
   let s = big, left = wide ? T.right + s * .22 : seat ? C.left + C.width / 2 - s / 2 : T.left + s * .16, top;
-  if (!W || T.top < W.top) {
+  if (!W || seat || T.top < W.top) {   // an opponent stays up there, even when the window covers the tag
     // Not over the window's words: 20px of its upper edge at most.
     const end = W ? W.top + 20 : H.bottom - 6, from = wide ? C.top - 4 : T.bottom - 6;
     s = Math.max(78, Math.min(big, end - from));
