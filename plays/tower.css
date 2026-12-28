@@ -46,7 +46,7 @@
 .tw-boss.beaten > .av-fit{opacity:.55;}
 .tw-boss > .ic{position:absolute;right:-6px;top:-4px;width:26px;height:26px;}
 .tw-boss:active{opacity:.8;}
-.tw-prize{display:flex;align-items:center;gap:3px;padding:4px 7px 4px 4px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);font:400 17px/1 var(--num);}
+.tw-prize{display:flex;align-items:center;gap:3px;padding:4px 7px 4px 4px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);font:400 17px/1 var(--num);white-space:nowrap;}
 .tw-prize b{font-weight:400;}
 .tw-prize.taken{opacity:.75;}
 .tw-prize.taken .ic{position:absolute;right:-8px;top:-10px;width:20px;height:20px;}

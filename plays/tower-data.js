@@ -10,7 +10,7 @@ const shuffled = (list, seed) => R.shuffle(list.slice(), R.seededRng(seed));
 export const BOSSES = {
   5:  { id:"hippo", mods:{ near:1 }, tag:"위기에 +1장", rule:"내 스트레이트가 한 장 남으면 대장이 카드 1장을 더 받아요." },
   10: { id:"crab", mods:{ flip:true }, tag:"차례 뒤집기", rule:"한 바퀴 돌 때마다 차례가 거꾸로 돌아요." },
-  15: { id:"snake", mods:{ spy:2, every:2 }, tag:"엿보기", rule:"두 턴마다 대장이 내 카드를 엿보고 카드를 2장 가져가요." },
+  15: { id:"snake", mods:{ spy:2, every:2 }, tag:"엿보기", rule:"두 턴마다 대장이 내 카드를 엿보고 바닥에서 2장을 가져가요." },
   20: { id:"rhino", mods:{ startBomb:1, bombBack:"turn" }, tag:"폭탄 두 번", rule:"대장이 폭탄을 들고 시작하고 한 턴에 두 번까지 써요." },
 };
 const LEVEL = ["easy","easy","easy","easy","normal", "normal","normal","normal","normal","hard", "hard","hard","hard","hard","hard", "hard","hard","hard","hard","hard"];
@@ -48,7 +48,7 @@ export const CHARMS = [
   { id:"yellow", tone:"p", name:"옐로우 편애", desc:"옐로우 카드는 숫자가 낮아도 옐로우를 가져와요.", mods:{ low:["YELLOW"] }, when:(x) => x.foes >= 2 },
   { id:"green",  tone:"p", name:"그린 편애", desc:"그린 카드는 숫자가 낮아도 그린을 가져와요.", mods:{ low:["GREEN"] }, when:(x) => x.foes >= 3 },
   { id:"reach",  tone:"p", name:"한 끗 차이", desc:"숫자가 1 낮아도 가져와요.", mods:{ reach:1 } },
-  { id:"high",   tone:"p", name:"높은 A", desc:"손패의 A가 같은 색을 모두 가져와요.", mods:{ aceHigh:true } },
+  { id:"high",   tone:"p", name:"높은 A", desc:"손패의 A는 같은 색이면 어떤 숫자든 가져와요.", mods:{ aceHigh:true } },
   { id:"ten",    tone:"p", name:"만능 10", desc:"손패의 10은 색이 달라도 가져와요.", mods:{ tenAny:true } },
   { id:"hunt",   tone:"p", name:"조커 사냥", desc:"바닥의 조커를 아무 숫자로나 가져와요.", mods:{ jokerBy:true }, rare:3 },
   { id:"catch",  tone:"p", name:"프리즘 사냥", desc:"바닥의 프리즘을 아무 숫자로나 가져와요.", mods:{ prismBy:true } },
@@ -62,7 +62,7 @@ export const CHARMS = [
   { id:"dash",   tone:"v", name:"빠른 시작", desc:"첫 턴에 카드를 2장 가져올 수 있어요.", mods:{ firstExtra:1 } },
   { id:"beat",   tone:"v", name:"세 턴마다 한 번 더", desc:"세 턴마다 카드를 2장 가져올 수 있어요.", mods:{ every:3 } },
   { id:"boomer", tone:"v", name:"되돌아온 폭탄", desc:"처음 쓴 폭탄이 손패로 돌아와요.", mods:{ bombBack:"game" }, when:(x) => !x.boss || !x.boss.mods.startBomb || x.charms.includes("bomb") },
-  { id:"slow",   tone:"o", name:"느긋한 상대", desc:"내 첫 턴이 끝나면 한 턴을 더 해요.", mods:{ foeRest:true } },
+  { id:"slow",   tone:"o", name:"느긋한 상대", desc:"내 첫 턴이 끝나면 상대가 모두 한 턴을 쉬어요.", mods:{ foeRest:true } },
   { id:"empty",  tone:"o", name:"빈손 상대", desc:"상대가 손패 1장을 덜 들고 시작해요.", mods:{ foeHand:1 } },
   { id:"heart",  tone:"r", name:"하트 회복", desc:"하트 1개를 바로 되찾아요.", special:"heart", when:(x) => x.hearts < HEARTS, rare:2.5 },
   { id:"choice", tone:"r", name:"넓은 선택", desc:"다음부터 부적 4개 중에서 선택해요.", special:"wide", when:(x) => x.picks >= 3 },

@@ -1099,6 +1099,9 @@ button.opt-row:active{transform:translate(2.5px,2.5px);box-shadow:none;}
 .opponent-card.partner .opp-head-row{max-width:calc(100% + 14px);}
 .partner-word{margin:auto;font:400 16px/1 var(--han);color:var(--muted);}
 .opp-note{position:absolute;left:6px;bottom:-11px;z-index:3;padding:3px 7px;border:1.75px solid #1A1423;border-radius:3px;background:#FFD400;color:#1A1423;font-weight:900;font-size:12px;line-height:1.1;white-space:nowrap;}
+/* Three opponents: no room for the count or 레디 beside the note, so they go up under the name. */
+.opponents-row.many .opponent-card:has(.opp-note) :is(.pg,.ready-tag){top:23px;bottom:auto;}
+@media (min-height:600px){.opponents-row.many .opponent-card:has(.opp-note) .opp-score-wrap{margin-top:16px;}}
 
 /* abilities and hidden cards on the table */
 .ab-btn > span{max-width:76px;overflow:hidden;text-overflow:ellipsis;}

@@ -193,7 +193,7 @@ function ending(look, r, s, got) {
   const next = after(r, s), from = got.had & 1 ? null : [r, s];
   setTimeout(() => arrive(r, got), 0);
   return {
-    say:starsHTML(got)+(got.all ? `<span class="adv-done"><b>${D.REGIONS[r - 1].name} 완료</b></span>` : ""),
+    say:starsHTML(got)+(got.all ? `<span class="adv-done"><b><i>${D.REGIONS[r - 1].name}</i> <i>완료!</i></b></span>` : ""),
     acts:(next ? [act("다음 스테이지", () => { G.leaveTable(); map({ at:next, from, then:() => sheet(...next) }); }, true)] : [])
       .concat(next ? [again(), toMap({ at:from && next[0] === r ? next : [r, s], from })] : [toMap({ at:[r, s] }, true), again()]),
   };

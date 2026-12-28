@@ -135,6 +135,7 @@
 @keyframes adv-fly{0%{opacity:0;transform:translateY(-190px) rotate(-150deg) scale(2.300);}25%{opacity:1;}78%{transform:rotate(0) scale(.86);}90%{transform:scale(1.12);}100%{transform:none;}}
 .adv-done{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;padding:8px 12px;border-radius:4px;background:#fff;color:#1A1423;}
 .adv-done > b{font:400 20px/1.15 var(--han);}
+.adv-done i{font-style:normal;}
 #screen-game[data-play="adventure"] ~ #screen-win .win-rank:empty{display:none;}
 #screen-game[data-play="adventure"] ~ #screen-win #win-play-acts{flex-wrap:wrap;gap:12px 14px;}
 #screen-game[data-play="adventure"] ~ #screen-win #win-play-acts .btn.big{flex:1 1 100%;}

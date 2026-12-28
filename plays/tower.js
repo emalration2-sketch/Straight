@@ -222,7 +222,7 @@ function dock(fall) {
   box.appendChild(G.el("div", "tw-next"+(f.boss ? " boss" : ""), `<span class="tw-faces">${foes.map((c) => `<i>${face(c)}</i>`).join("")}</span>`+
     `<span class="tw-names"><span>${foes.map((c) => `<b>${c.name}</b>`).join("")}</span><small>${f.boss ? f.boss.rule : LEVEL_NAME[f.level]}</small></span>`));
   if (run.charms.length) box.appendChild(charmStrip());
-  else if (!top) box.appendChild(G.el("ul", "tw-help", ["한 층을 이기면 부적 1개를 선택해요.", "지면 하트가 1개 줄어요.", "모두 잃으면 지난 대장 다음 층부터 시작해요."].map((x) => `<li>${x}</li>`).join("")));
+  else if (!top) box.appendChild(G.el("ul", "tw-help", ["한 층을 통과하면 부적 1개를 선택해요.", "지면 하트가 1개 줄어요.", "모두 잃으면 지난 대장 다음 층부터 시작해요."].map((x) => `<li>${x}</li>`).join("")));
   const prize = prizeRow();
   if (prize) box.appendChild(prize);
   const go = G.el("button", "btn primary big", `${run.floor}층 도전`);
@@ -232,7 +232,7 @@ function dock(fall) {
     const again = G.el("button", "tw-restart", "처음부터 다시");
     again.addEventListener("click", () => {
       G.sounds.select();
-      G.ask({ title:"1층부터 다시 오를까요?", body:"지금 층과 부적이 사라져요. 최고 기록은 남아요.", ok:"다시 오르기", danger:true }).then((yes) => { if (yes) fresh(); });
+      G.ask({ title:"1층부터 다시 오를까요?", body:"지금 층과 부적이 사라져요. 최고 기록은 남아요.", ok:"처음부터 다시", danger:true }).then((yes) => { if (yes) fresh(); });
     });
     box.appendChild(again);
   }
@@ -258,7 +258,7 @@ function summitDock() {
   const box = G.el("div", "tw-dock top", "<h2>꼭대기에 올랐어요</h2>"), border = summitBorder(), me = G.mySeat();
   if (border) box.appendChild(G.el("div", "tw-border", G.tag({ avatar:me.avatar, name:border.name, border:border.cls }, "compact")+"<small>수집품에서 쓸 수 있는 테두리예요.</small>"));
   if (run.charms.length) box.appendChild(charmStrip());
-  const prize = prizeRow(), again = G.el("button", "btn primary big", "새로 오르기");
+  const prize = prizeRow(), again = G.el("button", "btn primary big", "다시 오르기");
   if (prize) box.appendChild(prize);
   again.addEventListener("click", () => { again.disabled = true; G.sounds.select(); fresh(); });
   box.appendChild(again);
