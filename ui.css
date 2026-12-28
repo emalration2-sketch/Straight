@@ -1085,7 +1085,7 @@ button.opt-row:active{transform:translate(2.5px,2.5px);box-shadow:none;}
 #lobby-players.eight{gap:6px;}
 
 /* 2:2 */
-.opponents-row.team .opponent-card.pair{flex:1.75 1 0;}
+.opponents-row.team .opponent-card.pair{flex:2.3 1 0;}
 .opp-seat{display:block;min-width:0;flex:0 1 auto;}
 .opponent-card.pair .opp-head-row{gap:2px;margin-right:-4px;}
 .opponent-card.pair .opp-seat{flex:1 1 0;}
@@ -1119,3 +1119,11 @@ button.opt-row:active{transform:translate(2.5px,2.5px);box-shadow:none;}
 .cup-crown{display:inline-block;margin-right:3px;vertical-align:-.25em;}
 .cup-crown .ic{width:1.3em;height:1.3em;}
 @media (prefers-reduced-motion:reduce){.card.turn-up{animation:none;}}
+/* looking on at a match (친구 대회) */
+#screen-game.watching .hand-coins{pointer-events:none;}
+#screen-game.watching .hand-coins .card{opacity:.92;}
+.emote-pop.crowd{z-index:46;display:flex;flex-direction:column;align-items:center;}
+.emote-pop.crowd .ep-in{transform:scale(.8);}
+.ep-who{display:flex;align-items:center;gap:4px;max-width:140px;margin-top:-8px;padding:1px 8px 1px 3px;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:14px;font-size:12px;line-height:1.2;}
+.ep-who svg{width:20px;height:20px;flex:none;}
+.ep-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

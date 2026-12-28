@@ -208,8 +208,19 @@ async function main() {
   is(await buy2([months[(mo + 1) % 12]], months[(mo + 1) % 12], 220), false, "next month's item");
   is(await buy2([months[(mo + 11) % 12]], months[(mo + 11) % 12], 220), false, "last month's item");
   is(await buy2([months[mo]], months[mo], 220), true, "this month's item");
+  // 도감, 탑, 모험 and 오늘의 퍼즐: each key once, at its amount
+  const claim = async (key, coins) => { const w = await wallet(cat); return move({ coins: w.coins + coins, claimed: [...w.claimed, key] }); };
+  is([await claim("book:PINK", 5), await claim("book:all", 20), await claim("tower:5", 3), await claim("tower:10", 5), await claim("tower:20", 10), await claim("adv:6", 5)], Array(6).fill(true), "rewards of the plays");
+  is([await claim("book:PINK", 5), await claim("book:BLUE", 6), await claim("tower:15", 5), await claim("adv:7", 5)], Array(4).fill(false), "not twice, not more, not for other keys");
+  is([await claim(`puzzle:${month + 1}`, 5), await claim(`puzzle:${month}`, 6), await claim(`puzzle:${month}`, 5), await claim(`puzzle:${month}`, 5)], [false, false, true, false], "the puzzles of this month, once");
   is(await move({ coins: 9000 }), false, "coins out of nowhere");
   is(await move({ lastBuy: "mail:NOPE" }), false, "nor a stamp alone");
+
+  // ---- how high in the tower a friend is, and rooms of up to eight for a cup ----
+  is([await write(cat, set(`presence/${cat.uid}`, { nick: "c", avatar: "a", online: true, tower: 12, at: t(0) })), await write(cat, set(`presence/${cat.uid}`, { nick: "c", avatar: "a", online: true, tower: "x", at: t(0) }))], [true, false], "presence");
+  const seats = (n) => Array.from({ length: n }, (_, i) => ({ clientId: "c" + i })), cupRoom = (mode, n) => ({ code: "ABCDH", mode, phase: "lobby", players: seats(n), uids: [cat.uid] });
+  is([await write(cat, set("rooms/ABCDH", cupRoom("solo", 5))), await write(cat, set("rooms/ABCDH", cupRoom("cup", 9))), await write(cat, set("rooms/ABCDH", cupRoom("cup", 1)))], [false, false, true], "a room's seats");
+  is([await write(cat, set("rooms/ABCDH", { ...cupRoom("cup", 8), phase: "playing" })), await write(cat, set("rooms/ABCDH", cupRoom("cup", 9)))], [true, false], "a cup's seats");
 
   // ---- reports, sanctions, bans ----
   const report = { from: ann.uid, fromNick: "a", target: bob.uid, targetNick: "b", reason: "도배", memo: "", room: "", at: t(0) };

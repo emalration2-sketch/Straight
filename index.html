@@ -224,6 +224,7 @@
         <div class="hand-actions">
           <button class="btn exchange-big" id="exchange-btn">2장 뽑고<br>턴 종료</button>
           <button class="btn act-cancel hidden" id="cancel-action-btn">취소</button>
+          <button class="rd s hidden" id="watch-out-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-bracket"/></svg></b><span>대진표</span></button>
           <button class="rd s" id="sort-hand-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-sort"/></svg></b><span>정렬</span></button>
           <button class="rd s" id="emoji-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-emote"/></svg></b><span>표현</span></button>
         </div>
@@ -1533,7 +1534,7 @@ function logBalanceGame(){
   }).catch(function(e){ console.error("밸런스 기록 실패", e); });
 }
 function maybeRecordLocalGameResult(outcome, meta){
-  if(state.statsRecorded) return;
+  if(state.statsRecorded || state.watch) return;
   state.statsRecorded = true;
   if(outcome==="win" && !(state.play && state.play.kind==="puzzle")) stampBook(meta && meta.straight);
   // Tables set by plays/*.js keep their own records; nothing else counts them.
@@ -2748,6 +2749,8 @@ var state = {
   acted: false,     // something was taken this turn
   again: false,     // the same player goes on after this turn (한 번 더)
   play: null,       // a table set by plays/*.js (startTable)
+  cup: null,        // 친구 대회 (plays/cup.js): { kind, room(), result(), watched(), quit() }
+  watch: null,      // looking on at a match: { n: my place in the cup, name, ch, uid }
   balance: { jokers:0, bombs:0, autoResets:0 },
   turnDeadline: 0,
   hostIndex: 0,
@@ -2802,7 +2805,7 @@ function genRoomCode(){
 function isMultiplayer(){ return !!state.mpRoomCode; }
 // The host drives AI turns and writes the balance log. It starts as seat 0 and passes to
 // whoever takes over a stalled AI turn (see claimStalledTurn).
-function iAmHost(){ return !isMultiplayer() || state.myIndex===(state.hostIndex||0); }
+function iAmHost(){ return !state.watch && (!isMultiplayer() || state.myIndex===(state.hostIndex||0)); }
 
 var roomUnsub = null;
 
@@ -2955,6 +2958,11 @@ function sanitizeRoomData(data){
     var e = em[i], q = e ? Math.floor(Number(e.i)) : -1;
     if(emoteAt(q)) data.emote[i] = { n:Number(e.n)||0, i:q };
   });
+  data.crowd = [];
+  for(var w=0;w<8;w++){
+    var ce = em["w"+w], cq = ce ? Math.floor(Number(ce.i)) : -1, cch = ce && presetByName("avatar", currentCharacterName(ce.ch));
+    if(cch && emoteAt(cq)) data.crowd.push({ k:"w"+w, n:Number(ce.n)||0, i:cq, name:cleanText(ce.name, 16), ch:cch, uid:String(ce.uid||"").slice(0,64) });
+  }
   // Seats taken back (reclaimSeat) and given up (forfeitOnline) carry a mark of their own as well,
   // for the same reason: a move that went over them would leave the AI in the seat.
   var back = data.back && typeof data.back==="object" ? data.back : {};
@@ -3062,7 +3070,7 @@ var lastResyncAt = 0, lastRoomSnapAt = 0, lastRoomData = null;
 setInterval(function(){
   if(!isMultiplayer() || document.hidden || $("screen-game").classList.contains("hidden")) return;
   if(state.gameOver || state.currentTurnPos==null) return;
-  if(currentPlayerIdx()===state.myIndex) return;
+  if(myTurnNow() || state.watch) return;
   if(Date.now() - lastRoomSnapAt < 8000) return;
   lastRoomSnapAt = Date.now();
   forceResync();
@@ -3170,9 +3178,10 @@ function applyRemoteRoomState(data){
   if(bombByFx || bombByCount){
     state.balance = data.balance;   // counted once
     state.animating = true;
+    var run = gameRun;
     remoteBombSweep((data.floor||[]).length, function(){
       state.animating = false;
-      applyRemoteRoomState(data);   // the fx are marked seen, so this applies the new board
+      if(run===gameRun) applyRemoteRoomState(data);   // the fx are marked seen, so this applies the new board
     });
     return;
   }
@@ -3211,10 +3220,11 @@ function applyRemoteRoomState(data){
   state.isDraw = !!data.isDraw;
   var prevLog = state.log || [];
   state.log = data.log || [];
-  popNewEmotes(data.emote);
+  popNewEmotes(data.emote, data.crowd);
   if(state.log.some(function(m){ return /레디!/.test(m) && prevLog.indexOf(m)===-1; })) sfxReady();
   var idx = -1;
   for(var i=0;i<state.players.length;i++){ if(state.players[i].clientId===myClientId){ idx=i; break; } }
+  if(state.watch) idx = 0;   // seen from the first player's side, without the cards in hand
   if(idx<0){
     leaveRoom();
     sayModal("이미 시작된 게임이에요", "다른 방으로 다시 매칭해 주세요.").then(function(){ location.reload(); });
@@ -3222,7 +3232,7 @@ function applyRemoteRoomState(data){
   }
   state.myIndex = idx;
   // A move of mine went over the end of the game: put it back.
-  if(data.endedByQuit && !wasOver && state.winnerIndex===idx) pushRoomState();
+  if(data.endedByQuit && !wasOver && state.winnerIndex===idx && !state.watch) pushRoomState();
 
   var me = state.players[state.myIndex];
   if(me && me.hand && prevOrder.length){
@@ -3276,7 +3286,7 @@ function applyRemoteRoomState(data){
         if(iWon()) maybeRecordLocalGameResult("win", { isOnline:true, playerCount: state.turnOrder.length });
         else maybeRecordLocalGameResult("loss");
         clearTurnTimer();
-        playSurrenderCeremony(function(){ showWinScreen(winner, null, "🏳️ 상대가 항복했어요"); });
+        playSurrenderCeremony(function(){ showWinScreen(winner, null, state.cup && state.cup.away ? "상대가 자리를 비웠어요" : "🏳️ 상대가 항복했어요"); });
       }
     }
   }
@@ -3285,7 +3295,7 @@ function applyRemoteRoomState(data){
     var curIdx = currentPlayerIdx();
     if(state.players[curIdx] && state.players[curIdx].isAI){
       if(iAmHost()) maybeDriveAi(curIdx);
-    } else if(curIdx===state.myIndex){
+    } else if(myTurnNow()){
       if(!turnTimerId) { sfxTurn(); startTurnTimer(); }
     }
   }
@@ -3409,7 +3419,7 @@ function claimStalledTurn(cur){
   }).catch(function(e){ claimingStall = false; console.error("턴 대신 처리 실패", e); });
 }
 setInterval(function(){
-  if(!isMultiplayer() || state.gameOver || state.animating || state.ceremonyPlaying) return;
+  if(!isMultiplayer() || state.watch || state.gameOver || state.animating || state.ceremonyPlaying) return;
   if($("screen-game").classList.contains("hidden")) return;
   var cur = currentPlayerIdx();
   var p = state.players[cur];
@@ -3424,7 +3434,7 @@ setInterval(function(){
 // Back at the keyboard while the AI is standing in: take the seat back.
 function renderReclaimButton(){
   var me = state.players[state.myIndex];
-  var show = isMultiplayer() && !!me && !!me.aiTakeover && !state.gameOver && !state.statsRecorded;   // not after 항복
+  var show = isMultiplayer() && !state.watch && !!me && !!me.aiTakeover && !state.gameOver && !state.statsRecorded;   // not after 항복
   var b = $("reclaim-btn");
   if(!b){
     if(!show) return;
@@ -3681,8 +3691,16 @@ function startOnlineGame(){
   var btn = $("lobby-start-btn"), label = btn.textContent;
   btn.disabled = true;
   btn.textContent = "시작하는 중...";
+  dealRoom().catch(function(e){
+    console.error("게임 시작 실패", e);
+    state.game = 0;
+    coinToast("게임을 시작하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");
+  }).then(function(){ startingOnline = false; btn.disabled = false; btn.textContent = label; });
+}
+/** The cards of the room this device is in go out: lobby → playing. */
+function dealRoom(){
   var ref = fbDoc(fbDb,"rooms",state.mpRoomCode);
-  fbRunTransaction(fbDb, function(tx){
+  return fbRunTransaction(fbDb, function(tx){
     return tx.get(ref).then(function(snap){
       var d = snap.exists() ? sanitizeRoomData(snap.data()) : null;
       if(!d || d.phase!=="lobby") return;
@@ -3690,11 +3708,7 @@ function startOnlineGame(){
       state.game = state.rev = d.rev + 1;
       tx.update(ref, Object.assign(roomStatePayload(), { game:state.game, seed:state.seed, quit:{}, back:{}, emote:{} }));
     });
-  }).catch(function(e){
-    console.error("게임 시작 실패", e);
-    state.game = 0;
-    coinToast("게임을 시작하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");
-  }).then(function(){ startingOnline = false; btn.disabled = false; btn.textContent = label; });
+  });
 }
 /** 2:2: who sits on which side, two and two. AI seats go where there is room. */
 function teamSides(seats){
@@ -4392,6 +4406,12 @@ function quickMatch(count, cb){
   }).catch(function(e){ cb(roomFail(e)); });
 }
 
+/** A player as they sit down for the next game. */
+function freshSeat(p){
+  return { clientId:p.clientId, uid:p.uid||null, name:p.name, characterName:p.characterName, avatar:p.avatar,
+    avatarPicked:true, title:p.title||null, border:p.border||null, cheer:p.cheer||"", vip:!!p.vip, master:!!p.master, medal:p.medal||0, lv:p.lv||null,
+    side:p.side||0, set:p.set||"", crown:p.crown||0, ready:false, isAI:false, hand:[], score:[] };
+}
 // 🔁 한 판 더: whoever presses first turns the room back into a lobby with the people
 // still here (AI seats and players who left are dropped) and becomes its host.
 function rematch(){
@@ -4406,11 +4426,7 @@ function rematch(){
       var humans = data.players.filter(function(p){ return p.clientId && !p.isAI && !p.left; });
       var win = data.isDraw ? null : data.players[data.winnerIndex];
       var meFirst = humans.filter(function(p){ return p.clientId===myClientId; }).concat(humans.filter(function(p){ return p.clientId!==myClientId; }));
-      var players = meFirst.map(function(p){
-        return { clientId:p.clientId, uid:p.uid||null, name:p.name, characterName:p.characterName, avatar:p.avatar,
-          avatarPicked:true, title:p.title||null, border:p.border||null, cheer:p.cheer||"", vip:!!p.vip, master:!!p.master, medal:p.medal||0, lv:p.lv||null,
-          side:p.side||0, set:p.set||"", crown:p.crown||0, ready:false, isAI:false, hand:[], score:[] };
-      });
+      var players = meFirst.map(freshSeat);
       tx.update(ref, { phase:"lobby", hostClientId:myClientId, players:players, floor:[], centerDeck:[], turnOrder:[],
         currentTurnPos:0, turnSeq:0, gameOver:false, winnerIndex:null, winnerStraight:null, isDraw:false,
         log:[], hostIndex:0, claimSeq:-1, turnDeadline:0, rev:data.rev+1, revId:newRevId(), updatedAt:serverNow(),
@@ -4489,7 +4505,7 @@ function leaveTable(){
   closeGameWindows();
   var intro = $("prism-intro");
   if(intro) intro.remove();
-  state.play = null;
+  state.play = pendingRemoteState = null;
   state.gameOver = true;
   state.animating = state.ceremonyPlaying = false;
   $("screen-game").setAttribute("data-play", "");
@@ -4525,8 +4541,10 @@ function renderLog(){
 
 /* ---------------- turn helpers ---------------- */
 function isHumanTurn(){
-  return !state.gameOver && !state.animating && state.turnOrder[state.currentTurnPos] === state.myIndex;
+  return !state.watch && !state.gameOver && !state.animating && state.turnOrder[state.currentTurnPos] === state.myIndex;
 }
+/** Is it the turn of the seat this device plays? */
+function myTurnNow(){ return !state.watch && currentPlayerIdx()===state.myIndex; }
 function currentPlayerIdx(){ return state.turnOrder[state.currentTurnPos]; }
 
 function clearSelectionState(){
@@ -4583,7 +4601,7 @@ function renderTurnTimer(remaining){
   chip.classList.remove("warn","mine","other");
   if(remaining===null || remaining===undefined){
     var cur = state.players[currentPlayerIdx()];
-    if(state.gameOver || !cur || currentPlayerIdx()===state.myIndex){
+    if(state.gameOver || !cur || myTurnNow()){
       chip.innerHTML = "";
       return;
     }
@@ -4602,7 +4620,7 @@ function renderTurnTimer(remaining){
 setInterval(function(){
   if(!isMultiplayer() || turnTimerId || state.gameOver || !state.turnDeadline) return;
   if($("screen-game").classList.contains("hidden")) return;
-  if(currentPlayerIdx()===state.myIndex) return;
+  if(myTurnNow()) return;
   renderTurnTimer(null);
 }, 500);
 // Notices take over the chip for a few seconds, one after another (log lines are noticed once).
@@ -4710,7 +4728,7 @@ function iWon(){ return Rules.outcomeOf(state, state.myIndex)==="win"; }
 // then everyone's progress. look: "win", "lose" or "draw".
 var WIN_LOGO = Art.logo(true);
 function showResult(look, hero, straight, plate, say){
-  var screen = $("screen-win"), play = state.play, own = play && play.result ? play.result(look) : null;   // { plate, say, acts:[{ label, primary, onClick }] }
+  var screen = $("screen-win"), play = state.play || state.cup, own = play && play.result ? play.result(look) : null;   // { plate, say, acts:[{ label, primary, onClick }] }
   if(own && own.plate) plate = own.plate;
   if(own && own.say!==undefined) say = own.say;
   var acts = $("win-play-acts");
@@ -4787,6 +4805,7 @@ function rainStickers(shapes){
 }
 
 function showDrawScreen(){
+  if(state.watch){ state.cup.watched(); return; }
   var me = state.players[state.myIndex];
   showResult("draw", me, null, state.daily ? "아쉬워요" : "무승부",
     state.daily ? "덱을 다 쓰기 전에 완성하지 못했어요. 내일 다시 도전!" : "중앙 덱이 모두 소진되어 승부를 가리지 못했습니다.");
@@ -4843,7 +4862,7 @@ function playWinCeremony(playerIdx, straight, cb){
   var fanfareDelay = targets.length*110 + 120;
   setTimeout(function(){
     duckBgm(2.2);
-    if(iWon()) sfxWin(); else sfxLose();
+    if(iWon() || state.watch) sfxWin(); else sfxLose();
     pushLog("🎉 "+josa(logName(player),"이","가")+" "+colorName(straight.color)+" 스트레이트를 완성했습니다!");
   }, fanfareDelay);
   var totalDelay = fanfareDelay + 700;
@@ -4865,6 +4884,7 @@ function playSurrenderCeremony(done){
   afterGame(1800, done);
 }
 function showWinScreen(player, straight, reason){
+  if(state.watch){ state.cup.watched(); return; }
   if(iWon()) showResult("win", player, straight, straight ? WIN_LOGO : "승리",
     reason ? reason : state.team ? "우리 편 승리" : state.daily ? ((state.turnSeq+1)+"턴 만에 완성 · "+fmtPlayTime(state.daily.ms)) : player.name+" 승리");
   else showResult("lose", player, straight, "패배", reason ? reason : state.team ? "상대 편 승리" : player.name+" 승리");
@@ -6350,7 +6370,7 @@ function renderInstruction(){
   if(!isHumanTurn()){
     if(state.animating){ bar.textContent = "카드가 이동 중입니다..."; return; }
     var cur = state.players[currentPlayerIdx()];
-    bar.textContent = (cur ? cur.name : "상대") + "의 차례입니다";
+    bar.textContent = (state.watch ? "👀 관전 중 · " : "")+(cur ? cur.name : "상대") + "의 차례입니다";
     return;
   }
   switch(state.mode){
@@ -6459,7 +6479,10 @@ function renderHand(){
   var wrap = $("hand-coins");
   wrap.innerHTML = "";
   var player = state.players[state.myIndex];
-  player.hand.forEach(function(hc, hi){
+  $("screen-game").classList.toggle("watching", !!state.watch);
+  $("watch-out-btn").classList.toggle("hidden", !state.watch);
+  if(state.watch) player.hand.forEach(function(){ wrap.appendChild(cardEl({ color:null, value:null }, { cls:"hand", faceDown:true })); });
+  else player.hand.forEach(function(hc, hi){
     var cls = "hand";
     if((state.mode==="eat-target" || state.mode==="reset-choice") && state.selectedHandIdx===hi) cls+=" selected";
     if(state.mode==="joker-choice" && state.selectedHandIdx===hi) cls+=" joker-armed";
@@ -6583,6 +6606,7 @@ function sortHand(){
 
 $("exchange-btn").addEventListener("click", function(){ drawTwoAndEndTurn(); });
 $("sort-hand-btn").addEventListener("click", function(){ sortHand(); });
+$("watch-out-btn").addEventListener("click", function(){ sfxSelect(); if(state.watch) state.cup.watched(true); });
 $("ability-btn").addEventListener("click", function(){ onAbilityClick(); });
 $("score-body").addEventListener("click", function(){ onScoreBodyClick(); });
 $("cancel-action-btn").addEventListener("click", function(){ if(state.animating) return; clearSelectionState(); render(); });
@@ -6610,15 +6634,22 @@ function allEmotes(){ return CHEERS.reduce(function(a, c){ return a.concat(cheer
 function sendChatEmoji(q){
   var emo = q.emo+" "+q.text;
   if(!state.players || !state.players.length) return;
-  var player = state.players[state.myIndex];
+  var player = state.players[state.myIndex], place = q.i || QUICK_CHAT.indexOf(q);
   if(!player) return;
+  if(state.watch){
+    var w = state.watch, mark = { n:serverNow(), i:place, name:w.name, ch:w.ch, uid:w.uid }, put = { updatedAt:serverNow() };
+    popCrowd(q, w.n, w.name, presetByName("avatar", w.ch));
+    put["emote.w"+w.n] = mark;
+    fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), put).catch(function(e){ console.error("이모지 전송 실패", e); });
+    return;
+  }
   pushLog(logName(player)+": "+emo);
   popEmote(state.myIndex, q);
   if(isMultiplayer() && fbDb && state.mpRoomCode){
     // The log travels with every move, so a move made at the same moment writes over the line:
     // the icon has a place of its own, one per seat.
     var up = { log: state.log, updatedAt: serverNow() };
-    up["emote."+state.myIndex] = { n: serverNow(), i: q.i || QUICK_CHAT.indexOf(q) };
+    up["emote."+state.myIndex] = { n: serverNow(), i: place };
     fbUpdateDoc(fbDoc(fbDb,"rooms",state.mpRoomCode), up).catch(function(e){ console.error("이모지 전송 실패", e); });
   }
 }
@@ -6628,7 +6659,22 @@ function seatBox(seat){ return seat===state.myIndex ? $("score-body") : document
 // The icon also jumps out big next to whoever sent it, shakes and goes; one per player.
 function popEmote(seat, q){
   if(!q) return;   // a set this version does not know
-  popSign(seat, "<div class=\"ep-in\">"+(q.art ? Art.cheer(q.art, "ep-art") : Art.icon(Art.EMOJI[q.emo], "ep-ic"))+"<b>"+q.text+"</b></div>");
+  popSign(seat, emoteSign(q));
+}
+function emoteSign(q){ return "<div class=\"ep-in\">"+(q.art ? Art.cheer(q.art, "ep-art") : Art.icon(Art.EMOJI[q.emo], "ep-ic"))+"<b>"+q.text+"</b></div>"; }
+// From someone looking on: over the top edge of the floor, each at a place of their own.
+function popCrowd(q, n, name, ch){
+  var host = $("screen-game"), h = host.getBoundingClientRect(), r = $("floor-board").getBoundingClientRect();
+  if(!q || !ch || host.classList.contains("hidden")) return;
+  var old = host.querySelector('.emote-pop[data-p="w'+n+'"]');
+  if(old) old.remove();
+  var pop = el("div","emote-pop crowd", emoteSign(q)+"<span class=\"ep-who\">"+avatarIconHTML(ch)+"<b translate=\"no\">"+name+"</b></span>"), half;
+  pop.setAttribute("data-p", "w"+n);
+  host.appendChild(pop);
+  half = pop.offsetWidth/2+8;
+  pop.style.left = Math.round(Math.min(Math.max(r.left-h.left+r.width*(0.5+[0,-.3,.3,-.15,.15,-.4,.4,.05][n%8]), half), h.width-half))+"px";
+  pop.style.top = Math.round(r.top-h.top-14+(n%2)*18)+"px";
+  setTimeout(function(){ pop.remove(); }, 2400);
 }
 function popSign(seat, html){
   var host = $("screen-game"), mine = seat===state.myIndex, at = seatBox(seat);
@@ -6647,7 +6693,7 @@ function popSign(seat, html){
 }
 // Icons that came in from the other players. The first look at a room skips the old ones.
 var emotesSeen = { room:null, n:{} };
-function popNewEmotes(emotes){
+function popNewEmotes(emotes, crowd){
   var first = emotesSeen.room!==state.mpRoomCode;
   if(first) emotesSeen = { room:state.mpRoomCode, n:{} };
   var muted = blockedChatPrefixes();
@@ -6655,8 +6701,14 @@ function popNewEmotes(emotes){
     var e = emotes[i];
     if(!e || e.n<=(emotesSeen.n[i]||0)) return;   // a board that comes in late carries an icon already shown
     emotesSeen.n[i] = e.n;
-    if((first && serverNow()-e.n>6000) || !p || i===state.myIndex || muted.indexOf(logName(p)+": ")!==-1) return;
+    if((first && serverNow()-e.n>6000) || !p || (i===state.myIndex && !state.watch) || muted.indexOf(logName(p)+": ")!==-1) return;
     popEmote(i, emoteAt(e.i));
+  });
+  (crowd||[]).forEach(function(e){
+    if(e.n<=(emotesSeen.n[e.k]||0)) return;
+    emotesSeen.n[e.k] = e.n;
+    if((first && serverNow()-e.n>6000) || isBlocked(e.uid) || (state.watch && e.k==="w"+state.watch.n)) return;
+    popCrowd(emoteAt(e.i), Number(e.k.slice(1)), e.name, e.ch);
   });
 }
 
@@ -8952,10 +9004,19 @@ function openSettingsModal(){
     quitRow = el("div","settings-row");
     quitRow.style.justifyContent = "center";
     quitRow.style.borderBottom = "none";
-    var play = state.play;
-    var quitBtn = el("button","btn",play ? "🏳️ 그만하기" : "🏳️ 항복하고 메인으로");
+    var play = state.play, cup = state.cup;
+    var quitBtn = el("button","btn",state.watch ? "👀 관전 끝내기" : cup ? "🏳️ 항복" : play ? "🏳️ 그만하기" : "🏳️ 항복하고 메인으로");
     quitBtn.style.width = "100%";
     quitBtn.addEventListener("click", function(){
+      if(cup){
+        if(state.watch || state.gameOver){ closeModal(); restoreScreenBgm(); if(state.watch) cup.watched(true); return; }
+        askModal({ title:"항복할까요?", body:"상대가 이기고 이번 대회에서 탈락해요.", ok:"항복", cancel:"계속하기", danger:true, art:waveFlagHTML() }).then(function(yes){
+          if(!yes || state.gameOver || state.cup!==cup) return;
+          closeModal();
+          cup.quit();
+        });
+        return;
+      }
       if(play){   // back to the play's own screen
         askModal({ title:"그만할까요?", body:play.quitNote || "", ok:"그만하기", cancel:"계속하기", danger:true }).then(function(yes){
           if(!yes || state.play!==play) return;
@@ -9116,7 +9177,14 @@ var G = {
   coins:playCoins, claimed:playClaimed, claim:claimPlayCoins, refreshBadges:function(){ refreshMissionBadge(); refreshBookBadge(); },
   account:function(){ return account; }, needsLogin:needsLogin, serverNow:serverNow, kstDay:kstDayNum, kstMonth:kstMonthNum,
   newSeed:newSeed, clientId:myClientId,
-  db:function(){ return { F:fbFs, db:fbDb }; }
+  db:function(){ return { F:fbFs, db:fbDb }; },
+  /** Rooms, for 친구 대회. follow: listen to a room as the game does; deal: its cards go out. */
+  online:{
+    V:ROOM_V, newCode:genRoomCode, clean:sanitizeRoomData, freshSeat:freshSeat, deal:dealRoom, reclaim:reclaimSeat, surrender:forfeitOnline,
+    follow:function(code){ leaveRoom(); state.mpRoomCode = code; state.mpMaxPlayers = 2; subscribeRoom(code); },
+    unfollow:function(){ stopLobbyTimers(); leaveRoom(); },
+    lobby:function(code){ switchScreen("lobby"); G.online.follow(code); }
+  }
 };
 /** The number on 도감's button: rewards that are there to take. */
 function refreshBookBadge(){

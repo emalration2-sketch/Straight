@@ -88,7 +88,8 @@ service cloud.firestore {
     }
     match /balanceLogs/{id} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['players','mode','aiDifficulty','firstSeat','winnerSeat','winnerOrder','turns','jokers','bombs','autoResets','straight','at'])
+        && request.resource.data.keys().hasOnly(['players','mode','aiDifficulty','firstSeat','winnerSeat','winnerOrder','turns','jokers','bombs','autoResets','straight','variant','at'])
+        && shortStr(request.resource.data.get('variant', ''), 32)
         && request.resource.data.players is int
         && request.resource.data.players >= 2 && request.resource.data.players <= 4
         && request.resource.data.mode in ['solo', 'online'];
@@ -290,18 +291,22 @@ service cloud.firestore {
         || periodClaim(n, o, 'missionWeek', 'missionWeekDone', kstWeek(), 5)
         || periodClaim(n, o, 'missionMonth', 'missionMonthDone', kstMonth(), 10);
     }
-    // 첫걸음 보상: each key once, at its fixed amount (FIRST_STEPS in index.html).
+    // 첫걸음 보상 and what the plays give (도감, 탑, 모험): each key once, at its fixed amount
+    // (FIRST_STEPS and PLAY_COINS in index.html). 오늘의 퍼즐: this month's key, 5 coins.
     function firstStepRewards(){
       return {'first:game1': 10, 'first:win1': 10, 'first:win3': 15, 'first:games10': 15,
-              'first:challenge1': 10, 'first:win10': 20, 'first:win25': 30};
+              'first:challenge1': 10, 'first:win10': 20, 'first:win25': 30,
+              'book:PINK': 5, 'book:BLUE': 5, 'book:YELLOW': 5, 'book:GREEN': 5, 'book:all': 20,
+              'tower:5': 3, 'tower:10': 5, 'tower:20': 10,
+              'adv:1': 5, 'adv:2': 5, 'adv:3': 5, 'adv:4': 5, 'adv:5': 5, 'adv:6': 5};
     }
     function isFirstStep(n, o){
       let prev = o.get('claimed', []);
       let key = n.claimed[n.claimed.size() - 1];
       return sameExcept(n, o, ['coins','claimed'])
         && n.claimed is list && n.claimed.size() == prev.size() + 1 && n.claimed.hasAll(prev)
-        && key in firstStepRewards() && !(key in prev)
-        && n.coins == o.coins + firstStepRewards()[key];
+        && !(key in prev)
+        && n.coins - o.coins == (key == 'puzzle:' + string(kstMonth()) ? 5 : firstStepRewards()[key]);
     }
     // Recall by the developer role: coins only down, bought items only removed, membership only shorter.
     function isRecall(n, o){
@@ -375,7 +380,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow delete: if isOwner(uid);
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nick','avatar','online','at'])
+        && request.resource.data.keys().hasOnly(['nick','avatar','online','tower','at'])
+        && request.resource.data.get('tower', 0) is int
         && shortStr(request.resource.data.nick, 32) && shortStr(request.resource.data.avatar, 32);
     }
     match /friendRequests/{id} {
@@ -517,6 +523,8 @@ service cloud.firestore {
         && shortStr(request.resource.data.name, 32) && shortStr(request.resource.data.avatar, 32);
       allow delete: if isOwner(uid);
     }
+    // 친구 대회 rooms hold the bracket of up to eight; each match has a room of its own.
+    function seatsOf(room){ return room.get('mode', '') == 'cup' ? 8 : 4; }
     match /rooms/{code} {
       allow get: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{5}$');
       // Quick match lists open public lobbies only; private rooms stay unlistable.
@@ -527,11 +535,11 @@ service cloud.firestore {
       allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{5}$') && notBanned()
         && request.resource.data.phase == 'lobby'
         && request.resource.data.players is list
-        && request.resource.data.players.size() <= 4
+        && request.resource.data.players.size() <= seatsOf(request.resource.data)
         && (!('uids' in request.resource.data) || request.resource.data.uids == [request.auth.uid]);
       allow update: if signedIn()
         && request.resource.data.players is list
-        && request.resource.data.players.size() <= 4
+        && request.resource.data.players.size() <= seatsOf(resource.data)
         && request.resource.data.phase in ['lobby', 'playing']
         // A write of the whole board (new revId) must carry the next number: a late one is refused.
         && (request.resource.data.get('revId', '') == resource.data.get('revId', '')

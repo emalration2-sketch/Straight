@@ -2,7 +2,7 @@
 //   node tools/i18n/extract.mjs            writes tools/i18n/keys.json
 //   node tools/i18n/extract.mjs check      also lists what each i18n/<lang>.js lacks or holds in vain
 // Needs acorn (any copy): ACORN=<folder with acorn's package.json>
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -133,6 +133,7 @@ function walk(node, parent, off) {
   }
   if (node.type === "CallExpression") {
     const c = node.callee, m = c.type === "MemberExpression" ? c.property.name : "", o = c.type === "MemberExpression" ? c.object.name : "";
+    if (c.name === "josa" || m === "josa") { walk(node.arguments[0], node, off); return; }   // the particles
     if (o === "console" || /^(indexOf|test|split|getItem|setItem|querySelector|querySelectorAll|replace)$/.test(m)) { if (c.type === "MemberExpression") walk(c.object, node, off); node.arguments.forEach((a) => { if (!isText(a)) walk(a, node, off); }); return; }
   }
   if (node.type === "BinaryExpression" && /^[!=]==?$/.test(node.operator)) return;
@@ -153,6 +154,9 @@ for (const m of page.matchAll(/<script(?: type="module")?>([^]*?)<\/script>/g)) 
   const off = page.slice(0, m.index).split("\n").length - 1;
   walk(acorn.parse(m[1], { ecmaVersion: 2022, sourceType: /module/.test(m[0].slice(0, 30)) ? "module" : "script", locations: true, allowReturnOutsideFunction: true }), null, off);
 }
+// ---- plays/*.js ----
+for (const f of readdirSync(join(root, "plays")).filter((x) => x.endsWith(".js")).sort())
+  walk(acorn.parse(readFileSync(join(root, "plays", f), "utf8"), { ecmaVersion: 2022, sourceType: "module", locations: true }), null, 0);
 const nameKeys = [...names.keys()].filter((k) => HAN.test(k));
 const text = [...keys.keys()].filter((k) => !nameKeys.includes(k));
 writeFileSync(join(here, "keys.json"), JSON.stringify({ names: nameKeys, text }, null, 1) + "\n");
