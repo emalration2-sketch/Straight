@@ -1,0 +1,14 @@
+/* 짝 세트 등장 동작 (plays/enter.js). The props keep their own colours in every theme, as the avatars do. */
+.en{position:absolute;left:0;top:0;width:0;height:0;z-index:61;overflow:visible;pointer-events:none;contain:layout style;}
+.en i{position:absolute;display:block;font-style:normal;}
+.en-one,.en-me{position:absolute;}
+.en-me{inset:0;}
+.en i > svg:not(.av):not(.avl){position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.en .av{overflow:visible;}
+/* the sticker's edge under a prop: a white rim with a thin ink line round it */
+.en-k *{fill:#1A1423;stroke:#1A1423;stroke-width:8.6px;}
+.en-w *{fill:#fff;stroke:#fff;stroke-width:6.2px;}
+:is(.en-k,.en-w) [fill=none]{fill:none;}
+.en-cut{overflow:hidden;}
+/* The whole avatar is moved here; its own hop or shake would fight with that. */
+.en .av-live > .avl{animation:none !important;}

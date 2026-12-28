@@ -9216,7 +9216,7 @@ function refreshBookBadge(){
 refreshBookBadge();
 $("book-btn").addEventListener("click", function(){ sfxSelect(); withPlay("book", function(b){ b.open(); }); });
 setTimeout(function(){
-  if(!$("screen-start").classList.contains("hidden")) ["book","puzzle","tower","adventure"].forEach(function(n){ loadPlay(n).catch(function(){}); });
+  if(!$("screen-start").classList.contains("hidden")) ["book","puzzle","tower","adventure","enter"].forEach(function(n){ loadPlay(n).catch(function(){}); });
 }, 6000);
 
 }
