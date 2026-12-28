@@ -2,6 +2,7 @@
 
 새 세션은 이 문서부터 읽고 시작한다. 함께 읽을 문서:
 
+- 놀이 아홉 가지: `docs/2026-12-28-plays.md`
 - 계정·유료화 스펙(확정): `docs/superpowers/specs/2026-10-02-account-monetization-design.md`
 - 수집품 개편 스펙(확정): `docs/superpowers/specs/2026-10-03-collectibles-redesign.md`
 - 로드맵: `docs/roadmap.md`
@@ -35,6 +36,18 @@
 - 상태: 2026-12-27 밤 라이브 · 규칙 배포. 브랜치 `server-judge`에도 합치고 시험을 모두 통과했다(함수 배포 전).
 - 사용자 답을 기다리는 제안(「해」 전에는 만들지 않음): 하루 써 보기 · 짝 세트를 다 입으면 나오는 추가 이펙트.
 - **이름 범위 점검**: `node tools/scope.mjs index.html`. 맨 위 단계의 코드가 `startGame` 안의 이름을 쓰면 실제로 눌렀을 때만 멈추므로(세트 구매가 그랬다) 고친 뒤 꼭 돌린다.
+
+## 아홉 가지 놀이 (2026-12-28 저녁)
+
+확장 기획안의 아홉 가지(도감 · 특별 규칙 열 가지 · 오늘의 퍼즐 · 탑 오르기 · 2:2 팀전 · 모험 · 능력 대결 · 친구 대회 · 명장면)와 짝 세트 등장 동작을 모두 넣었다. 짜임 · 기록 · 코인 · 놀이마다의 규칙은 **`docs/2026-12-28-plays.md`** 하나에 있다.
+
+- **규칙은 `functions/src/engine.js` 한 파일**이다. 게임 화면도 서버 판정도 이것을 쓴다. 고치면 `ENGINE_V`와 `index.html` · `plays/puzzle-maker.js`의 `engine.js?v=`를 같이 올린다. 버전이 다른 앱끼리는 같은 방에 못 들어간다.
+- **놀이 파일은 처음 열 때 불러온다**(`plays/*.js` · `.css`). 고치면 `PLAY_V`를 올린다.
+- **`plays/puzzle-maker.js`를 고치면 모든 날짜의 문제가 바뀐다.** 날짜로 갈라서 고친다.
+- 새 코인 보상은 `PLAY_COINS`(index.html)와 `firestore.rules`의 `playRewards()`를 같이 고친다.
+- 시험: `cd functions && node --test tests/puzzle.test.js tests/tower.test.js tests/adventure.test.js tests/variants.test.js`(에뮬레이터 없이 돈다).
+- **앱 포장 뒤에 할 것**: 명장면 밖으로 보내기(공유)와 공유 보상. 지금은 단추가 없다.
+- 넣지 않기로 한 것: 부적 · 능력 · 하트를 코인으로 팔기, 뽑기 상자, 코인을 거는 내기, 클럽.
 
 ## 전체 플레이 점검 (2026-12-27)
 
