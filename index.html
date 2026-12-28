@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="art/borders.css?v=20261228a">
 <link rel="stylesheet" href="art/borders-a.css?v=20261228a">
 <link rel="stylesheet" href="art/borders-b.css?v=20261228a">
+<link rel="stylesheet" href="art/borders-play.css?v=20261228a">
 <link rel="stylesheet" href="art/themes.css?v=20261228a">
 <link rel="stylesheet" href="ui.css?v=20261228a">
 <link rel="stylesheet" href="art/pattern-fx.css?v=20261228a">
@@ -3209,6 +3210,7 @@ function applyRemoteRoomState(data){
   state.acted = data.acted;
   state.again = data.again;
   state.play = state.daily = state.stream = null;
+  $("screen-game").setAttribute("data-play", "");
   state.balance = data.balance;
   state.turnDeadline = data.turnDeadline;
   state.hostIndex = data.hostIndex;
@@ -4502,6 +4504,7 @@ function startLocalGame(g, extra){
   if(ev && !state.play) pushLog("🎪 주간 이벤트 "+ev.emo+" "+ev.name+": "+ev.desc);
   pushLog("✨ 이번 게임의 프리즘 숫자: "+state.prismRanks.map(rankLabel).join(", "));
   render();
+  if(state.play && state.play.noIntro) return;   // nothing to wait for: my move at once
   showPrismIntro(state.prismRanks);
   var run = gameRun;
   if(state.players[first].isAI) maybeDriveAi(first);
