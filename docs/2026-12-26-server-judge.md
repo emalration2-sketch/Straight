@@ -55,7 +55,7 @@
 
 차례를 바꾸면 안 된다. 앞 단계가 되는지 본 다음 넘어간다.
 
-1. ✅ **함수**(12-28). 결제 함수는 올리지 않는다.
+1. ✅ **함수**(12-28). 결제 함수는 올리지 않는다. (같은 날 밤 고침: 로그인한 부름이 전부 `internal`로 실패했다. `firebase-functions`가 로그인 확인 때 자기 이름의 앱을 먼저 만들어서 `getApps().length === 0`이 거짓이 됐다 → 기본 앱이 있는지로 확인. 에뮬레이터는 로그인 확인을 건너뛰어 못 잡았고, 이제 `tools/pay-test/serve.mjs`가 실제 서버 방식으로 판정 · 닉네임 시험을 돌린다.)
    `npx firebase deploy --only functions:gameStart,functions:gameFinish,functions:missionClaim,functions:nickChange,functions:nickSanction --project straight-game`
 2. ✅ **갈아타는 동안의 규칙**(12-28). 옛 화면과 새 화면이 모두 된다.
    `npx firebase deploy --only firestore:rules --config tools/deploy/firebase.step1.json --project straight-game`

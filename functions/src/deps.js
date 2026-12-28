@@ -36,7 +36,8 @@ export function overrideDeps(more) {
 }
 export function deps() {
   if (made) return made;
-  if (getApps().length === 0) initializeApp();
+  // firebase-functions makes its own named app while it checks a login, so look for the default one.
+  if (!getApps().some((a) => a.name === "[DEFAULT]")) initializeApp();
   const fetchFn = (url, init) => fetch(url, init);
   made = {
     store: firestoreStore(getFirestore()), now: () => Date.now(), env: process.env,

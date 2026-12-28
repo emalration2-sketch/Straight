@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { makeChain, packChain } from "./appleCert.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, "../..");
-const PORTS = { auth: 9319, functions: 5301, firestore: 8289, hub: 4611, logging: 4711, google: 8391 };
+const PORTS = { auth: 9319, functions: 5301, firestore: 8289, hub: 4611, logging: 4711, google: 8391, real: 5302 };
 const dir = mkdtempSync(join(tmpdir(), "straight-pay-"));
 const fn = join(dir, "functions"), modules = join(fn, "node_modules");
 try {

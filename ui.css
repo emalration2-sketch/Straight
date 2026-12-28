@@ -336,11 +336,21 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .card.hand.selected,.card.hand.joker-armed{transform:translateY(-9px) rotate(4deg);z-index:2;}
 .card.hand.selected .card-ring,.card.hand.joker-armed .card-ring{opacity:1;}
 .card.hand.selected .card-sh,.card.hand.joker-armed .card-sh{transform:translate(7px,7px);}
-.hand-actions{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;color:var(--on-bg);}
-.hand-actions .exchange-big,.hand-actions .act-cancel{width:100%;flex:1 1 auto;max-height:92px;padding:4px 2px;font:400 16px/1.28 var(--han);}
+/* One block as high as the rows of cards (--hand-h: fitBoard): the big button, under it the two round ones. */
+.hand-actions{flex:none;align-self:center;width:76px;height:var(--hand-h,100%);margin-top:2px;display:grid;grid-template:minmax(0,1fr) auto/1fr 1fr;gap:10px 4px;justify-items:center;color:var(--on-bg);}
+.hand-actions .exchange-big,.hand-actions .act-cancel{grid-area:1/1/2/3;width:100%;height:100%;padding:4px 2px;font:400 16px/1.28 var(--han);}
 .btn.exchange-big{border-width:3px;background:linear-gradient(160deg,var(--cta) 70%,var(--cta-down) 70.5%);color:var(--cta-text);box-shadow:4px 4px 0 var(--shade);}
-.hand-actions .act-cancel{max-height:54px;}
-.hand-actions #emoji-btn{margin-top:auto;}
+.hand-actions .rd.s{grid-area:2/1;min-width:0;}
+.hand-actions #emoji-btn{grid-column:2;}
+html.board-skin-midnight .hand-actions .rd.s span{-webkit-text-stroke:3px #FFF8EA;paint-order:stroke;}   /* a line of this backdrop runs behind them */
+html[lang=en] #watch-out-btn span{font-size:.86em;letter-spacing:-.05em;}
+@media (min-width:560px) and (min-height:741px){
+  .hand-actions{width:100px;gap:12px 6px;}
+  .hand-actions .exchange-big{font-size:19px;}
+  .hand-actions .rd.s{gap:5px;font-size:13px;}
+  .hand-actions .rd.s > b{width:44px;height:44px;}
+  .hand-actions .rd.s .ic{width:28px;height:28px;}
+}
 .game-wrap > .status-panel{position:relative;flex:none;margin-left:26px;padding:6px 12px;border:2.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:4px 4px 0 var(--shade);text-align:center;}
 .status-panel::before,.status-panel::after{content:"";position:absolute;clip-path:polygon(0 100%,100% 0,100% 90%);}
 .status-panel::before{left:-20px;top:12px;width:23px;height:20px;background:var(--line);}
@@ -350,10 +360,7 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .log-panel::-webkit-scrollbar{display:none;}
 .log-panel div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 @media (max-height:740px){
-  .hand-actions{flex-flow:row wrap;justify-content:center;align-content:space-between;gap:4px 2px;}
-  .hand-actions .exchange-big,.hand-actions .act-cancel{flex:1 1 100%;height:calc(100% - 54px);max-height:none;}
-  .hand-actions .act-cancel{height:52px;}
-  .hand-actions .rd.s{min-width:34px;}
+  .hand-actions{row-gap:7px;}
   .hand-actions .rd.s > b{width:33px;height:33px;}
 }
 @media (min-height:780px){.log-panel{height:36px;}}
@@ -1007,6 +1014,7 @@ html.board-skin-midnight .game-wrap > .status-panel{box-shadow:3px 3px 0 #5CBDEB
 .floor-board .card.disabled .card-veil{opacity:.6;}
 .coll-stage-table,:root .coll-stage-table.board-skin-midnight,html.board-skin-midnight #screen-collection .coll-stage-table.board-skin-midnight{background:radial-gradient(circle at 25% 25%,#FFC400 1.6px,transparent 2px) 0 0/13px 13px,#FFD92E;}
 .hand-actions .act-cancel{font:900 15px/1.28 var(--body);}
+@media (min-width:560px) and (min-height:741px){.hand-actions .act-cancel{font-size:18px;}}
 .rb-in b{-webkit-text-stroke-width:4.5px;}
 
 /* results */

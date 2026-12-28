@@ -50,8 +50,11 @@ export async function signIn(sub) {
   if (!j.idToken) throw new Error(`sign-in ${r.status} ${JSON.stringify(j.error)}`);
   return { uid: j.localId, token: j.idToken };
 }
+let callsAt = FN;
+/** Where the calls below go from now on (serve.mjs). */
+export function callTo(url) { callsAt = url; }
 export async function call(user, name, data) {
-  const r = await fetch(`${FN}/${name}`, { method: "POST", headers: { "Content-Type": "application/json", ...(user ? { Authorization: `Bearer ${user.token}` } : {}) }, body: JSON.stringify({ data }) });
+  const r = await fetch(`${callsAt}/${name}`, { method: "POST", headers: { "Content-Type": "application/json", ...(user ? { Authorization: `Bearer ${user.token}` } : {}) }, body: JSON.stringify({ data }) });
   if (r.status === 404) throw new Error("the emulator did not load the functions (it sometimes fails to at start): run this again");
   const j = await r.json();
   return j.result ?? { error: j.error?.details?.reason ?? j.error?.status };
