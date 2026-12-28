@@ -965,6 +965,7 @@ text: {
   "{0} · 내년 {1}월에 다시 판매": function(kind, m){ return kind+" · Back next "+month(m); },
   "짝 세트 <0>{0}</0>": "Matching sets <0>{0}</0>",
   "사용 가능": "Included",
+  "구매": "Buy",
 
   // tutorial
   "목표": "Goal",
