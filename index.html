@@ -3324,6 +3324,10 @@ function showPrismIntro(ranks){
   state.animating = true;
   var run = gameRun;
   setTimeout(function(){
+    if(run!==gameRun) return;
+    playEnter(host, state.players.map(function(p, i){ return { id:p.set, tag:i===state.myIndex && !state.watch ? $("my-tag-bar") : host.querySelector(".opp-seat[data-seat=\""+i+"\"]") }; }));
+  }, 60);
+  setTimeout(function(){
     if(run!==gameRun){ box.remove(); return; }
     box.classList.add("out");
     setTimeout(function(){ box.remove(); }, 350);
@@ -3331,6 +3335,12 @@ function showPrismIntro(ranks){
     render();
     if(isMultiplayer() && !turnTimerId) startTurnTimer();
   }, PRISM_INTRO_MS);
+}
+/** 짝 세트 worn whole: its own entrance next to the name tag. list: [{ id, tag: element }] */
+function playEnter(host, list){
+  list = list.filter(function(x){ return x.id && x.tag; });
+  if(!list.length) return;
+  loadPlay("enter").then(function(e){ e.play(host, list.filter(function(x){ return x.tag.isConnected; })); }, function(){});
 }
 function maybeDriveAi(idx, delay){
   var key = state.turnSeq+"-"+idx;
@@ -3922,7 +3932,7 @@ $("ability-next-btn").addEventListener("click", function(){ sfxSelect(); afterSe
 function pickRule(cur, done){
   coinModal("규칙 선택", "<div class=\"rule-list\"></div>", [{ label:"닫기" }]);
   var list = tooltipLayer.querySelector(".rule-list");
-  [{ id:null, emo:"🃏", name:"기본 규칙", desc:"원래 규칙 그대로" }].concat(WEEKLY_VARIANTS).forEach(function(v){
+  [{ id:null, emo:"📖", name:"기본 규칙", desc:"원래 규칙 그대로" }].concat(WEEKLY_VARIANTS).forEach(function(v){
     var b = el("button","rule-row"+(v.id===(cur||null) ? " selected" : ""), "<span class=\"rule-ico\">"+v.emo+"</span><span class=\"rule-text\"><b>"+v.name+"</b><small>"+v.desc+"</small></span>");
     b.addEventListener("click", function(){ sfxSelect(); closeModal(); done(v.id); });
     list.appendChild(b);
@@ -4179,11 +4189,11 @@ function renderLobby(data){
     list.appendChild(el("div","lobby-team-name team"+side, (side+1)+"팀"));
     for(seat=0; seat<2; seat++) list.appendChild(on[seat] ? lobbyRow(data, on[seat], seat+1) : emptyLobbyRow(seat+1, me && me.side!==side ? function(){ moveToSide(side); } : null));
   });
-  else for(seat=0; seat<data.maxPlayers; seat++) list.appendChild(data.players[seat] ? lobbyRow(data, data.players[seat], seat+1) : emptyLobbyRow(seat+1));
+  // 대회 has room for eight: one more free place than are taken is enough to see.
+  else for(var n = data.mode==="cup" ? Math.min(data.maxPlayers, Math.max(3, data.players.length+1)) : data.maxPlayers, seat=0; seat<n; seat++) list.appendChild(data.players[seat] ? lobbyRow(data, data.players[seat], seat+1) : emptyLobbyRow(seat+1));
+  if(data.mode==="cup") list.insertBefore(el("div","lobby-team-name", "참가 "+data.players.length+"/"+data.maxPlayers+"명"), list.firstChild);
   renderRoomOptions($("lobby-opts"), data, isHost && !data.public ? changeRoomOptions : null);
   renderLobbyAbility(data, me);
-  var me = null;
-  for(var i=0;i<data.players.length;i++){ if(data.players[i].clientId===myClientId){ me=data.players[i]; break; } }
   var myPicked = !!(me && me.avatarPicked);
   // Quick-match rooms are found automatically, so there is no code to share.
   $("lobby-title").textContent = data.public ? "빠른 매칭" : data.mode==="team" ? "2:2 팀전" : data.mode==="cup" ? "친구 대회" : "대기실";
@@ -8567,6 +8577,7 @@ function renderSetTab(grid){
       renderCollectionStage();
       var pt = parts.filter(function(s){ return s.kind==="pattern"; })[0];
       if(pt) previewPatternHit(pt.idx);
+      if(key.indexOf("set:")===0) playEnter(document.querySelector("#coll-stage .coll-stage-table"), [{ id:key.slice(4), tag:document.querySelector("#coll-stage .coll-stage-tag .name-tag") }]);
     });
   }
   function buyMonth(m){
