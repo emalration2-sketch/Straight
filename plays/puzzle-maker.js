@@ -7,7 +7,7 @@
 // with which the answer stays the only one: they are there to lead away from it.
 //
 // Changing anything here changes the puzzles of every day, past ones included.
-import * as Rules from "../functions/src/engine.js?v=2";
+import * as Rules from "../functions/src/engine.js?v=3";
 
 const { ALL_COLORS, ACE } = Rules;
 export const TURNS = [2, 3, 4];   // easy, normal, hard

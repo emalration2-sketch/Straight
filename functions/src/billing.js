@@ -6,9 +6,9 @@
 import { createHash, verify as cryptoVerify, X509Certificate } from "node:crypto";
 import { RATIO_FULL } from "./coins.js";
 import { fail, unavailable } from "./fail.js";
+import { isRecord } from "./input.js";
 import { packCoins } from "./packs.js";
 
-export const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 
 /** Document id of a purchase (a hash, so store order numbers don't show up in paths). */
@@ -63,7 +63,7 @@ export function checkPlayPurchase(res, want) {
   if (res.quantity !== undefined && res.quantity !== 1) return { why: "quantity" };
   const tag = res.obfuscatedExternalAccountId;
   if (tag !== undefined && tag !== "" && tag !== want.account) return { why: "account" };
-  return { ok: { store: "play", order: res.orderId, product: want.productId, test, consumed: res.consumptionState === 1, revoked: 0, tagged: !!tag } };
+  return { ok: { store: "play", order: res.orderId, product: want.productId, test, consumed: res.consumptionState === 1, revoked: 0, revokedAt: 0, price: null, tagged: !!tag } };
 }
 
 export async function fetchPlayPurchase(api, productId, token, want) {
@@ -118,26 +118,31 @@ function money(v) {
   const n = Number(v.units ?? 0) + Number(v.nanos ?? 0) / 1e9;
   return Number.isFinite(n) ? { cur: v.currencyCode, n } : null;
 }
-/** orders.get -> refunded share (0..RATIO_FULL): processed partial refunds / order total. */
-export function orderRatio(order) {
-  if (!isRecord(order)) return 0;
-  if (order.state === "REFUNDED" || order.state === "CANCELED") return RATIO_FULL;
-  if (order.state !== "PARTIALLY_REFUNDED") return 0;
-  const total = money(order.total);
-  const events = isRecord(order.orderHistory) ? order.orderHistory.partialRefundEvents : null;
-  if (!total || total.n <= 0 || !Array.isArray(events)) return 0;
-  let sum = 0;
-  for (const e of events) {
+const timeOf = (v) => Date.parse(typeof v === "string" ? v : "") || 0;
+/** orders.get -> { ratio: refunded share, 0..RATIO_FULL (processed partial refunds / order total),
+    refundedAt: when (0: not refunded, or not told), price: { price, currency } or null } */
+export function orderFacts(order) {
+  if (!isRecord(order)) return { ratio: 0, refundedAt: 0, price: null };
+  const total = money(order.total), history = isRecord(order.orderHistory) ? order.orderHistory : {};
+  const price = total && total.n > 0 ? { price: Math.round(total.n * 1000), currency: total.cur } : null;
+  if (order.state === "REFUNDED" || order.state === "CANCELED") {
+    return { ratio: RATIO_FULL, refundedAt: timeOf(history.refundEvent?.eventTime) || timeOf(history.cancellationEvent?.eventTime), price };
+  }
+  if (order.state !== "PARTIALLY_REFUNDED" || !price || !Array.isArray(history.partialRefundEvents)) return { ratio: 0, refundedAt: 0, price };
+  let sum = 0, at = 0;
+  for (const e of history.partialRefundEvents) {
     if (!isRecord(e) || e.state !== "PROCESSED_SUCCESSFULLY" || !isRecord(e.refundDetails)) continue;
     const m = money(e.refundDetails.total);
-    if (m && m.cur === total.cur && m.n > 0) sum += m.n;
+    if (!m || m.cur !== total.cur || m.n <= 0) continue;
+    sum += m.n;
+    at = Math.max(at, timeOf(e.processTime));
   }
-  return Math.min(RATIO_FULL, Math.round((sum / total.n) * RATIO_FULL));
+  return { ratio: Math.min(RATIO_FULL, Math.round((sum / total.n) * RATIO_FULL)), refundedAt: at, price };
 }
-export async function fetchOrderRatio(api, order) {
+export async function fetchOrder(api, order) {
   const res = await call(api.fetch, `${appUrl(api)}/orders/${encodeURIComponent(order)}`, { method: "GET", headers: auth(api) });
   if (!res.ok) throw unavailable(`Play order ${res.status}`);
-  return orderRatio(res.body);
+  return orderFacts(res.body);
 }
 
 /** Real-time developer notification (base64 JSON) -> a voided one-time purchase, or null. */
@@ -213,6 +218,8 @@ export function verifyAppleJws(jws, opt) {
 const revocationRatio = (tx) =>
   typeof tx.revocationPercentage === "number" && tx.revocationPercentage >= 0 ? Math.min(RATIO_FULL, Math.floor(tx.revocationPercentage)) : RATIO_FULL;
 
+const revokedAt = (tx) => (Number.isSafeInteger(tx.revocationDate) && tx.revocationDate > 0 ? tx.revocationDate : 0);
+
 /** A verified transaction -> a purchase that may be paid out, or { why }. The tag is required. */
 export function checkAppleTx(tx, want) {
   if (!isRecord(tx) || typeof tx.transactionId !== "string" || tx.transactionId === "" || tx.transactionId.length > 100) return { why: "shape" };
@@ -224,7 +231,9 @@ export function checkAppleTx(tx, want) {
   if (tx.quantity !== undefined && tx.quantity !== 1) return { why: "quantity" };
   if (typeof tx.appAccountToken !== "string" || tx.appAccountToken.toLowerCase() !== want.account) return { why: "account" };
   const revoked = tx.revocationDate === undefined || tx.revocationDate === null ? 0 : revocationRatio(tx);
-  return { ok: { store: "apple", order: tx.transactionId, product: want.productId, test, consumed: false, revoked, tagged: true } };
+  // price is in thousandths already
+  const price = Number.isSafeInteger(tx.price) && tx.price >= 0 && typeof tx.currency === "string" && /^[A-Z]{3}$/.test(tx.currency) ? { price: tx.price, currency: tx.currency } : null;
+  return { ok: { store: "apple", order: tx.transactionId, product: want.productId, test, consumed: false, revoked, revokedAt: revokedAt(tx), price, tagged: true } };
 }
 
 /** Notification v2 body -> refund / reverse / skip / bad. */
@@ -244,5 +253,5 @@ export function parseAppleNotice(body, want) {
   if (t.ok.bundleId !== want.bundleId || typeof t.ok.transactionId !== "string" || t.ok.transactionId === "") return { kind: "bad", why: "tx-shape" };
   const order = t.ok.transactionId;
   if (type === "REFUND_REVERSED") return { kind: "reverse", order, at };
-  return { kind: "refund", order, ratio: type === "REVOKE" ? RATIO_FULL : revocationRatio(t.ok), at };
+  return { kind: "refund", order, ratio: type === "REVOKE" ? RATIO_FULL : revocationRatio(t.ok), at, refundedAt: revokedAt(t.ok) };
 }

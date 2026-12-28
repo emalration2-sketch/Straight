@@ -1,13 +1,11 @@
-// Run by run.mjs inside the emulators: real functions, real rules, players writing over REST.
+// Run by all.mjs inside the emulators: real functions, real rules, players writing over REST.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { makeJws, unpackChain } from "./appleCert.mjs";
+import { call, del, FN, is, list, owner, PORTS, query, read, set, signIn, write, NAME, fields } from "./client.mjs";
 
-const PORTS = JSON.parse(process.env.PAY_PORTS), PROJECT = "demo-straight";
 const certs = unpackChain(JSON.parse(readFileSync(process.env.PAY_CHAIN, "utf8")));
-const FN = `http://127.0.0.1:${PORTS.functions}/${PROJECT}/us-central1`;
-const NAME = `projects/${PROJECT}/databases/(default)/documents`, DB = `http://127.0.0.1:${PORTS.firestore}/v1/${NAME}`;
 const DAY = 86400000;
 
 const purchases = new Map(), consumed = [];
@@ -18,54 +16,8 @@ const google = createServer((req, res) => {
   return purchases.has(token) ? send(200, purchases.get(token)) : send(404, {});
 }).listen(PORTS.google, "127.0.0.1");
 
-let failed = 0, passed = 0;
-const is = (got, want, what) => {
-  if (JSON.stringify(got) === JSON.stringify(want)) { passed++; return; }
-  failed++;
-  console.log(`FAIL ${what}: want ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
-};
-const enc = (v) => v === null ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v } : typeof v === "number" ? { integerValue: String(v) }
-  : typeof v === "string" ? { stringValue: v } : v instanceof Date ? { timestampValue: v.toISOString() }
-  : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : { mapValue: { fields: fields(v) } };
-const fields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)]));
-const dec = (v) => "integerValue" in v ? Number(v.integerValue) : "arrayValue" in v ? (v.arrayValue.values ?? []).map(dec)
-  : "mapValue" in v ? decAll(v.mapValue.fields) : Object.values(v)[0];
-const decAll = (f) => Object.fromEntries(Object.entries(f ?? {}).map(([k, v]) => [k, dec(v)]));
-const set = (path, data) => ({ update: { name: `${NAME}/${path}`, fields: fields(data) } });
-const del = (path) => ({ delete: `${NAME}/${path}` });
-const post = (url, token, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
-/** true if the rules let the write through; anything but allowed/refused is an error */
-async function write(user, ...writes) {
-  const r = await post(`${DB}:commit`, user.token, { writes });
-  if (r.status !== 200 && r.status !== 403) throw new Error(`commit ${r.status} ${await r.text()}`);
-  return r.status === 200;
-}
-async function read(user, path) {
-  const r = await fetch(`${DB}/${path}`, { headers: { Authorization: `Bearer ${user.token}` } });
-  return r.status === 200 ? decAll((await r.json()).fields) : r.status;
-}
-const list = async (user, path) => (await fetch(`${DB}/${path}`, { headers: { Authorization: `Bearer ${user.token}` } })).status;
-async function query(user, col, field, min) {
-  const r = await post(`${DB}:runQuery`, user.token, { structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: "GREATER_THAN_OR_EQUAL", value: enc(min) } } } });
-  return r.status === 200 ? (await r.json()).filter((x) => x.document).map((x) => x.document.name.split("/").pop()).sort() : r.status;
-}
-const owner = { token: "owner" };   // the emulator's rules bypass
 const wallet = (u) => read(owner, `wallets/${u.uid}`);
 
-async function signIn(sub) {
-  const id = JSON.stringify({ sub, email: `${sub}@example.com`, email_verified: true });
-  const r = await post(`http://127.0.0.1:${PORTS.auth}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=demo`, "",
-    { postBody: `id_token=${encodeURIComponent(id)}&providerId=google.com`, requestUri: "http://localhost", returnSecureToken: true });
-  const j = await r.json();
-  if (!j.idToken) throw new Error(`sign-in ${r.status} ${JSON.stringify(j.error)}`);
-  return { uid: j.localId, token: j.idToken };
-}
-async function call(user, name, data) {
-  const r = await fetch(`${FN}/${name}`, { method: "POST", headers: { "Content-Type": "application/json", ...(user ? { Authorization: `Bearer ${user.token}` } : {}) }, body: JSON.stringify({ data }) });
-  if (r.status === 404) throw new Error("the emulator did not load the functions (it sometimes fails to at start): run this again");
-  const j = await r.json();
-  return j.result ?? { error: j.error?.details?.reason ?? j.error?.status };
-}
 const tag = (uid) => createHash("sha256").update(`straight:${uid}`).digest("hex");
 const uuid = (h) => `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 const buyPlay = (u, coins, order) => {
@@ -74,7 +26,7 @@ const buyPlay = (u, coins, order) => {
 };
 const appleTx = (u, coins, order, over) => makeJws(certs, { transactionId: order, bundleId: "com.example.straight.ios", productId: `straight.coins_${coins}`, type: "Consumable", quantity: 1, environment: "Production", appAccountToken: uuid(tag(u.uid)), ...over });
 
-async function main() {
+export async function main() {
   const [ann, bob, dev] = await Promise.all(["ann", "bob", "dev"].map(signIn));
   is(await write(owner, set("devAccounts/dev@example.com", { role: "dev" })), true, "seed dev");
   const today = Math.floor((Date.now() + 9 * 3600000) / DAY);
@@ -102,16 +54,12 @@ async function main() {
   const { lots, ...noLots } = buy({ paid: 387 });
   is(await write(ann, set(`wallets/${ann.uid}`, noLots)), false, "lots can't be dropped");
   is(await write(ann, set(`wallets/${ann.uid}`, buy({ paid: 387 }))), true, "buying an item");
-  is(await write(ann, set(`wallets/${ann.uid}`, { ...buy({ paid: 387 }), missionDay: today, missionDone: [0], coins: 388 })), true, "mission coins leave paid alone");
-  is(await write(ann, set(`wallets/${ann.uid}`, { ...(await wallet(ann)), missionDone: [0, 1], coins: 389, paid: 389 })), false, "free coins can't become bought");
+  is(await write(ann, set(`wallets/${ann.uid}`, { ...buy({ paid: 387 }), missionDay: today, missionDone: [0], coins: 392 })), false, "mission coins come from the server only");
+  await write(owner, set(`wallets/${ann.uid}`, { ...(await wallet(ann)), coins: 392 }));   // 5 free ones
+  is(await write(ann, set(`wallets/${ann.uid}`, { ...(await wallet(ann)), paid: 392 })), false, "free coins can't become bought");
   is(await write(bob, set(`wallets/${bob.uid}`, { coins: 2, items: [], membershipUntil: 0, attendDay: today, streak: 1 })), true, "bob attends");
-  is(await write(bob, set(`wallets/${bob.uid}`, { coins: 3, items: [], membershipUntil: 0, attendDay: today, streak: 1, missionDay: today, missionDone: [2] })), true, "a wallet without paid keeps working");
-  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionDone: [2, 0], coins: 8 })), false, "missions: a daily one pays 1, not the old 5");
-  const week = Math.floor((today + 3) / 7), kstNow = new Date(Date.now() + 9 * 3600000), month = kstNow.getUTCFullYear() * 12 + kstNow.getUTCMonth() + 1;
-  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionWeek: week, missionWeekDone: [0], coins: 13 })), false, "missions: nor a weekly one 10");
-  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionWeek: week, missionWeekDone: [0], coins: 8 })), true, "missions: weekly pays 5");
-  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionMonth: month, missionMonthDone: [0], coins: 28 })), false, "missions: nor a monthly one 20");
-  is(await write(bob, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), missionMonth: month, missionMonthDone: [0], coins: 18 })), true, "missions: monthly pays 10");
+  is(await write(bob, set(`wallets/${bob.uid}`, { coins: 12, items: [], membershipUntil: 0, attendDay: today, streak: 1, claimed: ["first:game1"] })), true, "a wallet without paid keeps working");
+  await write(owner, set(`wallets/${bob.uid}`, { ...(await wallet(bob)), coins: 7 }));
   const w2 = await wallet(ann);
   is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100 })), false, "recall must lower paid too");
   is(await write(dev, set(`wallets/${ann.uid}`, { ...w2, coins: 100, paid: 100 })), true, "recall");
@@ -169,7 +117,7 @@ async function main() {
   is(await write(ann, set(`users/${ann.uid}/mail/LATE`, { reward: "coins:50", at: t(0) })), false, "too late to claim");
 
   // ---- every kind of move on a wallet that has all its fields: the rules must not run out of room ----
-  const cat = await signIn("cat"), DAY30 = 30 * DAY;
+  const cat = await signIn("cat"), DAY30 = 30 * DAY, week = Math.floor((today + 3) / 7), month = "2026-12";
   const full = { coins: 600, paid: 0, lots: [], items: ["border:bolt", "theme:nacre"], membershipUntil: 0, attendDay: today - 1, streak: 3, lastBuy: "border:bolt",
     missionDay: today, missionDone: [0], missionWeek: week, missionWeekDone: [0], missionMonth: month, missionMonthDone: [0], claimed: ["first:game1"] };
   await write(owner, set(`wallets/${cat.uid}`, full));
@@ -186,10 +134,10 @@ async function main() {
   is(await move({ coins: 605 + 2, attendDay: today, streak: 5 }), false, "attendance: the streak grows by one");
   is(await move({ coins: 605 + 2, attendDay: today, streak: 4 }), true, "attendance");
   is(await move({ coins: 607 + 20, claimed: ["first:game1", "first:win10"] }), true, "first step");
-  is(await move({ coins: 627 + 1, missionDone: [0, 1] }), true, "daily mission");
-  is(await move({ coins: 628 + 5, missionWeekDone: [0, 2] }), true, "weekly mission");
-  is(await move({ coins: 633 - 220, items: ["border:bolt", "theme:nacre", "pattern:tiger"], lastBuy: "pattern:tiger" }), true, "buying");
-  is(await move({ coins: 413 - 330, membershipUntil: (await wallet(cat)).membershipUntil + DAY30 }), true, "membership for coins");
+  is(await move({ coins: 627 + 1, missionDone: [0, 1] }), false, "daily mission: only the server pays it");
+  is(await move({ coins: 627 + 5, missionWeekDone: [0, 2] }), false, "weekly mission: only the server pays it");
+  is(await move({ coins: 627 - 220, items: ["border:bolt", "theme:nacre", "pattern:tiger"], lastBuy: "pattern:tiger" }), true, "buying");
+  is(await move({ coins: 407 - 330, membershipUntil: (await wallet(cat)).membershipUntil + DAY30 }), true, "membership for coins");
   // sets and items of the month, still on the full wallet
   await write(owner, set(`wallets/${cat.uid}`, { ...(await wallet(cat)), coins: 3000 }));
   let have = (await wallet(cat)).items, left = 3000;
@@ -212,7 +160,8 @@ async function main() {
   const claim = async (key, coins) => { const w = await wallet(cat); return move({ coins: w.coins + coins, claimed: [...w.claimed, key] }); };
   is([await claim("book:PINK", 5), await claim("book:all", 20), await claim("tower:5", 3), await claim("tower:10", 5), await claim("tower:20", 10), await claim("adv:6", 5)], Array(6).fill(true), "rewards of the plays");
   is([await claim("book:PINK", 5), await claim("book:BLUE", 6), await claim("tower:15", 5), await claim("adv:7", 5)], Array(4).fill(false), "not twice, not more, not for other keys");
-  is([await claim(`puzzle:${month + 1}`, 5), await claim(`puzzle:${month}`, 6), await claim(`puzzle:${month}`, 5), await claim(`puzzle:${month}`, 5)], [false, false, true, false], "the puzzles of this month, once");
+  const k = new Date(Date.now() + 9 * 3600000), pm = k.getUTCFullYear() * 12 + k.getUTCMonth() + 1;
+  is([await claim(`puzzle:${pm + 1}`, 5), await claim(`puzzle:${pm}`, 6), await claim(`puzzle:${pm}`, 5), await claim(`puzzle:${pm}`, 5)], [false, false, true, false], "the puzzles of this month, once");
   is(await move({ coins: 9000 }), false, "coins out of nowhere");
   is(await move({ lastBuy: "mail:NOPE" }), false, "nor a stamp alone");
 
@@ -244,8 +193,5 @@ async function main() {
   // ---- account deletion takes letters, receipts and the wallet ----
   is(await write(ann, del(`users/${ann.uid}/letters/L1`), del(`users/${ann.uid}/mail/L1`), del(`wallets/${ann.uid}`), del(`users/${ann.uid}`)), true, "deleting everything");
   is(await call(ann, "storePurchase", { store: "apple", productId: "straight.coins_110", token: appleTx(ann, 110, "2000") }), { error: "store_used" }, "a refunded receipt stays used");
+  google.close();
 }
-try { await main(); } catch (e) { failed++; console.log("FAIL", e); }
-google.close();
-console.log(`${passed} ok, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;

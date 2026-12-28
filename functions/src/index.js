@@ -1,15 +1,25 @@
-// Cloud Functions: coin packs bought in the app stores. Off until PAY_STORE=on (see deps.js).
+// Cloud Functions: judging finished games, paying missions, nicknames, and coin packs bought in the app
+// stores (off until PAY_STORE=on, see deps.js).
 // us-central1: next to the Firestore database (nam5).
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onRequest } from "firebase-functions/v2/https";
 import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { deps } from "./deps.js";
+import { gameFinishCall, gameStartCall } from "./judge.js";
+import { missionClaimCall } from "./missions.js";
+import { nickChangeCall, nickSanctionCall } from "./nick.js";
 import { storeCheckCall, storePurchaseCall } from "./purchase.js";
 import { appleNotifyRun, playNotifyRun, voidPollRun } from "./refund.js";
 import { callable, logError } from "./wrap.js";
 
 setGlobalOptions({ region: "us-central1", maxInstances: 10 });
+
+export const gameStart = callable(gameStartCall);
+export const gameFinish = callable(gameFinishCall);
+export const missionClaim = callable(missionClaimCall);
+export const nickChange = callable(nickChangeCall);
+export const nickSanction = callable(nickSanctionCall);
 
 export const storeCheck = callable(storeCheckCall);
 export const storePurchase = callable(storePurchaseCall);

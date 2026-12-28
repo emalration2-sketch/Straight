@@ -7,6 +7,12 @@ const write = (d) => (typeof d.expireAt === "number" ? { ...d, expireAt: Timesta
 
 export function firestoreStore(db) {
   return {
+    /** One document, outside a transaction. */
+    read: async (path) => {
+      const s = await db.doc(path).get();
+      return s.exists ? read(s.data()) : null;
+    },
+    find: async (col, field, value) => (await db.collection(col).where(field, "==", value).limit(1).get()).docs.map((d) => read(d.data())),
     /** Reads first, then writes. */
     tx: (fn) => db.runTransaction((tr) => fn({
       get: async (path) => {
@@ -14,6 +20,7 @@ export function firestoreStore(db) {
         return s.exists ? read(s.data()) : null;
       },
       set: (path, data) => { tr.set(db.doc(path), write(data)); },
+      del: (path) => { tr.delete(db.doc(path)); },
     })),
     /** Documents with field >= min, in order; `after` = the previous page's last { value, id }. */
     list: async (col, q) => {

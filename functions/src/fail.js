@@ -1,7 +1,14 @@
 // Failures the functions report. wrap.js turns them into HttpsError(code, message, { reason }).
 const CODE = {
   login: "unauthenticated", pay_off: "failed-precondition", store_fail: "failed-precondition",
-  store_used: "failed-precondition", store_pending: "failed-precondition", input: "invalid-argument", internal: "internal",
+  store_used: "failed-precondition", store_pending: "failed-precondition",
+  // games: played on another version · not in the lobby (any more) · unknown or replaced · not a real
+  // game · still going · today's challenge is used up · banned; missions: not finished yet ·
+  // nicknames: someone has it, not enough coins, not the player's name any more · operators only
+  old_app: "failed-precondition", not_ready: "failed-precondition", no_game: "failed-precondition", bad_game: "failed-precondition",
+  not_over: "failed-precondition", played: "failed-precondition", banned: "failed-precondition", not_done: "failed-precondition",
+  taken: "failed-precondition", coins: "failed-precondition", renamed: "failed-precondition", operator: "permission-denied",
+  input: "invalid-argument", internal: "internal",
 };
 export class CallFail extends Error {
   constructor(code, reason, message) {

@@ -16,7 +16,7 @@
 | `functions/` | 결제 서버. 시험: `cd functions && npm test` |
 | `tools/pay-test/` | 진짜 규칙 + 진짜 함수 + 가짜 스토어로 처음부터 끝까지. `node tools/pay-test/run.mjs`(약 25초, 자바 필요) |
 | `index.html` | `startCoinStore` · `openPlayStore` · `openAppStore` · `openChargeModal` |
-| `firestore.rules` | 플레이어는 `paid`를 늘리거나 `lots`를 쓸 수 없음. `storeTx` · `shortages`는 서버만 |
+| `firestore.rules` | 플레이어는 `paid`를 늘리거나 `lots`를 쓸 수 없음. `storeTx` · `shortages`는 서버만. 금액 · 통화 · 환불 시각도 적음(`docs/2026-12-26-server-judge.md`) |
 
 ## 상품 6종 (두 스토어 모두 소모성, 번호가 코드와 똑같아야 함)
 

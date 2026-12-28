@@ -1,5 +1,7 @@
 // What the function bodies need, made once per instance on the first call.
+import { randomInt, randomUUID } from "node:crypto";
 import { getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { metadataToken, PLAY_API } from "./billing.js";
 import { fail } from "./fail.js";
@@ -38,7 +40,9 @@ export function deps() {
   const fetchFn = (url, init) => fetch(url, init);
   made = {
     store: firestoreStore(getFirestore()), now: () => Date.now(), env: process.env,
-    fetch: fetchFn, playToken: metadataToken(fetchFn), playApi: PLAY_API, ...extra,
+    fetch: fetchFn, playToken: metadataToken(fetchFn), playApi: PLAY_API,
+    newId: randomUUID, dice: (n) => randomInt(n), cache: new Map(),
+    emailOf: async (uid) => { const u = await getAuth().getUser(uid); return u.emailVerified ? u.email : null; }, ...extra,
   };
   return made;
 }

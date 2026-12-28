@@ -1,8 +1,9 @@
 rules_version = '2';
 
 // Signed-in players (Google) own users/{uid}. Entitlements and devAccounts are written
-// only from the console. balanceLogs are anonymous append-only game summaries that only
-// the developer role can read.
+// only from the console. What a game is worth — levels, season LP, challenge scores, the record and
+// mission progress — is written only by the server (functions/src/judge.js). balanceLogs are
+// anonymous append-only game summaries that only the developer role can read.
 // Deploy: Firebase console > Firestore Database > Rules > paste > Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -27,9 +28,9 @@ service cloud.firestore {
         && shortStr(request.resource.data.avatar, 32);
     }
     // users/{uid}: only the fields the game writes. The shown nickname (progress.straightNickname)
-    // can only become a name this account holds in nicknames/ — names are bought or claimed
-    // there, so editing the document can't skip the paid nickname change or take another's name.
-    function userKeys(){ return ['progress','updatedAt','createdAt','consent','record']; }
+    // can only become a name this account holds in nicknames/, so editing the document can't skip
+    // the paid nickname change or take another's name.
+    function userKeys(){ return ['progress','updatedAt','createdAt','consent']; }
     function nickOf(d){ return d.get('progress', {}).get('straightNickname', ''); }
     // Same key as nickKey() in index.html: lower case, all whitespace removed.
     function nickKeyOf(n){ return n.lower().replace('[\\s\\x{0B}\\p{Z}\\x{FEFF}]', ''); }
@@ -39,7 +40,7 @@ service cloud.firestore {
     }
     function userFieldsOk(n){
       return n.get('progress', {}) is map && n.get('progress', {}).size() <= 30
-        && n.get('consent', {}) is map && n.get('record', {}) is map;
+        && n.get('consent', {}) is map;
     }
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || devRole());
@@ -64,19 +65,35 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(a)/blocks/$(b))
         || exists(/databases/$(database)/documents/users/$(b)/blocks/$(a));
     }
-    // Nicknames are unique: the first account to claim one keeps it for good.
+    // Nicknames are unique. A new account claims its first name here; after that only the server
+    // changes it (functions/src/nick.js). uid "": a name nobody can use.
     match /nicknames/{key} {
+      function firstName(uid){
+        let user = /databases/$(database)/documents/users/$(uid);
+        return (!exists(user) || nickOf(get(user).data) == '')
+          ? !exists(/databases/$(database)/documents/wallets/$(uid))
+          : nickKeyOf(nickOf(get(user).data)) == key;   // from before names were unique
+      }
       allow get: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','nick','at','history'])
-        && (!('history' in request.resource.data) || (request.resource.data.history is list && request.resource.data.history.size() <= 10))
+        && request.resource.data.keys().hasOnly(['uid','nick','at'])
         && request.resource.data.nick is string && request.resource.data.nick.size() <= 32
         // no characters nobody can see (as in cleanNick): they would make a second "same" name
         && !request.resource.data.nick.matches('(?s).*[\\p{Cc}\\p{Cf}\\x{034F}\\x{115F}\\x{1160}\\x{2800}\\x{3164}\\x{FE00}-\\x{FE0F}\\x{FFA0}].*')
-        && key.size() >= 1 && key.size() <= 32;
-      // The owner can release their old name when changing it.
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        && key.size() >= 1 && key.size() <= 32 && firstName(request.auth.uid);
+      // Goes only with the account (or a new first name could be had by deleting this one).
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && !existsAfter(/databases/$(database)/documents/wallets/$(request.auth.uid))
+        && !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
       allow list, update: if false;
+    }
+    // Sanctions for a nickname: the player reads their own and marks the notice as read.
+    match /nickRecords/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || devRole());
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+        && request.resource.data.seen == resource.data.count;
+      allow list, create, delete: if false;
     }
     match /entitlements/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -97,87 +114,49 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Daily challenge: one score doc per player per day. Starting writes a "failed"
-    // placeholder; finishing may fill in the turn count once.
-    // day must be today in KST by the server clock (10 minutes of slack either way for a
-    // client clock near midnight), so results can't be filed under other dates.
-    function isKstDay(day, t){
-      return int(day.split('-')[0]) == t.year() && int(day.split('-')[1]) == t.month() && int(day.split('-')[2]) == t.day();
-    }
-    function isKstToday(day){
-      return isKstDay(day, request.time + duration.value(9, 'h'))
-        || isKstDay(day, request.time + duration.value(9, 'h') - duration.value(10, 'm'))
-        || isKstDay(day, request.time + duration.value(9, 'h') + duration.value(10, 'm'));
-    }
-    match /daily/{day}/scores/{uid} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.auth.uid == uid && notBanned()
-        && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && isKstToday(day)
-        && request.resource.data.keys().hasOnly(['name','avatar','failed','at'])
-        && shortStr(request.resource.data.name, 32) && shortStr(request.resource.data.avatar, 32)
-        && request.resource.data.failed == true;
-      allow update: if signedIn() && request.auth.uid == uid
-        && resource.data.failed == true
-        && request.resource.data.keys().hasOnly(['name','avatar','failed','at','turns','ms'])
-        && request.resource.data.failed == false
-        && request.resource.data.turns is int
-        // A straight takes 5 banked cards and a turn banks at most one; a turn takes time.
-        && request.resource.data.turns >= 5 && request.resource.data.turns <= 200
-        && request.resource.data.ms is int
-        && request.resource.data.ms >= request.resource.data.turns * 300 && request.resource.data.ms <= 86400000
-        && request.resource.data.at == resource.data.at
-        && request.resource.data.ms <= request.time.toMillis() - resource.data.at.toMillis() + 5000;
-      allow update: if isOwner(uid) && isAnonymize();
-      allow delete: if false;
-    }
-    // A season write must carry a finished daily result (lastDay) from that month, once per
-    // day, and its best can only become that day's turns/time when it is actually better.
     function notBanned(){
       return !exists(/databases/$(database)/documents/bans/$(request.auth.uid))
         || get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.until < request.time;
     }
-    function dailyResult(day, uid){
-      return get(/databases/$(database)/documents/daily/$(day)/scores/$(uid)).data;
-    }
-    function fillsMissingTime(uid){
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bestMs','updatedAt'])
-        && resource.data.get('bestMs', 0) == 0
-        && dailyResult(resource.data.lastDay, uid).turns == resource.data.bestTurns
-        && request.resource.data.bestMs == dailyResult(resource.data.lastDay, uid).get('ms', 0);
-    }
-    function nextDayResult(season, uid){
-      let n = request.resource.data;
-      let old = resource.data;
-      let r = dailyResult(n.lastDay, uid);
-      return n.lastDay is string
-        && n.lastDay.matches('^' + season + '-[0-9]{2}$')
-        && n.lastDay > old.get('lastDay', '')
-        && n.days == old.get('days', 0) + 1
-        && r.failed == false
-        && ((n.bestTurns == old.get('bestTurns', -1) && n.bestMs == old.get('bestMs', 0))
-          || (n.bestTurns == r.turns && n.bestMs == r.get('ms', 0)
-              && (n.bestTurns < old.get('bestTurns', 200)
-                || (n.bestTurns == old.get('bestTurns', 200)
-                  && (old.get('bestMs', 0) == 0 || n.bestMs < old.get('bestMs', 0))))));
+    // Daily challenge scores and each season's best. Players can only take their name off
+    // (account deletion): the score stays, so a day can't be played twice.
+    match /daily/{day}/scores/{uid} {
+      allow read: if signedIn();
+      allow update: if isOwner(uid) && isAnonymize();
+      allow create, delete: if false;
     }
     match /seasons/{season}/players/{uid} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.auth.uid == uid
-        && season.matches('^[0-9]{4}-[0-9]{2}$')
-        && request.resource.data.keys().hasOnly(['name','avatar','bestTurns','bestMs','days','lastDay','updatedAt'])
-        && request.resource.data.lastDay is string
-        && request.resource.data.lastDay.matches('^' + season + '-[0-9]{2}$')
-        && dailyResult(request.resource.data.lastDay, uid).failed == false
-        && request.resource.data.bestTurns == dailyResult(request.resource.data.lastDay, uid).turns
-        && request.resource.data.bestMs == dailyResult(request.resource.data.lastDay, uid).get('ms', 0)
-        && request.resource.data.days == 1;
-      // A next-day result, or (once) filling in the time a record made before times existed lacked.
-      allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','avatar','bestTurns','bestMs','days','lastDay','updatedAt'])
-        && (fillsMissingTime(uid) || nextDayResult(season, uid));
       allow update: if isOwner(uid) && isAnonymize();
-      allow delete: if false;
+      allow create, delete: if false;
+    }
+    // Games judged by the server. An online game's players write down their moves one after another;
+    // nothing written can be changed, and the server decides which moves were allowed.
+    //   { n: number in the log, s: seat, a: action, w: how long the turn had been running, only when
+    //     calling somebody else's time }
+    // turnAt: when the current turn began, by the server clock (b, r and f don't end the turn).
+    match /games/{id} {
+      function nextMove(n, o){
+        let e = n.log[o.log.size()];
+        return n.diff(o).affectedKeys().hasOnly(['log','turnAt'])
+          && n.log.size() == o.log.size() + 1 && n.log.size() <= 600
+          && (o.log.size() == 0 || n.log[0:o.log.size()] == o.log)
+          && e.keys().hasOnly(['n','s','a','w']) && e.n == o.log.size()
+          && e.a is string && e.a.matches('^([cm][0-9]{1,3}-[0-9]{1,3}|[jb][0-9]{1,3}|x[0-9]{0,3}|[dtrfvi])$')
+          && (e.a == 'i' || o.uids[e.s] == request.auth.uid ? !('w' in e)
+            : e.a == 't' && e.w is int && request.time.toMillis() - o.turnAt.toMillis() >= e.w)
+          && n.turnAt == (e.a.matches('^[bfmrvx].*') ? o.turnAt : request.time);
+      }
+      allow get: if signedIn() && resource.data.kind == 'online' && request.auth.uid in resource.data.uids;
+      allow update: if signedIn() && resource.data.kind == 'online' && request.auth.uid in resource.data.uids
+        && resource.data.done == null && nextMove(request.resource.data, resource.data);
+      allow delete: if signedIn() && id in ['s_' + request.auth.uid, 'd_' + request.auth.uid];
+    }
+    // The record and mission progress.
+    match /stats/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || devRole());
+      allow delete: if isOwner(uid);
+      allow create, update: if false;
     }
 
     // Coin wallet. One action per write, each recomputed here: attendance (KST day from the
@@ -245,13 +224,6 @@ service cloud.firestore {
             && n.membershipUntil >= request.time.toMillis() + 2592000000 - 600000
             && n.membershipUntil <= request.time.toMillis() + 2592000000 + 600000));
     }
-    // 닉네임 변경: 490 coins, stamped with a fresh lastBuy ("nick:<time>").
-    function isNickChange(n, o){
-      return sameExcept(n, o, ['coins','lastBuy'])
-        && n.lastBuy is string && n.lastBuy.matches('^nick:[0-9]+$')
-        && n.lastBuy != o.get('lastBuy', '')
-        && n.coins == o.coins - 490;
-    }
     // Event coins: claimed once together with users/{uid}/mail/{cid}, exactly the event's amount.
     function isMailCoins(n, o, uid){
       return sameExcept(n, o, ['coins','lastBuy'])
@@ -273,24 +245,8 @@ service cloud.firestore {
             && n.membershipUntil >= request.time.toMillis() + 2592000000 - 600000
             && n.membershipUntil <= request.time.toMillis() + 2592000000 + 600000));
     }
-    // 미션: one of a period's three (index 0-2) once per period, at the period's fixed amount.
-    // 일일 (KST day) 1, 주간 (week from Monday) 5, 월간 (KST month) 10 — as in index.html.
-    function kstWeek(){ return math.floor((kstToday() + 3) / 7); }
+    // Mission coins come from the server (functions/src/missions.js).
     function kstMonth(){ let t = request.time + duration.value(9, 'h'); return t.year() * 12 + t.month(); }
-    function periodClaim(n, o, keyF, doneF, cur, coins){
-      let prev = o.get(keyF, 0) == cur ? o.get(doneF, []) : [];
-      return sameExcept(n, o, ['coins', keyF, doneF])
-        && n.get(keyF, -1) == cur
-        && n.get(doneF, null) is list && n[doneF].size() == prev.size() + 1
-        && n[doneF].hasAll(prev) && n[doneF].hasOnly([0, 1, 2])
-        && n[doneF].toSet().size() == n[doneF].size()
-        && n.coins == o.coins + coins;
-    }
-    function isMission(n, o){
-      return periodClaim(n, o, 'missionDay', 'missionDone', kstToday(), 1)
-        || periodClaim(n, o, 'missionWeek', 'missionWeekDone', kstWeek(), 5)
-        || periodClaim(n, o, 'missionMonth', 'missionMonthDone', kstMonth(), 10);
-    }
     // 첫걸음 보상 and what the plays give (도감, 탑, 모험): each key once, at its fixed amount
     // (FIRST_STEPS and PLAY_COINS in index.html). 오늘의 퍼즐: this month's key, 5 coins.
     function firstStepRewards(){
@@ -352,10 +308,8 @@ service cloud.firestore {
           || isBuy(request.resource.data, resource.data)
           || isBuySet(request.resource.data, resource.data)
           || isMembership(request.resource.data, resource.data)
-          || isNickChange(request.resource.data, resource.data)
           || isMailCoins(request.resource.data, resource.data, uid)
           || isMailMembership(request.resource.data, resource.data, uid)
-          || isMission(request.resource.data, resource.data)
           || isFirstStep(request.resource.data, resource.data)))
         || isSeasonPrize(request.resource.data, resource.data, uid)
         || isRecall(request.resource.data, resource.data));
@@ -504,24 +458,16 @@ service cloud.firestore {
       allow read, delete: if devRole();
       allow update: if false;
     }
-    // 레벨: lifetime LP, only ever growing.
+    // 레벨: lifetime LP. 시즌 LP (past Lv.10): public — the top 50 are Ace, the top 10 PRISM.
     match /levels/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || devRole());
-      allow create, update: if signedIn() && request.auth.uid == uid && notBanned()
-        && request.resource.data.keys().hasOnly(['lp','at'])
-        && request.resource.data.lp is int && request.resource.data.lp >= 0 && request.resource.data.lp <= 1000000
-        && (request.method == 'create' || request.resource.data.lp >= resource.data.lp);
       allow delete: if isOwner(uid);
+      allow create, update: if false;
     }
-    // 시즌 LP (past Lv.10): one doc per player per season, public — the top 50 are Ace, top 10 PRISM.
     match /ranks/{season}/players/{uid} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && request.auth.uid == uid && notBanned()
-        && season.matches('^[0-9]{4}-[0-9]{2}$')
-        && request.resource.data.keys().hasOnly(['rp','name','avatar','at'])
-        && request.resource.data.rp is int && request.resource.data.rp >= 0 && request.resource.data.rp <= 100000
-        && shortStr(request.resource.data.name, 32) && shortStr(request.resource.data.avatar, 32);
       allow delete: if isOwner(uid);
+      allow create, update: if false;
     }
     // 친구 대회 rooms hold the bracket of up to eight; each match has a room of its own.
     function seatsOf(room){ return room.get('mode', '') == 'cup' ? 8 : 4; }
@@ -533,7 +479,7 @@ service cloud.firestore {
       // add themselves (joining). Rooms from before uids existed stay open as before.
       // A banned account can't open or join one; a game it is already in goes on.
       allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{5}$') && notBanned()
-        && request.resource.data.phase == 'lobby'
+        && request.resource.data.phase == 'lobby' && !('gid' in request.resource.data)
         && request.resource.data.players is list
         && request.resource.data.players.size() <= seatsOf(request.resource.data)
         && (!('uids' in request.resource.data) || request.resource.data.uids == [request.auth.uid]);
@@ -541,6 +487,9 @@ service cloud.firestore {
         && request.resource.data.players is list
         && request.resource.data.players.size() <= seatsOf(resource.data)
         && request.resource.data.phase in ['lobby', 'playing']
+        // gid: the judged game (games/{gid}), set by the server and dropped with the next lobby.
+        && (request.resource.data.get('gid', null) == resource.data.get('gid', null)
+          || (request.resource.data.phase == 'lobby' && request.resource.data.get('gid', null) == null))
         // A write of the whole board (new revId) must carry the next number: a late one is refused.
         && (request.resource.data.get('revId', '') == resource.data.get('revId', '')
           || request.resource.data.get('rev', 0) == resource.data.get('rev', 0) + 1)

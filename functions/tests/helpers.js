@@ -1,4 +1,5 @@
 // Unit-test rig: in-memory database, fake Google, test Apple chain. Nothing real is contacted.
+import { aiMove, currentSeat, newGame, play } from "../src/engine.js";
 import { appleAccountToken, playAccountTag, txKey } from "../src/billing.js";
 import { shortagePath, txPath, walletPath } from "../src/docs.js";
 import { CallFail } from "../src/fail.js";
@@ -17,15 +18,17 @@ export function memoryStore() {
   let line = Promise.resolve();
   const peek = (p) => (docs.has(p) ? JSON.parse(docs.get(p)) : null);
   return {
-    docs, peek, put: (p, d) => { docs.set(p, JSON.stringify(d)); },
+    docs, peek, put: (p, d) => { docs.set(p, JSON.stringify(d)); }, read: async (p) => peek(p),
+    find: async (col, field, value) => [...docs.keys()].filter((p) => p.startsWith(col + "/")).map(peek).filter((d) => d[field] === value).slice(0, 1),
     tx(fn) {
       const run = line.then(async () => {
         const writes = new Map();
         const out = await fn({
           get: async (p) => { if (writes.size) throw new Error("read after write"); return peek(p); },
           set: (p, d) => { writes.set(p, JSON.stringify(d)); },
+          del: (p) => { writes.set(p, null); },
         });
-        for (const [p, t] of writes) docs.set(p, t);
+        for (const [p, t] of writes) { if (t === null) docs.delete(p); else docs.set(p, t); }
         return out;
       });
       line = run.catch(() => undefined);
@@ -60,10 +63,11 @@ export function fakeGoogle() {
 }
 export function rig(env = ENV) {
   const store = memoryStore(), google = fakeGoogle();
-  let now = T0;
+  let now = T0, ids = 0;
+  const newId = () => `00000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`;
   return {
     store, google, tick: (ms) => { now += ms; }, now: () => now,
-    deps: { store, now: () => now, env, fetch: google.fetch, playToken: async () => "tok", playApi: "http://fake.invalid/v3", appleRoot: chain.rootSha256 },
+    deps: { store, now: () => now, env, newId, dice: () => ++ids, cache: new Map(), emailOf: async (uid) => `${uid}@example.com`, fetch: google.fetch, playToken: async () => "tok", playApi: "http://fake.invalid/v3", appleRoot: chain.rootSha256 },
     wallet: (uid) => store.peek(walletPath(uid)),
     /** What a client purchase does under the rules: coins down, paid = min(paid, coins). */
     spend: (uid, n) => { const w = store.peek(walletPath(uid)); w.coins -= n; w.paid = Math.min(w.paid ?? 0, w.coins); store.put(walletPath(uid), w); },
@@ -90,6 +94,19 @@ export const buyApple = (r, uid, coins, order, over) => storePurchaseCall(r.deps
 export function notice(type, order, at, txOver = {}, dataOver = {}) {
   const tx = appleTx("u1", 110, order, type === "REFUND_REVERSED" ? txOver : { revocationDate: at, ...txOver });
   return { signedPayload: jws({ notificationType: type, signedDate: at, data: { bundleId: BUNDLE, environment: "Production", signedTransactionInfo: jws(tx), ...dataOver } }) };
+}
+const textOf = (m) => (m.type === "capture" ? `c${m.hand}-${m.floor}` : m.type === "bomb" ? `b${m.id}` : m.type === "joker" ? `j${m.id}` : m.type === "ability" ? `x${m.id ?? ""}` : "d");
+/** What a sensible player would do now, as the page writes it down. */
+export const goodMove = (g) => textOf(aiMove(g, currentSeat(g)));
+/** The moves of seat 0 through a whole solo game. */
+export function playThrough(setup) {
+  const g = newGame(setup), moves = [];
+  while (!g.gameOver) {
+    const seat = currentSeat(g);
+    if (!g.players[seat].isAI) moves.push(goodMove(g));
+    if (!play(g, seat, g.players[seat].isAI ? "i" : moves.at(-1), { online: g.players[seat].isAI })) throw new Error("illegal");
+  }
+  return { g, moves };
 }
 export async function reason(p) {
   try { await p; } catch (e) {

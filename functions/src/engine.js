@@ -4,7 +4,7 @@
 // always give the same game.
 //
 // Bump ENGINE_V (and the ?v= in index.html) when a change here would replay a game differently.
-export const ENGINE_V = 2;
+export const ENGINE_V = 3;
 export const ALL_COLORS = ["PINK", "BLUE", "YELLOW", "GREEN"];
 // Ranks are 2..10 and A, which counts as 11 (the highest card).
 export const ACE = 11;

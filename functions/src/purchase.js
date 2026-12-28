@@ -1,21 +1,14 @@
 // Callables the app uses: storeCheck (may I open the payment sheet?) and storePurchase (receipt -> coins).
 import { grant, RATIO_FULL, refund } from "./coins.js";
 import {
-  appleAccountToken, checkAppleTx, consumePlayPurchase, fetchPlayPurchase, isPlayToken, isRecord, playAccountTag, RECEIPT_MAX, txKey, verifyAppleJws,
+  appleAccountToken, checkAppleTx, consumePlayPurchase, fetchPlayPurchase, isPlayToken, playAccountTag, RECEIPT_MAX, txKey, verifyAppleJws,
 } from "./billing.js";
 import { playApi, setting, storeOn } from "./deps.js";
+import { needUid, readData } from "./input.js";
+import { notePrice } from "./refund.js";
 import { newTx, shortagePath, shortDoc, txPath, walletPath } from "./docs.js";
 import { fail } from "./fail.js";
 import { packCoins } from "./packs.js";
-
-function needUid(call) {
-  if (!call.uid || !call.provider || call.provider === "anonymous") throw fail("login");
-  return call.uid;
-}
-function readData(data, keys) {
-  if (!isRecord(data) || Object.keys(data).length !== keys.length || !keys.every((k) => Object.hasOwn(data, k))) throw fail("input");
-  return data;
-}
 
 export async function storeCheckCall(deps, call) {
   needUid(call);
@@ -70,7 +63,7 @@ export async function storePurchaseCall(deps, call) {
     let doc = {
       ...(seen ?? newTx(buy.store, buy.order, "granted", now)),
       state: "granted", uid, product: buy.product, at: now, test: buy.test,
-      given, refunded: 0, target: 0, clawed: 0, short: 0,
+      given, refunded: 0, refundedAt: ratio > 0 ? (seen?.refundedAt || buy.revokedAt || now) : 0, target: 0, clawed: 0, short: 0, ...buy.price,
     };
     let next = grant(wallet, key, given, now);
     const cut = ratio > 0 ? refund(next, key, doc, ratio) : null;
@@ -83,6 +76,9 @@ export async function storePurchaseCall(deps, call) {
     t.set(txPath(key), doc);
     return { wallet: next, coins: given, replay: false };
   });
-  if (buy.store === "play" && !buy.consumed) await consumePlayPurchase(await playApi(deps), inp.productId, inp.token);
+  if (buy.store === "play" && !buy.consumed) {
+    const api = await playApi(deps);
+    await Promise.all([consumePlayPurchase(api, inp.productId, inp.token), notePrice(deps, api, buy.order)]);
+  }
   return out;
 }

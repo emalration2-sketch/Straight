@@ -117,6 +117,32 @@ test("Play notices", async () => {
   assert.equal(await playNotifyRun(r.deps, rtdn("A"), T0), "clawed");
   assert.equal(r.wallet("u1").coins, 0);
 });
+test("orders keep what was paid and when it was refunded", async () => {
+  const r = rig(), at = (d) => new Date(T0 + d * DAY).toISOString(), krw = (units) => ({ currencyCode: "KRW", units });
+  const facts = (o, s = "play") => { const t = r.tx(s, o); return [t.price, t.currency, t.refundedAt]; };
+  r.google.orders.set("A", { state: "PROCESSED", total: krw("1100") });
+  await buyPlay(r, "u1", 110, "A");
+  await buyPlay(r, "u1", 110, "B");   // Google knows nothing about it yet
+  assert.deepEqual([facts("A"), facts("B")], [[1100000, "KRW", 0], [null, null, 0]]);
+  r.google.orders.set("A", { state: "PARTIALLY_REFUNDED", total: krw("1100"), orderHistory: { partialRefundEvents: [{ state: "PROCESSED_SUCCESSFULLY", processTime: at(2), refundDetails: { total: krw("550") } }] } });
+  r.google.orders.set("B", { state: "PROCESSED", total: { currencyCode: "USD", units: "0", nanos: 990000000 } });
+  r.tick(3 * DAY);
+  await voidPollRun(r.deps);
+  assert.deepEqual([facts("A"), facts("B")], [[1100000, "KRW", T0 + 2 * DAY], [990, "USD", 0]], "the daily check fills in the rest");
+  r.google.orders.set("B", { state: "REFUNDED", total: krw("1"), orderHistory: { refundEvent: { eventTime: at(3) } } });
+  await voidPollRun(r.deps);
+  assert.deepEqual(facts("B"), [990, "USD", T0 + 3 * DAY]);
+  await playNotifyRun(r.deps, rtdn("A"), T0 + 3 * DAY);
+  assert.equal(facts("A")[2], T0 + 3 * DAY, "the rest was refunded later");
+
+  await buyApple(r, "u2", 110, "9", { price: 1100000, currency: "KRW" });
+  await buyApple(r, "u2", 110, "8", { price: "free", currency: "KRW" });
+  assert.deepEqual([facts("9", "apple"), facts("8", "apple")], [[1100000, "KRW", 0], [null, null, 0]]);
+  await appleNotifyRun(r.deps, notice("REFUND", "9", T0 + 3 * DAY, { revocationDate: T0 + DAY }));
+  assert.equal(facts("9", "apple")[2], T0 + DAY);
+  await appleNotifyRun(r.deps, notice("REFUND_REVERSED", "9", T0 + 4 * DAY));
+  assert.deepEqual(facts("9", "apple"), [1100000, "KRW", 0], "the refund was taken back");
+});
 test("daily check: voided list, partial refunds, and one failure doesn't stop the rest", async () => {
   const r = rig();
   await buyPlay(r, "u1", 110, "A");

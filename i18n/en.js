@@ -1374,3 +1374,35 @@ text: {
 }
 });
 })();
+// The words of the server judge (levels, missions and nicknames checked by the server)
+I18N.add({ names:{}, text:{
+  "지난 판 결과를 저장했어요 · +{0} LP": "Your last game was saved · +{0} LP",
+  "새 버전이 나왔어요. 화면을 새로고침해 주세요.": "A new version is out. Please refresh the page.",
+  "연결하지 못했어요. 잠시 후 다시 시도해 주세요.": "Couldn't connect. Please try again in a moment.",
+  "서버에 연결하지 못했어요.": "Couldn't reach the server.",
+  "{0}장을 뽑고": "drew {0} cards and",
+  "모두 새 버전이어야 시작할 수 있어요. 화면을 새로고침해 주세요.": "Everyone needs the new version to start. Please refresh the page.",
+  "준비 중...": "Getting ready...",
+  "{0}<br>이번 판은 레벨과 미션에 반영되지 않아요.": "{0}<br>This game won't count toward your level or quests.",
+  "결과를 저장하는 중...": "Saving the result...",
+  "결과를 보내지 못했어요. 다음 접속 때 다시 보내요.": "Couldn't send the result. We'll try again next time you open the game.",
+  "이 판은 레벨과 미션에 반영되지 않았어요.": "This game didn't count toward your level or quests.",
+  "무료 1회": "1 free",
+  "무료로 바꾸기": "Change for free",
+  "닉네임이 바뀌었어요": "Your nickname was changed",
+  "<0>{0}</0> 닉네임은 쓸 수 없어서<br><1>{1}</1>(으)로 바꿨어요.<br>무료로 1회 바꿀 수 있어요.": "The nickname <0>{0}</0> isn't allowed,<br>so we changed it to <1>{1}</1>.<br>You can change it once for free.",
+  "<0>{0}</0> 닉네임은 쓸 수 없어서<br><1>{1}</1>(으)로 바꿨어요.<br>변경에는 <2/><3>{2}</3>이 필요해요.": "The nickname <0>{0}</0> isn't allowed,<br>so we changed it to <1>{1}</1>.<br>Changing it costs <2/><3>{2}</3>.",
+  "무료로 1회 바꿀 수 있어요.": "You can change it once for free.",
+  "변경에는 <0/><1>{0}</1>이 필요해요.": "Changing it costs <0/><1>{0}</1>.",
+  "닉네임을 바꿔 주세요": "Please change your nickname",
+  "<0>{0}</0> 닉네임이 다른 플레이어를 불편하게 할 수 있어요.<br>무료 변경 1회를 드렸어요.<br>바꾸지 않으면 기본 닉네임으로 바뀔 수 있어요.": "The nickname <0>{0}</0> may bother other players.<br>You have 1 free change.<br>If you keep it, it may be reset to a default nickname.",
+  "<0>{0}</0> 닉네임이 다른 플레이어를 불편하게 할 수 있어요.<br>바꾸지 않으면 기본 닉네임으로 바뀔 수 있어요.": "The nickname <0>{0}</0> may bother other players.<br>If you keep it, it may be reset to a default nickname.",
+  "무료 변경 1회를 드렸어요.": "You have 1 free change.",
+  "나중에": "Later",
+  "이번 변경은 무료예요 (1회)": "This change is free (1 time)",
+  "무료 변경 1회를 사용해요.": "This uses your 1 free change.",
+  "중앙 덱에서 {0}장을 뽑고 턴을 마쳤습니다.": "drew {0} cards and ended the turn.",
+  "뽑을 카드가 없어 턴을 넘겼습니다.": "had no cards to draw and passed.",
+  "기본 닉네임": "Default nickname",
+  "처리하지 못했어요.": "Something went wrong."
+} });

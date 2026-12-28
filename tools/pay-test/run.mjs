@@ -1,5 +1,5 @@
-// End-to-end check of buying coins and of firestore.rules, on local emulators only (demo project,
-// 127.0.0.1, a fake Google). Needs Java 21, the firebase CLI and `npm install` in functions/.
+// End-to-end check of buying coins, of judging games and of firestore.rules, on local emulators only
+// (demo project, 127.0.0.1, a fake Google). Needs Java 21, the firebase CLI and `npm install` in functions/.
 //   node tools/pay-test/run.mjs
 import { spawn, spawnSync } from "node:child_process";
 import { cpSync, copyFileSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
@@ -29,7 +29,7 @@ export * from "./index.js";
     functions: { source: "functions" }, firestore: { rules: "firestore.rules" },
     emulators: { auth: at(PORTS.auth), functions: at(PORTS.functions), firestore: at(PORTS.firestore), hub: at(PORTS.hub), logging: at(PORTS.logging), ui: { enabled: false }, singleProjectMode: true },
   }));
-  const cmd = `node "${join(here, "pay.test.mjs")}"`;
+  const cmd = `node "${join(here, "all.mjs")}"`;
   const child = spawn(`firebase emulators:exec --only auth,functions,firestore --project demo-straight --config "${join(dir, "firebase.json")}" "${cmd.replace(/"/g, '\\"')}"`, {
     cwd: dir, shell: true, stdio: "inherit", env: { ...process.env, PAY_PORTS: JSON.stringify(PORTS), PAY_CHAIN: join(dir, "chain.json") },
   });
