@@ -1,5 +1,7 @@
 // Run by all.mjs inside the emulators: judged games, over REST like the page.
 import { currentSeat, ENGINE_V as v, newGame, play } from "../../functions/src/engine.js";
+import { challengeSeed } from "../../functions/src/deals.js";
+import { kstDay } from "../../functions/src/progress.js";
 import { goodMove, playThrough } from "../../functions/tests/helpers.js";
 import { call, del, is, move, owner, read, set, signIn, write } from "./client.mjs";
 
@@ -43,7 +45,7 @@ export async function main() {
 
   // ---- challenge ----
   const d = await call(cat, "gameStart", { kind: "daily", v });
-  is([d.day, d.seed, (await read(dan, `daily/${day}/scores/${cat.uid}`)).failed], [day, `straight-season-${season}`, true], "challenge");
+  is([d.day, d.seed, (await read(dan, `daily/${day}/scores/${cat.uid}`)).failed], [day, challengeSeed(kstDay(Date.now())), true], "challenge");
   is(await call(cat, "gameStart", { kind: "daily", v }), { error: "played" }, "one try a day");
   is(await write(cat, del(`daily/${day}/scores/${cat.uid}`)), false, "no second try");
 

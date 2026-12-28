@@ -8,7 +8,8 @@
 //                  (firestore.rules: own seat only, never changed) · removed after 3 days
 // A game the page started without the server simply isn't judged.
 import { ABILITIES, abilityChoice, ACTION, currentSeat, ENGINE_V, hasLeft, LEVELS, newGame, outcomeOf, replayOnline, replaySolo, sameSide, turnLimit, VARIANTS } from "./engine.js";
-import { addCounts, addLp, CHALLENGE_LP, dayKey, lastSeasonOf, RANK_MAX_LP, seasonOf, weeklyId, winLp } from "./progress.js";
+import { addCounts, addLp, CHALLENGE_LP, dayKey, kstDay, lastSeasonOf, RANK_MAX_LP, seasonOf, weeklyId, winLp } from "./progress.js";
+import { challengeSeed } from "./deals.js";
 import { gamePath, levelPath, ms, rankPath, seasonPath, scorePath, statsPath, userPath } from "./docs.js";
 import { fail } from "./fail.js";
 import { isRecord, needUid, readData } from "./input.js";
@@ -58,9 +59,8 @@ async function startDaily(deps, uid, data) {
   const { v } = readData(data, ["kind", "v"]);
   needVersion(v);
   await needNotBanned(deps, uid);
-  const now = deps.now(), day = dayKey(now), season = seasonOf(now);
-  // The whole season plays the same deal, so day by day players can learn it.
-  const game = { kind: "daily", gid: deps.newId(), uid, v, seed: `straight-season-${season}`, day, at: now, done: null };
+  const now = deps.now(), day = dayKey(now);
+  const game = { kind: "daily", gid: deps.newId(), uid, v, seed: challengeSeed(kstDay(now)), day, at: now, done: null };
   await deps.store.tx(async (t) => {
     const [score, user] = await Promise.all([t.get(scorePath(day, uid)), t.get(userPath(uid))]);
     if (score) throw fail("played");
