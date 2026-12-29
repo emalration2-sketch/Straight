@@ -61,7 +61,7 @@
    `npx firebase deploy --only firestore:rules --config tools/deploy/firebase.step1.json --project straight-game`
 3. ✅ **자동 삭제 설정**(12-28). `npx firebase deploy --only firestore:indexes --project straight-game`
 4. ✅ **화면**(12-28, 게임 버전 3). 실제 계정으로 혼자하기 · 챌린지 · 온라인 한 판씩.
-5. ✅ **마지막 규칙**(12-29 밤). 이때부터 조작이 막힌다. 올리기 전에 실제 계정의 혼자하기 · 챌린지 · 온라인 기록이 서버에 들어간 것을 확인했다.
+5. ✅ **마지막 규칙**(12-29 밤). 이때부터 조작이 막힌다. 올리기 전에 실제 계정의 혼자하기 · 챌린지 · 온라인 기록이 서버에 들어간 것을 확인했다. 올린 뒤에도 실제 계정의 온라인 한 판이 저장됐다.
    `npx firebase deploy --only firestore:rules --project straight-game`
 6. `tools/deploy/`를 지운다. 웹에서 App Check가 되는 것을 확인하면 `functions/.env`에 `APP_CHECK=on`을 넣고 함수를 다시 올린다. 그 파일의 `HQ_ORIGINS`는 지우지 않는다(`admin`이 쓴다. App Check는 `admin`에 걸리지 않는다).
 
