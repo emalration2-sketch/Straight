@@ -19,7 +19,7 @@
 
 ## 처음 켜는 차례
 
-1. `functions/.env`에 `HQ_ORIGINS`를 넣고 `npx firebase deploy --only functions:admin --project straight-game`
+1. ✅(12-29) `functions/.env`에 `HQ_ORIGINS`를 넣고 `npx firebase deploy --only functions:admin --project straight-game`
 2. 로그인 허용 도메인과 웹 API 키가 받는 주소에 관리자 화면의 주소를 더한다. 있던 것은 그대로 둔다.
 3. `hq/link`를 켠다.
 4. 관리자 화면에서 관리자 계정과 승인 계정으로 한 번씩 로그인한다. 권한이 없다고 나오면 맞다.
@@ -45,6 +45,7 @@
 
 ## 아직 없는 것
 
+- 제재 기준의 나머지와 증거 기준은 2단계에서 `hq/rules` 문서에 두고 `whoami`로 준다. 공개 저장소에는 적지 않는다.
 - 2단계: 지급, 제재, 공지, 기능 중지, 최소 버전 바꾸기, 승인, 점검, 알림. 그때까지는 `?ops`의 운영자 도구를 쓴다.
 - 3단계: 운영자 계정이 데이터베이스에 바로 쓰는 길(`devRole`)과 `?ops`를 닫는다.
 - 매출과 환불(결제를 켤 때), 게임 안 문의.

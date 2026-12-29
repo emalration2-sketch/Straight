@@ -63,7 +63,7 @@
 4. ✅ **화면**(12-28, 게임 버전 3). 실제 계정으로 혼자하기 · 챌린지 · 온라인 한 판씩.
 5. **마지막 규칙.** 하루 뒤(12-29 저녁부터), 옛 화면을 켜 둔 사람이 없을 때. 이때부터 조작이 막힌다.
    `npx firebase deploy --only firestore:rules --project straight-game`
-6. `tools/deploy/`를 지운다. 웹에서 App Check가 되는 것을 확인하면 `functions/.env`에 `APP_CHECK=on`을 넣고 함수를 다시 올린다.
+6. `tools/deploy/`를 지운다. 웹에서 App Check가 되는 것을 확인하면 `functions/.env`에 `APP_CHECK=on`을 넣고 함수를 다시 올린다. 그 파일의 `HQ_ORIGINS`는 지우지 않는다(`admin`이 쓴다. App Check는 `admin`에 걸리지 않는다).
 
 되돌리기: 1 ~ 4단계에서 문제가 나면 `main`만 되돌리면 된다. 5단계 뒤에는 2단계 규칙을 먼저 다시 올린다.
 
