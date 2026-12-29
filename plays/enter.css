@@ -1,4 +1,4 @@
-/* 짝 세트 등장 동작 (plays/enter.js). The props keep their own colours in every theme, as the avatars do. */
+/* 등장 동작 (plays/enter.js). The props keep their own colours in every theme, as the avatars do. */
 .en{position:absolute;left:0;top:0;width:0;height:0;z-index:61;overflow:visible;pointer-events:none;contain:layout style;}
 .en i{position:absolute;display:block;font-style:normal;}
 .en-one,.en-me{position:absolute;}

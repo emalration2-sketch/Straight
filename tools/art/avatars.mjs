@@ -2,7 +2,7 @@
 // One drawing file per bundle in tools/art/av/. The format of an avatar is in av-lib.mjs.
 import { existsSync, writeFileSync } from "node:fs"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile, fit } from "./av-lib.mjs"; import { lazy } from "./lazy.mjs";
-const only = process.argv[2], BUNDLES = [["old", "avatars"], ["a", "avatars-a"], ["b", "avatars-b"], ["c", "avatars-c"]];
+const only = process.argv[2], BUNDLES = [["old", "avatars"], ["a", "avatars-a"], ["b", "avatars-b"], ["c", "avatars-c"], ["d", "avatars-d"]];
 for (const [src, name] of BUNDLES) {
   const file = fileURLToPath(new URL(`av/${src}.mjs`, import.meta.url));
   if ((only && only !== src) || !existsSync(file)) continue;

@@ -1,5 +1,6 @@
-// 짝 세트 등장 동작: the wearer's animal comes in next to its name tag, does its one trick and
-// goes into the tag. Everything is measured in u, a hundredth of the animal's box.
+// 등장 동작: every character of a set (functions/src/sets.js) has one and does it whenever it is worn. It
+// comes in next to its name tag, does its one trick and goes into the tag. Everything is measured in u,
+// a hundredth of the animal's box.
 let G, stop = null;
 const INK = "#1A1423";
 
@@ -80,6 +81,34 @@ Object.assign(ART, {
   palm: [60, 92, f("#B9743A", "M25 91C24 66 26 46 33 28L41 31C36 48 36 68 38 91Z") + n(INK, 1.8, "M27 74C31 76 34 76 37 74M28 58C32 60 34 60 37 58M31 43C34 45 36 45 38 43") + f("#1FA85A", "M37 28C28 16 13 14 2 27C13 25 26 28 37 28ZM37 28C31 10 20 3 8 7C20 11 28 19 37 28ZM37 28C46 16 54 18 59 33C52 28 45 27 37 28ZM37 28C38 10 47 3 57 7C48 12 42 19 37 28Z") + f("#14854A", "M37 28C24 26 13 33 10 46C19 36 28 31 37 28Z") + o(33, 31, 3.6, "#8A5230") + o(41, 32, 3.6, "#8A5230"), 1, "52% 98%"]
 });
 
+Object.assign(ART, {
+  nut: [32, 20, f("#F2B95C", "M9 2C14 1 17 5 21 4C27 2 31 6 30 11C29 17 23 19 18 15C15 13 14 18 9 18C0 18 0 3 9 2Z") + n("#B9772A", 1.5, "M7 7V12M12 6V9M12 13V14M22 8V12M26 8V11"), 1, "50% 100%"],
+  half: [18, 13, f("#F2B95C", "M1.5 2C2 10 6 12 10 11.5C15 11 17 6 16 1.5C12 5 6 5 1.5 2Z")],
+  kern: [10, 12, f("#C8542E", "M5 1C9 2 9.5 9 5 11C.5 9 1 2 5 1Z")],
+  home: [86, 84, n(INK, 5.4, "M44 24V14") + n("#1FA85A", 2, "M44 24V14") + [0, 1, 2, 3, 4].map((i) => o((44 + 7 * Math.sin(i * 1.257)).toFixed(1), (9.5 - 7 * Math.cos(i * 1.257)).toFixed(1), 4.6, "#FF4F93", ' stroke-width="1.8"')).join("") + o(44, 9.5, 3.4, "#FFD400") + f("#C97F40", "M4 62C2 38 18 20 43 20S84 38 82 62C80 74 66 78 43 78S6 74 4 62Z") + f("#9A5522", "M63 26C77 34 84 48 82 62C80 74 68 77 54 78C70 66 72 42 63 26Z", flat) + n(INK, 2, "M30 23L36 36H56L61 25M56 36L64 51L81 49M36 36L30 43M64 51L60 60") + n("#FFD9A0", 2.4, "M14 45C16 38 19 33 24 29") + f("#F0AE38", "M46 63C58 63 72 62 84 57C88 66 80 77 64 78C56 79 48 79 42 78Z") + `<ellipse cx="29" cy="60" rx="22" ry="17" fill="#2A1712"/>` + o(21, 60, 6, "#B7DD4A", ' stroke-width="1.6"') + o(38, 60, 6, "#B7DD4A", ' stroke-width="1.6"') + f("#fff", "M15.8 61H26.2A5.3 5.3 0 0 1 15.8 61ZM32.8 61H43.2A5.3 5.3 0 0 1 32.8 61Z", ' stroke-width="1.4"') + o(21, 62.6, 1.8, INK, flat) + o(38, 62.6, 1.8, INK, flat), 1, "50% 94%"],
+  petal: [13, 11, f("#FF4F93", "M1 6C2 0 10 0 12 5C10 11 3 11 1 6Z")],
+  fume: [56, 42, f("#A6E22E", "M14 38C1 39-1 24 9 21C6 9 21 2 28 9C36 0 51 7 47 19C58 23 55 39 42 37C35 42 21 42 14 38Z") + n("#6FB51E", 2.8, "M22 29C16 23 24 14 31 18C38 22 33 31 27 27") + n("#6FB51E", 2.4, "M42 27C44 25 46 25 48 27"), 1],
+  moth: [28, 24, f("#FF8AC2", "M13 12C8 2 0 1 1 8C2 13 7 14 13 12ZM15 12C20 2 28 1 27 8C26 13 21 14 15 12Z") + f("#FFC21A", "M13 13C7 14 4 18 7 21C10 23 13 19 13 13ZM15 13C21 14 24 18 21 21C18 23 15 19 15 13Z") + n(INK, 3.6, "M14 8V18") + n(INK, 1.4, "M14 7L10 2M14 7L18 2"), 1],
+  smoke: [48, 34, f("%c", "M12 31C1 32-1 19 8 17C5 7 18 1 24 7C31 0 44 5 41 15C50 19 47 32 36 30C30 34 18 34 12 31Z") + n("#fff", 2.2, "M13 13C14 10 17 8 20 9")],
+  crystal: [72, 84, f("#FFC21A", "M18 66H54L63 82H9Z") + o(36, 36, 34, "#A9ECFF") + n("#fff", 3.4, "M11 32C12 24 16 17 23 13"), 1, "50% 96%"],
+  swirl: [44, 44, n("#8B5BFF", 4.6, "M22 22C22 19 26 19 27 23C27 29 18 30 16 23C15 14 26 11 32 18C38 28 28 38 18 35C6 31 6 14 18 8")],
+  balloon: [34, 74, n(INK, 4.8, "M17 40C13 50 21 58 17 72") + n("#fff", 1.6, "M17 40C13 50 21 58 17 72") + f("#FF3B30", "M13 41L17 36L21 41Z") + f("#FF3B30", "M17 2C27 2 32 9 32 18C32 28 24 37 17 38C10 37 2 28 2 18C2 9 7 2 17 2Z") + n("#fff", 2.4, "M8 16C8 11 10 8 14 7"), 1, "50% 100%"],
+  scrap: [15, 13, f("#FF3B30", "M1.5 4L8 1L13.5 5L10 12L5.5 8.5Z")],
+  sting: [84, 78, [[69, 66, 9.5], [71, 52, 9], [66, 39, 8.6], [56, 29, 8.2], [44, 24, 7.6]].map((q) => o(q[0], q[1], q[2], "#9340D6")).join("") + f("#FFC21A", "M41 16C26 10 12 20 11 40C18 31 28 31 38 32C43 28 44 21 41 16Z") + n("#D9A6FF", 1.8, "M66 50C66 48 67 46 69 45M51 27C52 25 54 24 56 24"), 1, "83.3% 92.3%"],
+  apple: [28, 32, f("#1FA85A", "M15 7C16 2 21 0 25 2C24 7 20 9 15 7Z") + n(INK, 2.4, "M14 10C14 7 13 5 12 3") + f("%c", "M14 11C19 6 27 9 27 18C27 26 21 32 14 30C7 32 1 26 1 18C1 9 9 6 14 11Z") + n("#fff", 2.2, "M6 19C6 16 7 14 9 13"), 1, "50% 100%"],
+  venom: [10, 13, ART.drop[2].replace("#7FDDFF", "#A6E22E")],
+  lamp: [30, 42, n(INK, 2.2, "M15 1V9") + f("#FF3B30", "M9 8H21L25 15H5Z") + f("#FFE9A8", "M6 15H24L26 34H4Z") + f("#FF7A1F", "M15 18C20 24 20 31 15 31S10 24 15 18Z") + f("#FF3B30", "M3 34H27V40H3Z"), 1, "50% 0%"],
+  haze: [128, 36, f("#F4F5FF", "M8 33C-3 32 0 18 12 19C14 7 32 5 38 14C46 1 66 1 72 11C82 3 98 6 101 17C113 13 126 20 121 30C119 34 114 34 110 34Z") + n("#C3CAE8", 2.4, "M24 25C28 22 33 22 37 25M78 24C82 21 87 21 91 24"), 1],
+  burrow: [108, 26, `<ellipse cx="54" cy="13" rx="50" ry="11" fill="#7E4722"/><ellipse cx="54" cy="14" rx="40" ry="7" fill="#2A1712"${flat}/>`, 1],
+  brim: [116, 27, f("#A86A3C", "M5 25C4 16 8 8 14 5C24 13 40 15 58 15S92 13 102 5C108 8 112 16 111 25Z") + o(24, 19, 2.6, "#D08E5A", flat) + o(66, 21, 2.2, "#D08E5A", flat) + n("#6CCB4A", 2.4, "M92 22C91 18 89 15 87 13M92 22C92 17 93 14 95 11M92 22C94 18 97 16 100 16"), 1, "50% 100%"],
+  mk: [38, 62, f("#E0A45C", "M9 28H29C32 40 32 52 32 61H6C6 52 6 40 9 28Z") + f("#FFE9C4", "M19 34C25 38 25 54 24 60H13C12 52 13 38 19 34Z", flat) + f("#5B3322", "M6 12C0 8-1 16 4 19ZM32 12C38 8 39 16 34 19Z") + f("#E0A45C", "M19 2C30 2 36 9 35 18C34 25 29 26 26 31C23 35 21 36 19 36S15 35 12 31C9 26 4 25 3 18C2 9 8 2 19 2Z") + o(11.5, 16, 6, "#5B3322", flat) + o(26.5, 16, 6, "#5B3322", flat) + o(12, 16, 4.4, "#fff", flat) + o(26, 16, 4.4, "#fff", flat) + o(12.6, 16, 1.9, INK, flat) + o(25.4, 16, 1.9, INK, flat) + f(INK, "M15 24C15 21 23 21 23 24C23 27 20 29 19 29S15 27 15 24Z", flat), 1, "50% 100%"],
+  clod: [14, 12, f("#8A4B28", "M2 7L4 2L10 1L13 6L9 11L3 10Z")],
+  rainbow: [94, 74, (() => { const q = (i) => [87 - 6 * i, 68 - 6 * i], arc = (i) => { const [a, b] = q(i); return `M91 ${71 - b}A${a} ${b} 0 0 0 ${91 - a} 71`; }, [a, b] = q(4);
+    return ["#FF4F93", "#FFC21A", "#1FB56A", "#2D7BFF"].map((c, i) => f(c, `${arc(i)}H${91 - a}A${a} ${b} 0 0 1 91 ${71 - b}Z`, i ? ' stroke-width="1.6"' : "")).join(""); })(), 1, "100% 6%"],
+  shoot: [32, 50, f("#A9D94A", "M16 1C23 12 28 28 27 46H5C4 28 9 12 16 1Z") + f("#C98A4B", "M5 46C4 39 5 32 7 26C13 28 19 34 20 46Z") + f("#8A5230", "M27 46C28 38 27 31 25 24C20 28 16 36 16 46Z") + f("#E3B06B", "M10 18C12 12 14 6 16 1C19 6 22 12 23 18C20 18 18 21 17 25C15 21 13 18 10 18Z") + f("#8A4B28", "M1 48C1 41 7 39 11 42C14 38 20 39 22 42C27 39 32 42 31 48Z"), 1, "50% 98%"],
+  leaf: [18, 10, f("#1FA85A", "M1 6C5 0 12 0 17 4C12 10 6 10 1 6Z") + n("#8FE08A", 1.4, "M5 6L12 4.6")]
+});
+
 /* ---------------- moving ---------------- */
 // A motion is written "at x y r s w h a, ease | …": per cent of the time, way in u, turn, size, width, height, opacity.
 // What a step leaves out is at rest; before the first step and after the last nothing changes.
@@ -110,11 +139,14 @@ const puff = (x, t, s = 1) => [["dust", x, 92, `${t} s0 o | ${t + 7} x-7 y-3 s${
 const shake = (from, to, x, r, rest = "") => { let s = "", k = 1; for (let t = from; t < to; t += 2.2, k = -k) s += ` | ${t.toFixed(1)} x${x * k} r${r * k} ${rest}`; return s; };
 const pop = (from, to, more = "") => `${from} s0 ${more} b | ${from + 9} ${more} | ${to} ${more} i | ${to + 7} s0 ${more}`;
 
-/* ---------------- the twenty-three ---------------- */
-// back, front: props [name, x, y (its middle), motion, props on it, pivot]; me: the animal's motion.
+/* ---------------- one for every set ---------------- */
+// back, front: props [name, x, y (its middle), motion, props on it, pivot, clip]; me: the animal's motion.
+// A prop "me" is a still copy of the animal: a number after it turns its hue, clip cuts a piece out of it.
 // fit: smaller, when something needs the room above it. cut: [y, motion] hides what is below that line.
 const RIDE = "0 x-135 o | 32 x5 | 42 r-21 o | 54 r-17 | 63 r3 i | 69";
 const SPIN = "0 r-1100 o | 40 r0 | 74 i | 90 r500";
+// Where the lizard and its tail come apart, and the scorpion without its tail.
+const TAIL = "82% 28%,82% 35%,79.5% 47%,76% 63%,61.5% 69.5%", STUNG = "polygon(-10% -10%,22% -10%,22% 12%,27% 24%,34% 35%,37% 38%,66% 38%,68% 34%,75% 24%,83% 13%,83% -10%,110% -10%,110% 110%,-10% 110%)";
 const SETS = {
   // "Hop on": rides in on a tiger-striped board and stops with a wheelie
   tiger: { ms: 1750, fit: .88, pivot: "22% 100%", me: RIDE + " | 76 y-15 r4 o | 83",
@@ -218,7 +250,65 @@ const SETS = {
   // Camel time: a splash into the oasis, and the parasol goes up
   camel: { ms: 1950, fit: .8, me: "0 x112 r0 | 7 x88 y-5 r-5 | 13 x66 y0 r4 | 19 x44 y-5 r-5 | 25 x26 y0 r3 | 28 x22 w1.07 h.9 o | 36 x8 y-28 r-9 i | 43 y0 | 47 y3 w1.1 h.86 | 53 y-1 | 60 r-3 | 68 r3 | 76",
     back: [["glow", 92, 2, "2 y34 a0 o | 16 s.8 | 74 s.8 i | 82 y30 a0"], ["palm", 6, 50, "5 h0 w.5 b | 16 s1.1 | 30 s1.1 r-2 | 44 s1.1 r3 | 60 s1.1 r-2 | 75 s1.1 i | 82 s1.1 h0 w.5"], ["parasol", 62, 46, "49 s0 w.3 b | 58 s1.1 r6 | 67 s1.1 r3 | 76 s1.1 r6 i | 83 s0 w.3"], ...burst("drop", 8, 50, 88, 66, 46, 45, 20, 50)],
-    front: [["dune", 50, 95, "0 y26 a0 o | 9 | 76 i | 84 y26 a0"], ["puddle#22C7E8", 50, 95, "10 s0 b | 19 s.92 | 43 s.92 o | 47 s1.04 h.8 | 53 s.92 | 75 s.92 i | 82 s0"]] }
+    front: [["dune", 50, 95, "0 y26 a0 o | 9 | 76 i | 84 y26 a0"], ["puddle#22C7E8", 50, 95, "10 s0 b | 19 s.92 | 43 s.92 o | 47 s1.04 h.8 | 53 s.92 | 75 s.92 i | 82 s0"]] },
+  // Swoops in cawing and cracks a peanut
+  hawk: { ms: 1850, pivot: "60% 94%", me: "0 x96 y-64 r30 s.75 a0 | 4 x86 y-56 r27 s.8 | 17 x22 y-8 r-14 s.95 i | 22 y3 w1.13 h.84 | 28 y-2 w.96 h1.05 | 32 | 36 r9 w.95 h1.06 o | 39 x-2 r-7" + shake(41, 52, 1.2, 2.4) + " | 54 | 60 x11 r16 o | 64 x3 y2 r-34 i | 69 x2 r6 b | 73",
+    back: burst("plume#3B3148", 6, 50, 60, 66, 42, 19, 32, 240),
+    front: [["nut", -7, 87, "10 s0 b | 18 | 64 s | 64.1 a0"], ...rings(4, 46, 185, 38, "#FF3B30", 24), ["tick", 5, 66, "64 s0 b | 67 | 72 s0"], ["-tick", -23, 70, "64 s0 b | 67 | 72 s0"], ...burst(["half", "kern"], 4, -7, 84, 32, 34, 65, 14, 300)] },
+  // Three slow steps, then it has had enough and slides home in its shell
+  turtle: { ms: 1950, me: "0 x104 | 6 x91 y-2 r4 | 10 x87 | 14 x87 | 20 x76 y-2 r-4 | 24 x73 | 28 x73 | 34 x63 y-2 r4 | 38 x60 | 42 x60 o | 46 x60 w1.12 h.78 s | 46.1 a0 s | 70 a0 s | 70.1 w1.16 h.78 b | 76 w.96 h1.07 | 80",
+    back: [["lines", 84, 62, "51 x34 a0 | 54 x30 | 60 x-6 | 63 x-16 a0"], ...puff(68, 52, 1.2), ...puff(40, 58, 1)],
+    front: [["home", 52, 50, "46 x60 a0 s | 46.1 x60 w1.1 h.8 b | 50 x66 r7 i | 60 x-14 r-13 o | 64 x-8 r7 | 67 x-3 r-3 | 70 s | 70.1 a0"], ["-tick", -20, 58, "59 s0 b | 62 | 67 s0"], ...burst("petal", 4, 40, 18, 40, 22, 60, 18, 160)] },
+  // Runs off without its tail, and the tail comes hopping after it
+  lizard: { ms: 1850, me: "69 a0 s | 69.1 x-6 r-6 w.94 b | 76 | 80",
+    back: [["lines", 108, 56, "0 x60 a0 | 5 x44 | 13 x4 | 17 x-4 a0"], ...puff(94, 15, 1.2), ...puff(100, 31, 1.1), ...puff(76, 35, .9)],
+    front: [["me", 50, 50, "0 x122 r-5 o | 13 x44 r-7 | 18 x50 r4 | 22 x50 | 26 x50 y-14 r7 h1.07 i | 30 x50 h.92 | 34 x26 y-5 r-9 | 40 x-6 r-6 o | 45 x0 r3 | 49 | 53 w-1 | 60 w-1 | 63 y-8 w1 o | 67 i | 69 s | 69.1 a0", null, "44% 90%", `polygon(-10% -10%,110% -10%,110% 28%,${TAIL},58% 86%,57% 110%,-10% 110%)`],
+      ["me", 50, 50, "0 x122 o | 13 x44 | 18 x50 | 31 x50 | 34 x50 y-9 r-24 o | 38 x50 r14 i | 42 x50 y-8 r-20 o | 46 x50 i | 49 x50 h.82 | 53 x37 y-22 r-26 o | 58 x24 r8 i | 60 x24 h.84 | 65 x9 y-20 r-22 o | 69 i s | 69.1 a0", null, "80% 86%", `polygon(${TAIL},61.5% 82%,66% 87%,66% 110%,110% 110%,110% 28%)`],
+      ["tick", 122, 40, "47 s0 b | 50 | 54 s0"], ["tick", 92, 44, "69 s0 b | 72 | 77 s0"], ...burst("drop", 3, 86, 20, 26, 22, 26, 16, 60)] },
+  // Turns its back on you, and that was a warning
+  skunk: { ms: 1900, me: "0 x116 | 6 x88 y-7 r-5 o | 11 x68 i | 17 x42 y-7 r5 o | 22 x22 i | 27 x5 y-5 r-4 o | 31 i | 35 | 40 w-1 | 43 w-1.05 h.9" + shake(44, 51, .9, 1.2, "w-1.08 h.86") + " | 54 y-10 w-.95 h1.1 r5 o | 59 w-1.06 h.94 i | 63 w-1 | 69 w1 | 73 y-4 | 78",
+    back: [...puff(78, 11, .8), ...puff(32, 22, .8)],
+    front: [["fume", 8, 72, "52 x20 s0 o | 59 s1.3 | 68 x-8 y-6 s1.45 | 78 x-14 y-16 s1.2 a0"], ["-fume", 0, 46, "55 x26 y22 s0 o | 62 s1 | 71 x-4 y-8 s1.15 | 80 x-8 y-20 s.9 a0"], ["fume", 24, 88, "54 y-8 s0 o | 60 s.8 | 69 x-4 s.9 | 78 x-6 y-6 s.7 a0"],
+      ["moth", -10, 26, "24 x-36 y-12 a0 | 28 x-28 y-4 r12 w.4 | 32 x-14 y-10 r-6 | 36 x-6 y0 r10 w.4 | 40 x6 y-8 r-8 | 44 x-2 y0 r8 w.4 | 48 x4 y-6 r-6 | 52 x-2 y-1 r8 w.4 | 56 x2 y-10 w1.1 r-10 | 60 y-13 r40 i | 70 x4 y62 r176 | 72 x4 y56 r180 | 74 x4 y62 r180 | 79 x4 y62 r180 | 83 x4 y62 r180 s0"]] },
+  // Runs, slips, sits down in the mud, and so what
+  pig: { ms: 1900, me: "0 x116 | 6 x90 y-9 r-6 o | 11 x68 i | 17 x44 y-9 r-6 o | 22 x24 i | 26 x10 r8 | 34 x-6 y-34 r42 o | 42 y3 r12 i | 45 y6 w1.22 h.7 | 51 y-3 w.95 h1.05 | 55 | 59 y3 h.93 w1.04 o | 64 y-8 r-7 h1.07 w.97 b | 73 y-8 r-7 h1.07 w.97 | 79",
+    back: [["puddle#8A5230", 42, 94, "0 s0 b | 11 | 41 | 45 w1.12 h.7 | 51 | 75 i | 83 w.8 h0"], ...puff(74, 11, .8), ["star", 24, 6, pop(45, 58)], ["star", 78, 4, pop(48, 60)]],
+    front: [...burst(["clod", "dot#8A5230"], 8, 50, 90, 78, 34, 43, 24, 160), ["tick", 100, 36, "63 s0 b | 67 | 73 s0"], ["-tick", 0, 34, "63 s0 b | 67 | 73 s0"]] },
+  // The crystal ball clouds over and there it is
+  starfish: { ms: 1950, pivot: "50% 77%", me: "38 a0 s | 38.1 s.2 r-30 b | 51 s1.05 y-9 | 58 y-7 r-5 | 65 y-10 r5 | 71 y-7 r-3 i | 76 y0 | 78 w1.08 h.92 | 82",
+    back: [["glow", 50, 56, "13 s0 a0 | 20 s1.8 | 25 s1.6 | 31 s2.1 | 37 s2.3 | 45 s2.7 a0"], ...[["#C79BFF", -46, -20], ["#FF9ADB", 46, -26], ["#fff", -26, -48], ["#C79BFF", 28, -50]].map(([c, x, y], i) => ["smoke" + c, 50, 56, `${35 + i} s0 o | ${44 + i} x${x} y${y} s1.3 | ${56 + i * 2} x${x * 1.2} y${y - 10} s1.1 | ${66 + i * 2} x${x * 1.3} y${y - 18} s0`]), ...burst("star", 5, 50, 50, 66, 50, 40, 26)],
+    front: [["crystal", 50, 53, "0 y-50 a0 i | 9 y0 | 12 w1.08 h.9 | 15" + shake(17, 26, .5, .8) + shake(26, 36, 1.4, 2, "s1.05") + " | 37 s1.14 | 39 s1.12 | 46 s.45 | 48 s.42 a0", [["swirl", 36, 36, "0 r0 s.8 i | 14 r90 s1.2 | 38 r1300 s1.35 l | 48 r1600 s1.2"]]],
+      ["smoke#FF9ADB", 26, 76, "36 x20 s0 o | 44 s1.1 | 56 x-18 s1 | 67 x-26 y-4 s0"], ["-smoke#C79BFF", 76, 78, "37 x-20 s0 o | 45 s1.1 | 57 x18 s1 | 68 x26 y-4 s0"]] },
+  // Snorts, charges, and stops a hair short of the balloon. Then it nods.
+  rhino: { ms: 1900, pivot: "30% 94%", me: "0 x130 o | 8 x84 | 13 x84 r3 | 17 x82 r-3 o | 22 x86 r3 | 26 x84 r-3 o | 32 x97 r8 w.94 h1.04 | 35 x98 r9 i | 46 x32 r-7 o | 50 x26 r-16 | 56 x27 r-12 | 61 x27 r-9 o | 65 x25 r-21 i | 70 x9 y-4 r5 b | 76",
+    back: [["balloon", 15, 42, "0 y12 s0 b | 10 | 20 r4 | 34 r-4 | 46 r2 o | 52 r-12 | 61 r2 | 65 s | 65.1 a0"], ["lines", 118, 60, "36 x20 a0 | 39 x14 | 46 x-24 | 49 x-34 a0"], ...puff(120, 34, 1.3)],
+    front: [["cloud", 92, 74, "13 x8 s0 o | 19 x-8 s.7 | 27 x-20 y-6 s0"], ["cloud", 92, 74, "22 x8 s0 o | 28 x-8 s.8 | 35 x-22 y-6 s0"], ...puff(38, 46, 1.4), ...puff(44, 51, 1.1), ["tick", 36, 4, "65 s0 b | 69 | 74 s0"], ["-tick", -6, 6, "65 s0 b | 69 | 74 s0"], ...burst("scrap", 7, 15, 34, 42, 14, 65, 15, 300)] },
+  // Sidles up to the apple, and the apple turns green
+  scorpion: { ms: 1850, me: "0 x116 | 5 x98 r7 y-3 | 9 x92 o | 14 x74 r-7 y-3 | 18 x68 | 26 x68 o | 30 x48 r7 y-3 | 34 x42 o | 39 x17 r-7 y-3 | 43 x7 | 47 x7 s | 47.1 x7 a0 s | 78 x7 a0 s | 78.1 x7 | 83",
+    back: [...puff(84, 11, .8), ...puff(66, 32, .8), ["sting", 31, 11, "47 a0 s | 47.1 s.5 r10 b | 55 s1 r30 | 58 s1.02 r34 i | 62 s1.05 r-55 | 65 s1.04 r-50 | 69 s1.04 r-53 o | 76 s.55 r8 i | 78 s.5 r10 s | 78.1 a0"], ["me", 57, 50, "47 a0 s | 47.1 | 55 y2 w1.05 h.94 | 58 y2 w1.05 h.94 i | 62 x7 r6 h1.03 | 65 x5 r4 | 70 x5 r4 | 76 | 78 s | 78.1 a0", null, "50% 96%", STUNG]],
+    front: [["apple#FF3B30", -4, 82, "2 s0 b | 10 | 62 w1.14 h.76 | 65 | 70 s | 70.1 a0"], ["apple#A6E22E", -4, 82, "62 w1.14 h.76 a0 | 65 | 69 r5 | 72 r-5 | 75 i | 82 s0"], ["-tick", -21, 60, "62 s0 b | 65 | 70 s0"], ["tick", 17, 62, "62 s0 b | 65 | 70 s0"], ...burst("venom", 5, -4, 66, 30, 26, 62, 15, 80)] },
+  // Only a lantern in the fog, going the wrong way first
+  duck: { ms: 1950, me: "54 a0 y5 | 63 | 67 y-3 | 72",
+    back: [["haze", 60, 40, "0 x40 a0 | 9 x26 s.9 | 50 x4 s.9 | 66 x-60 s.9 a0"]],
+    front: [["glow", 83, 48, "4 x-10 y-4 a0 | 10 x-18 y-8 s1 | 21 x-62 y-2 s1.3 | 27 x-62 y-4 s1.05 | 38 x8 y-12 s1.3 | 45 x8 y-10 s1.05 | 53 s1.4 | 63 s1.7 | 70 s1.8 a0"], ["lamp", 83, 48, "4 x-10 y-4 a0 | 10 x-18 y-8 r12 | 21 x-62 y-2 r-10 | 24 x-62 y-4 r8 | 27 x-62 y-3 r0 | 38 x8 y-12 r-14 | 43 x8 y-10 r9 | 53 | 64 | 69 a0"],
+      ...[35, 52].map((x) => ["eye", x, 36, "43 s0 b | 48 s.62 | 51 s.62 | 52.5 s.62 h.08 | 54 s.62 | 61 s.62 | 65 s.62 a0", [["pupil", 14, 14, "48 x5 | 56 x5 | 59 x0"]]]),
+      ["haze", 40, 66, "0 x-46 a0 | 9 x-24 | 50 x14 | 58 x20 i | 72 x-80 a0"], ["-haze", 60, 86, "0 x40 a0 | 9 x20 | 50 x-14 | 58 x-18 i | 72 x80 a0"]] },
+  // One looks out, then two more, and then the burrow is full
+  meerkat: { ms: 1900, cut: [94, "66 | 74 y12"], me: "50 a0 s | 50.1 y84 s.7 o | 59 y-26 i | 65 y0 | 68 w1.12 h.86 | 74",
+    back: [["burrow", 50, 84, "0 s0 b | 9 | 38 | 44 w1.06 | 60 i | 66 s0"], ["mk", 50, 56, "10 h0 b | 17 | 21 r-12 | 26 r12 | 30 r0 i | 33 h.6 | 38 y-4 b | 44 y-6 w.9 | 49 y0 h.9 | 51 h0"], ["mk", 28, 58, "30 h0 r-10 b | 37 r-14 | 44 r-8 w.92 | 49 r-8 h.85 | 51 h0"], ["-mk", 72, 58, "33 h0 r10 b | 40 r14 | 45 r8 w.92 | 49 r8 h.85 | 51 h0"], ...burst("mk", 4, 50, 56, 78, 62, 50, 25, 260)],
+    front: [["brim", 50, 90, "0 s0 b | 9 | 36" + shake(38, 50, 1, 1.4, "h1.06") + " | 53 w1.12 h.8 | 60 i | 66 h0"], ...burst("clod", 8, 50, 84, 72, 56, 50, 24, 240), ...puff(50, 65, 1.3)] },
+  // One whistle and there is a queue
+  zebra: { ms: 1950, fit: .92, me: "0 y-56 a0 i | 9 y0 | 12 w1.1 h.85 | 17 | 21 w.95 h1.06 r4 o | 25 r-4 b" + shake(27, 40, .9, 1.3) + " | 42 | 80",
+    back: [[300, 136, .46], [220, 113, .55], [130, 84, .66], [40, 48, .79]].map(([hue, x, z], i) => { const t = 45 - i * 6, h = 54 + (3 - i) * 2.5; return ["me" + hue, 50, 50, `${t} x182 s${z} a0 | ${t + 2} x168 s${z} o | ${t + 10} x${x - 7} r-5 s${z} | ${t + 13} x${x + 2} r2 s${z} | ${t + 16} x${x} s${z} | ${h + 6} x${x} s${z} o | ${h + 9} x${x} y-9 s${z} i | ${h + 12} x${x} s${z} | 75 x${x} s${z} i | 82 x4 s${z} | 82.1 a0`, null, "50% 96%"]; }),
+    front: [...rings(20, 56, 215, 26, "#FFD400", 26), ...puff(50, 9, 1.2)] },
+  // Down the rainbow and off with a hop
+  unicorn: { ms: 1950, fit: .82, me: "4 a0 s | 4.1 s0 x50 y-64 b | 12 x50 y-64 | " + Array.from({ length: 9 }, (_, i) => { const p = i / 8, a = (18 + 58 * p ** 1.5) * Math.PI / 180; return `${15 + p * 29} x${(80 - 87 * Math.sin(a)).toFixed(1)} y${(2 - 68 * Math.cos(a)).toFixed(1)} r${(-.62 * Math.atan2(68 * Math.sin(a), 87 * Math.cos(a)) * 57.3).toFixed(1)} l`; }).join(" | ") + " | 51 x-4 y-26 r8 i | 58 y0 | 61 w1.12 h.85 | 67 y-4 | 72",
+    back: [["rainbow", 86, 60, "0 s0 b | 10 | 60 i | 70 s0"], ["cloud", 134, 32, "0 s0 b | 8 s1.1 | 62 s1.1 i | 72 s0"], ...burst("star", 6, 50, 62, 66, 56, 57, 24)],
+    front: [["cloud", 118, 40, "1 s0 b | 9 s.8 | 62 s.8 i | 71 s0"], ...[[96, 30], [66, 37], [46, 44]].map(([x, t], i) => ["star", x, [22, 44, 66][i], `${t - 4} s0 o | ${t + 2} s1 r30 | ${t + 9} x8 y-8 r70 s0`]), ...puff(50, 58, 1.2)] },
+  // Rolls in, and the bamboo comes up exactly there
+  panda: { ms: 1900, pivot: "50% 56%", me: "0 x126 r780 o | 32 x-9 r-24 | 38 x3 r10 | 43 r-3 | 47 | 54 i | 56 y3 h.94 o | 60 y-30 r-9 | 64 y-24 r9 | 68 y-26 r-9 | 71 y-24 r5 i | 76 y0 | 78 w1.08 h.9 | 82",
+    back: [...puff(96, 8, 1), ...puff(66, 16, 1), ["shoot", 2, 70, "42 h0 b | 50 r-5 | 60 r3 | 75 i | 82 h0"], ["-shoot", 100, 70, "47 h0 b | 55 r5 | 65 r-3 | 76 i | 83 h0"], ["shoot", 50, 71, "55 h0 w.8 o | 60 h1.12 | 64 h.96 | 68 h1.02 | 71 i | 76 h0 w1.3"]],
+    front: [...puff(2, 42, .8), ...puff(100, 47, .8), ...puff(50, 56, 1), ...burst("leaf", 6, 50, 76, 62, 44, 57, 20, 260)] }
 };
 ART.dropy = [10, 13, ART.drop[2].replace("#7FDDFF", "#FFC21A")];
 
@@ -247,11 +337,11 @@ function sticker(ch, live) {
   const html = G.avatarHTML(ch);
   return live ? G.avatarLive(html) : G.Art.fit(ch.art, html);
 }
-function put(parent, [name, x, y, steps, kids, pivot], u, ms, ch, delay = 0) {
+function put(parent, [name, x, y, steps, kids, pivot, clip], u, ms, ch, delay = 0) {
   const flip = name[0] === "-", [, key, color] = /^-?([a-z]+)(#\w+|\d+)?$/i.exec(name), ghost = key === "me";
   const [w, h, art, rim, at, cut] = ghost ? [100, 100, ""] : ART[key], e = G.el("i", cut ? "en-cut" : "");
   e.style.cssText = `left:${(x - w / 2) * u}px;top:${(y - h / 2) * u}px;width:${w * u}px;height:${h * u}px;transform-origin:${pivot || at || "50% 50%"}`;
-  if (ghost) { e.innerHTML = sticker(ch); e.style.filter = `hue-rotate(${color}deg)`; }
+  if (ghost) { e.innerHTML = sticker(ch); if (color) e.style.filter = `hue-rotate(${color}deg)`; if (clip) e.style.clipPath = clip; }
   else if (art) {
     const d = art.replace(/%c/g, color);
     e.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${rim ? `<g class="en-k">${d}</g><g class="en-w">${d}</g>` : ""}<g stroke="${INK}" stroke-width="2.2">${d}</g></svg>`;
@@ -263,7 +353,7 @@ function put(parent, [name, x, y, steps, kids, pivot], u, ms, ch, delay = 0) {
 
 /** One entrance; returns how long it takes. */
 function enter(layer, host, id, tag, undo) {
-  const ch = G.avatarById(id), set = SETS[id], H = box(host);
+  const ch = G.avatarOf(id), set = SETS[id], H = box(host);
   if (!ch || !set) return 0;
   const [left, top, size] = spot(host, tag).map(Math.round), u = size / 100, one = G.el("div", "en-one");
   one.style.cssText = `left:${left - H.left - host.clientLeft}px;top:${top - H.top - host.clientTop}px;width:${size}px;height:${size}px`;
@@ -314,7 +404,7 @@ function enter(layer, host, id, tag, undo) {
 }
 
 export function init(g) { G = g; }
-/** list: [{ id: a PAIR_SETS id, tag: the element of the name tag }], drawn over host. */
+/** list: [{ id: a set (functions/src/sets.js), tag: the element of the name tag }], drawn over host. */
 export function play(host, list) {
   if (stop) stop();
   if (!host || !host.clientWidth || !list.length) return;

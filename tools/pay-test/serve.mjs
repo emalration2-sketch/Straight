@@ -8,5 +8,5 @@ for (const k of ["FUNCTIONS_EMULATOR", "FIREBASE_DEBUG_MODE", "FIREBASE_DEBUG_FE
 const express = createRequire(fileURLToPath(index))("express");
 const fns = await import(index), app = express();
 app.use(express.json({ verify: (req, _res, raw) => { req.rawBody = raw; } }));
-for (const name of ["gameStart", "gameFinish", "missionClaim", "nickChange", "nickSanction"]) app.post(`/${name}`, fns[name]);
+for (const name of ["gameStart", "gameFinish", "missionClaim", "nickChange", "nickSanction", "shop"]) app.post(`/${name}`, fns[name]);
 app.listen(port, "127.0.0.1", () => console.log("ready"));

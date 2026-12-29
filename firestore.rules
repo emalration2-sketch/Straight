@@ -160,25 +160,17 @@ service cloud.firestore {
     }
 
     // Coin wallet. One action per write, each recomputed here: attendance (KST day from the
-    // server clock), buying one paid item at its fixed price, buying 30 days of membership,
-    // or the season reward paid by the developer role. Prices match COIN_PRICES in index.html.
+    // server clock), buying the item of the season, buying 30 days of membership, or the season
+    // reward paid by the developer role. Prices match index.html. Parts of sets come from the server only
+    // (functions/src/shop.js); themes and expressions belong to the membership.
     function kstToday(){ return math.floor((request.time.toMillis() + 32400000) / 86400000); }
-    // One regular expression instead of a list: a wallet write has little room for expressions.
-    function onSale(key){
-      return key.matches('^((avatar|pattern|border):(tiger|hippo|bear|rabbit|octopus|crab|shrimp|whale|sheep|cow|mouse|snake|deer|croc|chameleon|alpaca|parrot|rooster|bee|spider|toast)'
-        + '|avatar:(hawk|pig|meerkat|rhino|skunk|duck|starfish|lizard|느려|독한놈)'
-        + '|pattern:(onyx|aurora|framecut|crystal|barcode)'
-        + '|border:(dragon|foxfire|bolt|wind|mint|shell)'
-        + '|theme:(nacre|neon|ocean|felt)'
-        + '|cheer:(tiger|panda|crow|unicorn|duck|rabbit))$');
-    }
-    // 이달의 아이템: in its own month only (KST).
+    // 시즌 한정: in its own month only (KST). One regular expression instead of a list: a wallet write has
+    // little room for expressions.
     function onSaleNow(key){
       return (string((request.time + duration.value(9, 'h')).month()) + '=' + key).matches('^(1=avatar:puffer|2=border:choco|3=pattern:forsythia'
         + '|4=avatar:butterfly|5=border:carnation|6=pattern:umbrella|7=avatar:melon|8=border:bingsu|9=pattern:songpyeon'
         + '|10=avatar:bat|11=border:bungeo|12=pattern:sock)$');
     }
-    function itemPrice(key){ return key.split(':')[0] == 'theme' ? 330 : 220; }
     // paid = how many of the coins were bought, lots = what is left of each purchase. Only the server
     // (functions/) adds them. Free coins are spent first, so a player's write leaves exactly
     // paid = min(old paid, new coins) and never touches lots.
@@ -202,19 +194,9 @@ service cloud.firestore {
     }
     function isBuy(n, o){
       return sameExcept(n, o, ['coins','items','lastBuy'])
-        && n.lastBuy is string && (onSale(n.lastBuy) || onSaleNow(n.lastBuy)) && !(n.lastBuy in o.items)
+        && n.lastBuy is string && onSaleNow(n.lastBuy) && !(n.lastBuy in o.items)
         && n.items == o.items.concat([n.lastBuy])
-        && n.coins == o.coins - itemPrice(n.lastBuy);
-    }
-    // 짝 세트: two or three missing parts (avatar, pattern, border of one id) in one go, for less.
-    function isBuySet(n, o){
-      let id = n.lastBuy.split(':')[1];
-      let add = n.items.size() - o.items.size();
-      return sameExcept(n, o, ['coins','items','lastBuy'])
-        && n.lastBuy.matches('^set:(tiger|hippo|bear|rabbit|octopus|crab|shrimp|whale|sheep|cow|mouse|snake|deer|croc|chameleon|alpaca|parrot|rooster|bee|spider|toast)$')
-        && add >= 2 && n.items.hasAll(o.items) && n.items.toSet().size() == n.items.size()
-        && n.items.hasOnly(o.items.concat(['avatar:' + id, 'pattern:' + id, 'border:' + id]))
-        && n.coins == o.coins - (add == 3 ? 490 : 330);
+        && n.coins == o.coins - 220;
     }
     function isMembership(n, o){
       return sameExcept(n, o, ['coins','membershipUntil'])
@@ -306,7 +288,6 @@ service cloud.firestore {
         (signedIn() && request.auth.uid == uid && (
           isAttend(request.resource.data, resource.data)
           || isBuy(request.resource.data, resource.data)
-          || isBuySet(request.resource.data, resource.data)
           || isMembership(request.resource.data, resource.data)
           || isMailCoins(request.resource.data, resource.data, uid)
           || isMailMembership(request.resource.data, resource.data, uid)
@@ -318,6 +299,14 @@ service cloud.firestore {
     // Purchase and refund records: server only (functions/src/docs.js).
     match /storeTx/{id} { allow read, write: if false; }
     match /shortages/{id} { allow read, write: if false; }
+    // 랜덤 상자 (functions/src/shop.js): the player sees the open draw. It goes only with the wallet, or
+    // deleting it would bring back the membership draws that are used up.
+    match /boxes/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow delete: if isOwner(uid) && !existsAfter(/databases/$(database)/documents/wallets/$(uid));
+      allow list, create, update: if false;
+    }
+    match /draws/{id} { allow read, write: if false; }
     // Ledger for the developer-run season payout: one doc per season, written once.
     match /seasonRewards/{season} {
       allow read: if signedIn();

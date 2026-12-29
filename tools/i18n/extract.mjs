@@ -94,11 +94,12 @@ add(/<title>([^<]*)/.exec(page)[1]);
 // ---- the scripts ----
 const SKIP_FN = /^(josa|josaRo|renderOp\w*|op[A-Z]\w*|openOperatorModal|lastBuyText|leaveRateWarn|sanctionLine|sanctionGuideHTML|selfCheckFlags|recommendedStep|lookupPlayer|loadOperatorList|payLast\w*|payChallenge\w*)$/;
 const HTML_CONST = { COIN_SVG: "<svg></svg>", STAR_SVG: "<svg></svg>" };
+const svgOf = (n) => HTML_CONST[n.type === "Identifier" ? n.name : n.type === "MemberExpression" && !n.computed ? n.property.name : ""];   // COIN_SVG, and G.COIN_SVG in plays/
 function flat(node) {   // a text built with + : pieces and holes
   if (node.type === "BinaryExpression" && node.operator === "+") return [...flat(node.left), ...flat(node.right)];
   if (node.type === "Literal" && typeof node.value === "string") return [node.value];
-  if (node.type === "TemplateLiteral") return node.quasis.flatMap((q, i) => i ? [node.expressions[i - 1], q.value.cooked] : [q.value.cooked]);
-  if (node.type === "Identifier" && HTML_CONST[node.name]) return [HTML_CONST[node.name]];
+  if (node.type === "TemplateLiteral") return node.quasis.flatMap((q, i) => i ? [svgOf(node.expressions[i - 1]) || node.expressions[i - 1], q.value.cooked] : [q.value.cooked]);
+  if (svgOf(node)) return [svgOf(node)];
   if (node.type === "ConditionalExpression") {   // a choice that is a piece of markup stays a hole; plain words are filled below
     return [node];
   }

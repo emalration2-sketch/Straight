@@ -4,10 +4,13 @@ const CODE = {
   store_used: "failed-precondition", store_pending: "failed-precondition",
   // games: played on another version · not in the lobby (any more) · unknown or replaced · not a real
   // game · still going · today's challenge is used up · banned; missions: not finished yet ·
-  // nicknames: someone has it, not enough coins, not the player's name any more · operators only
+  // nicknames: someone has it, not enough coins, not the player's name any more · operators only ·
+  // shop: nothing left to get · no such draw, or no membership draw left · a draw waits for its pick ·
+  // not in the shop (any more), or not at that price
   old_app: "failed-precondition", not_ready: "failed-precondition", no_game: "failed-precondition", bad_game: "failed-precondition",
   not_over: "failed-precondition", played: "failed-precondition", banned: "failed-precondition", not_done: "failed-precondition",
   taken: "failed-precondition", coins: "failed-precondition", renamed: "failed-precondition", operator: "permission-denied",
+  all_owned: "failed-precondition", no_draw: "failed-precondition", open_draw: "failed-precondition", off_sale: "failed-precondition",
   input: "invalid-argument", internal: "internal",
 };
 export class CallFail extends Error {

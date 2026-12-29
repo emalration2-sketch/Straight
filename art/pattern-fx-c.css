@@ -1,0 +1,89 @@
+/* Motion of the card patterns of bundle c (art/pattern-fx-c.js). Rules of art/pattern-fx.css: only transform
+   and opacity move, the still card is whole, every round moves early and then rests.
+   Resting (reduced motion, low power, idle, off screen) is ruled for every element in ui.css. */
+
+.pc-sway{inset:0;transform-origin:50% 90%;animation:pcSway 4.8s ease-in-out infinite;}
+.pc-nod{transform-origin:50% 42%;animation:pcNod 4.8s ease-in-out infinite;}
+@keyframes pcSway{0%,4%{transform:none}13%{transform:rotate(9deg)}25%{transform:rotate(-8deg)}36%{transform:rotate(5deg)}46%{transform:rotate(-2deg)}54%,100%{transform:none}}
+@keyframes pcNod{0%,6%{transform:none}16%{transform:rotate(14deg)}28%{transform:rotate(-13deg)}39%{transform:rotate(8deg)}49%{transform:rotate(-3deg)}57%,100%{transform:none}}
+.pc-crawl{animation:pcCrawl 7s linear infinite;}
+@keyframes pcCrawl{0%,4%{transform:none}8%{transform:translateX(16%) rotate(-5deg)}12%{transform:translateX(34%) rotate(4deg)}16%{transform:translateX(52%) rotate(-5deg)}20%{transform:translateX(70%) rotate(4deg)}26%{opacity:1;transform:translateX(105%)}26.1%{opacity:0;transform:translateX(105%)}26.2%{opacity:0;transform:translateX(-225%)}26.3%{opacity:1;transform:translateX(-225%)}33%{transform:translateX(-188%) rotate(-5deg)}40%{transform:translateX(-150%) rotate(4deg)}47%{transform:translateX(-112%) rotate(-5deg)}54%{transform:translateX(-75%) rotate(4deg)}61%{transform:translateX(-37%) rotate(-5deg)}68%,100%{opacity:1;transform:none}}
+
+.pc-flop{transform-origin:46% 92%;animation:pcFlop 4.4s linear infinite;}
+@keyframes pcFlop{0%,4%{transform:none}7%{transform:scale(1.08,.86);animation-timing-function:cubic-bezier(.1,.7,.5,1)}13%{transform:translateY(-13%) rotate(-17deg) scale(.96,1.05);animation-timing-function:cubic-bezier(.5,0,.9,.6)}18%{transform:scale(1.1,.84);animation-timing-function:cubic-bezier(.1,.7,.5,1)}24%{transform:translateY(-11%) rotate(15deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}29%{transform:scale(1.07,.9)}33%{transform:rotate(-5deg)}37%{transform:rotate(3deg)}41%,100%{transform:none}}
+.pc-dust{animation:pcDust 4.4s ease-out infinite;}
+.pc-dust.late{animation-delay:.36s;}
+@keyframes pcDust{0%,6%{opacity:1;transform:none}14%{opacity:1;transform:translate(14%,-14%) scale(1.25)}22%{opacity:0;transform:translate(28%,-26%) scale(1.45)}22.1%,30%{opacity:0;transform:translate(-14%,10%) scale(.2)}38%{opacity:1;transform:scale(1.16)}44%{transform:scale(.95)}49%,100%{opacity:1;transform:none}}
+
+.pc-swell{transform-origin:50% 72%;animation:pcSwell 4.8s ease-in-out infinite;}
+.pc-swell.late{animation-delay:.4s;}
+.pc-swell.last{animation-delay:.8s;}
+@keyframes pcSwell{0%,3%{transform:none}8%{transform:scale(.9,.94)}16%{transform:scale(1.2,1.16) rotate(-4deg)}23%{transform:scale(1.04,.98) rotate(2deg)}30%{transform:scale(1.13,1.12) rotate(3deg)}38%{transform:scale(.98)}45%,100%{transform:none}}
+
+.pc-hop{animation:pcHop 4.4s linear infinite;}
+.pc-hop.late{animation-delay:.34s;}
+@keyframes pcHop{0%,3%{transform:none;animation-timing-function:cubic-bezier(.1,.7,.5,1)}9%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.5,0,.9,.6)}15%{transform:none;animation-timing-function:cubic-bezier(.1,.7,.5,1)}20%{transform:translateY(-5%);animation-timing-function:cubic-bezier(.5,0,.9,.6)}25%{transform:none;animation-timing-function:cubic-bezier(.1,.7,.5,1)}28%{transform:translateY(-2%);animation-timing-function:cubic-bezier(.5,0,.9,.6)}31%,100%{transform:none}}
+.pc-sniff{animation:pcSniff 4.4s ease-in-out infinite;}
+@keyframes pcSniff{0%,20%{transform:none}25%{transform:translateY(-5%) scale(1.14,.92)}30%{transform:scale(.93,1.06)}35%{transform:translateY(-5%) scale(1.14,.92)}40%{transform:scale(.93,1.06)}46%{transform:translateY(-7%) scale(1.2,1.12)}55%{transform:scale(.97)}60%,100%{transform:none}}
+
+.pc-drift{animation:pcDrift 5s ease-in-out infinite;}
+.pc-drift.near{animation-name:pcDriftNear;}
+@keyframes pcDrift{0%,3%{transform:none}56%{transform:translateX(94.12%)}56.1%,100%{transform:none}}
+@keyframes pcDriftNear{0%,3%{transform:none}50%{transform:translateX(-94.12%)}50.1%,100%{transform:none}}
+.pc-glow{opacity:0;animation:pcGlow 5s ease-in-out infinite;}
+@keyframes pcGlow{0%,8%{opacity:0}16%{opacity:1}21%{opacity:.7}26%,40%{opacity:1}56%,100%{opacity:0}}
+
+.pc-duck{animation:pcDuck 5s ease-in-out infinite;}
+@keyframes pcDuck{0%,4%{transform:none}7%{transform:translateY(-4%)}13%,34%{transform:translateY(38%)}41%{transform:translateY(-6%)}46%{transform:translateY(2%)}50%,100%{transform:none}}
+.pc-pop{animation:pcPop 5s ease-in-out infinite;}
+@keyframes pcPop{0%,5%{transform:none}11%{transform:translateY(19%)}18%{transform:translateY(-6%)}22%{transform:translateY(-3%)}26%{transform:translate(4%,-3.500%)}31%{transform:translate(-3%,-3.500%)}36%{transform:translateY(-3%)}43%{transform:translateY(5%)}49%,100%{transform:none}}
+
+.pc-wave{transform-origin:50% 42%;animation:pcWave 5s ease-in-out infinite;}
+.pc-wave.late{animation-delay:.18s;}
+@keyframes pcWave{0%,3%{transform:none}13%{transform:skewX(-9deg) rotate(-5deg)}25%{transform:skewX(9deg) rotate(4deg)}37%{transform:skewX(-6deg) rotate(-3deg)}48%{transform:skewX(2deg) rotate(1deg)}57%,100%{transform:none}}
+.pc-star{animation:pcStar 5s ease-in-out infinite;}
+@keyframes pcStar{0%,20%{transform:none}27%{transform:scale(.4) rotate(-40deg)}37%{transform:scale(1.22) rotate(16deg)}44%{transform:scale(.94)}49%,100%{transform:none}}
+
+.pc-sprout{animation:pcSprout 4.8s linear infinite;}
+.pc-sprout.late{animation-delay:.36s;}
+.pc-sprout.last{animation-delay:.66s;}
+@keyframes pcSprout{0%,3%{transform:none;animation-timing-function:ease-in}10%{transform:translateY(38%)}13%{transform:translateY(38%);animation-timing-function:cubic-bezier(.1,.7,.4,1)}21%{transform:translateY(-9%)}26%{transform:translateY(3%)}31%{transform:translateY(-2%)}35%,100%{transform:none}}
+
+/* ---------- marks: in within .2s, gone at .69s ---------- */
+.pc-out{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:pcOut .64s linear both;}
+@keyframes pcOut{0%{opacity:0;transform:scale(.3);animation-timing-function:cubic-bezier(.1,.8,.4,1)}1%{opacity:1;transform:scale(.3);animation-timing-function:cubic-bezier(.1,.8,.4,1)}46%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r));animation-timing-function:ease-in}74%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.12),calc(var(--y) + 50%)) rotate(calc(var(--r)*1.4)) scale(.8)}}
+
+.pc-open{animation:pcOpen .68s linear both;}
+@keyframes pcOpen{0%{opacity:1;transform:scale(.08) rotate(-120deg);animation-timing-function:ease-out}26%{transform:scale(1.14) rotate(12deg)}36%{transform:scale(.95) rotate(-4deg)}46%,74%{opacity:1;transform:none;animation-timing-function:ease-in}100%{opacity:0;transform:scale(.7) rotate(20deg)}}
+
+.pc-spring{transform-origin:50% 90%;animation:pcSpring .68s linear both;}
+@keyframes pcSpring{0%{opacity:1;transform:scale(.6,.3);animation-timing-function:cubic-bezier(.1,.7,.4,1)}34%{transform:translateY(-52%) rotate(170deg) scale(1.1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}62%{transform:rotate(360deg) scale(1.14,.8)}72%,80%{opacity:1;transform:rotate(360deg)}100%{opacity:0;transform:rotate(368deg) scale(.86)}}
+.pc-puff{animation:pcPuff .62s linear both;}
+@keyframes pcPuff{0%{opacity:0;transform:scale(.2);animation-timing-function:ease-out}1%{opacity:1}40%{opacity:1;transform:translateX(var(--a)) scale(1.1)}66%{opacity:1}100%{opacity:0;transform:translateX(calc(var(--a)*1.4)) translateY(-14%) scale(.7)}}
+
+.pc-boom{animation:pcBoom .68s linear both;}
+@keyframes pcBoom{0%{opacity:1;transform:scale(.15);animation-timing-function:ease-out}20%{transform:scale(1.12,1.18)}32%{transform:scale(.96,.92)}46%{transform:scale(1.04)}68%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.2)}}
+
+.pc-blow{opacity:0;animation:pcBlow .3s linear both;}
+@keyframes pcBlow{0%{opacity:1;transform:scale(.3)}40%{transform:scale(1.02)}55%{transform:scale(.96)}98%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(1.5)}}
+.pc-ring{animation:pcRing .39s .29s linear both;}
+@keyframes pcRing{0%{opacity:0;transform:scale(.62);animation-timing-function:ease-out}1%{opacity:1;transform:scale(.62);animation-timing-function:ease-out}55%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1.2)}}
+.pc-late{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:pcLate .4s .28s linear both;}
+@keyframes pcLate{0%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.1,.8,.4,1)}1%{opacity:1;transform:scale(.4);animation-timing-function:cubic-bezier(.1,.8,.4,1)}50%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}70%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*1.12),calc(var(--y) + 30%)) rotate(var(--r)) scale(.7)}}
+
+.pc-part{transform:translateX(calc(var(--a)*46%));animation:pcPart .68s linear both;}
+@keyframes pcPart{0%{opacity:0;transform:translateX(calc(var(--a)*20%)) scale(.5)}10%{opacity:1;transform:scale(1.06)}26%{transform:none;animation-timing-function:cubic-bezier(.4,0,.3,1)}66%{opacity:1;transform:translateX(calc(var(--a)*46%))}100%{opacity:0;transform:translateX(calc(var(--a)*62%)) scale(.92)}}
+.pc-peep{transform-origin:50% 90%;animation:pcPeep .68s linear both;}
+@keyframes pcPeep{0%,20%{opacity:0;transform:scale(.7)}21%{opacity:1}44%{transform:scale(1.1,1.06)}54%{transform:scale(.97)}62%,80%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
+
+.pc-pit{overflow:hidden;}
+.pc-hole{transform-origin:50% 60%;animation:pcHole .68s linear both;}
+@keyframes pcHole{0%{opacity:1;transform:scale(.2)}14%{transform:scale(1.12,1.2)}24%{transform:scale(.96)}32%,78%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
+.pc-up{animation:pcUp .68s linear both;}
+@keyframes pcUp{0%,6%{opacity:1;transform:translateY(100%);animation-timing-function:cubic-bezier(.1,.7,.4,1)}30%{transform:translateY(-5%)}38%{transform:translateY(5%)}46%,72%{opacity:1;transform:none;animation-timing-function:ease-in}96%,100%{opacity:0;transform:translateY(70%)}}
+
+.pc-swish{transform-origin:50% 50%;animation:pcSwish .68s linear both;}
+@keyframes pcSwish{0%{opacity:0;transform:rotate(-120deg);animation-timing-function:cubic-bezier(.2,.6,.3,1)}8%{opacity:1}48%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.6,0,.8,.5)}80%{opacity:1}100%{opacity:0;transform:rotate(96deg)}}
+
+/* coarse screens: see the end of art/pattern-fx.css */
+@media (max-resolution:1.9dppx){.pt-live [class*="pc-"]{will-change:transform;}}

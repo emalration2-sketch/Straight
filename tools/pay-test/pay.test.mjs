@@ -7,6 +7,9 @@ import { call, del, FN, is, list, owner, PORTS, query, read, set, signIn, write,
 
 const certs = unpackChain(JSON.parse(readFileSync(process.env.PAY_CHAIN, "utf8")));
 const DAY = 86400000;
+// 시즌 한정: the one item players still buy by themselves
+const MONTHS = ["avatar:puffer", "border:choco", "pattern:forsythia", "avatar:butterfly", "border:carnation", "pattern:umbrella", "avatar:melon", "border:bingsu", "pattern:songpyeon", "avatar:bat", "border:bungeo", "pattern:sock"];
+const mo = new Date(Date.now() + 9 * 3600000).getUTCMonth(), SEASON = MONTHS[mo];
 
 const purchases = new Map(), consumed = [];
 const google = createServer((req, res) => {
@@ -47,7 +50,7 @@ export async function main() {
   is(await list(dev, "storeTx"), 403, "nor list them");
 
   // ---- spending: free coins first, nobody edits paid or lots ----
-  const buy = (over) => ({ ...w1, coins: w1.coins - 220, items: ["border:bolt"], lastBuy: "border:bolt", ...over });
+  const buy = (over) => ({ ...w1, coins: w1.coins - 220, items: [SEASON], lastBuy: SEASON, ...over });
   is(await write(ann, set(`wallets/${ann.uid}`, buy({}))), false, "paid must follow the coins down");
   is(await write(ann, set(`wallets/${ann.uid}`, buy({ paid: 605 - 220 }))), false, "bought coins are not spent before free ones");
   is(await write(ann, set(`wallets/${ann.uid}`, buy({ paid: 387, lots: [] }))), false, "lots are the server's");
@@ -136,26 +139,14 @@ export async function main() {
   is(await move({ coins: 607 + 20, claimed: ["first:game1", "first:win10"] }), true, "first step");
   is(await move({ coins: 627 + 1, missionDone: [0, 1] }), false, "daily mission: only the server pays it");
   is(await move({ coins: 627 + 5, missionWeekDone: [0, 2] }), false, "weekly mission: only the server pays it");
-  is(await move({ coins: 627 - 220, items: ["border:bolt", "theme:nacre", "pattern:tiger"], lastBuy: "pattern:tiger" }), true, "buying");
+  is(await move({ coins: 627 - 220, items: ["border:bolt", "theme:nacre", SEASON], lastBuy: SEASON }), true, "buying the item of the season");
   is(await move({ coins: 407 - 330, membershipUntil: (await wallet(cat)).membershipUntil + DAY30 }), true, "membership for coins");
-  // sets and items of the month, still on the full wallet
-  await write(owner, set(`wallets/${cat.uid}`, { ...(await wallet(cat)), coins: 3000 }));
-  let have = (await wallet(cat)).items, left = 3000;
-  const buy2 = async (add, stamp, price) => { const r = await move({ coins: left - price, items: [...have, ...add], lastBuy: stamp }); if (r) { have = [...have, ...add]; left -= price; } return r; };
-  const trio = (id) => ["avatar", "pattern", "border"].map((k) => k + ":" + id);
-  is(await buy2(trio("hippo"), "set:hippo", 330), false, "set: three parts are not the price of two");
-  is(await buy2([...trio("hippo"), "border:wind"], "set:hippo", 490), false, "set: nothing else comes along");
-  is(await buy2(["avatar:hippo", "avatar:hippo", "border:hippo"], "set:hippo", 490), false, "set: no part twice");
-  is(await buy2(["avatar:peacock", "pattern:peacock", "border:peacock"], "set:peacock", 490), false, "set: a member set is not sold");
-  is(await buy2(trio("hippo"), "set:hippo", 490), true, "set of three");
-  is(await buy2(["avatar:tiger", "border:tiger"], "set:tiger", 330), true, "set with one part already there");
-  is(await buy2(["avatar:tiger"], "set:tiger", 220), false, "set: not for a single part");
-  is([await buy2(["avatar:pig"], "avatar:pig", 220), await buy2(["cheer:duck"], "cheer:duck", 220), await buy2(["avatar:pig"], "avatar:pig", 220), await buy2(["avatar:느려"], "avatar:느려", 220)], [true, true, false, true], "new items, once each, and one whose key is its name");
-  is([await buy2(["avatar:peacock"], "avatar:peacock", 220), await buy2(["avatar:goat"], "avatar:goat", 220), await buy2(["border:stars"], "border:stars", 220), await buy2(["pattern:goat"], "pattern:goat", 220)], [false, false, false, false], "member and event items, and items that do not exist, are not sold");
-  const months = ["avatar:puffer", "border:choco", "pattern:forsythia", "avatar:butterfly", "border:carnation", "pattern:umbrella", "avatar:melon", "border:bingsu", "pattern:songpyeon", "avatar:bat", "border:bungeo", "pattern:sock"], mo = new Date(Date.now() + 9 * 3600000).getUTCMonth();
-  is(await buy2([months[(mo + 1) % 12]], months[(mo + 1) % 12], 220), false, "next month's item");
-  is(await buy2([months[(mo + 11) % 12]], months[(mo + 11) % 12], 220), false, "last month's item");
-  is(await buy2([months[mo]], months[mo], 220), true, "this month's item");
+  // everything else is not for sale here, still on the full wallet
+  await write(owner, set(`wallets/${cat.uid}`, { ...(await wallet(cat)), coins: 3000, items: ["border:bolt"] }));
+  const buy2 = (add, price, stamp = add[0]) => move({ coins: 3000 - price, items: ["border:bolt", ...add], lastBuy: stamp });
+  is([await buy2(["avatar:pig"], 220), await buy2(["pattern:tiger"], 220), await buy2(["theme:neon"], 330), await buy2(["cheer:duck"], 220), await buy2(["avatar:goat"], 220)], Array(5).fill(false), "parts of sets, themes, expressions and event items");
+  is([await buy2([MONTHS[(mo + 1) % 12]], 220), await buy2([MONTHS[(mo + 11) % 12]], 220), await buy2([SEASON], 150), await buy2([SEASON, "avatar:pig"], 220)], Array(4).fill(false), "another month's item, another price, one more along with it");
+  is([await buy2([SEASON], 220), await move({ coins: 2560, items: ["border:bolt", SEASON, SEASON], lastBuy: SEASON })], [true, false], "this month's item, once");
   // 도감, 탑, 모험 and 오늘의 퍼즐: each key once, at its amount
   const claim = async (key, coins) => { const w = await wallet(cat); return move({ coins: w.coins + coins, claimed: [...w.claimed, key] }); };
   is([await claim("book:PINK", 5), await claim("book:all", 20), await claim("tower:5", 3), await claim("tower:10", 5), await claim("tower:20", 10), await claim("adv:6", 5)], Array(6).fill(true), "rewards of the plays");

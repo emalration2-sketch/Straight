@@ -12,6 +12,7 @@ try {
   callTo(`http://127.0.0.1:${PORTS.real}`);
   await run("./game.test.mjs");
   await run("./nick.test.mjs");
+  await run("./shop.test.mjs");
 } catch (e) { fail(e); }
 real.kill();
 done();

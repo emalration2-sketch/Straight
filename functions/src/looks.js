@@ -3,16 +3,17 @@
 // they are free, and only the page knows how they were earned.
 import { rankIndex } from "./progress.js";
 import { ms } from "./docs.js";
+import { setOf } from "./sets.js";
 
-// how: paid = bought or membership · member = membership · month = bought, in its month only ·
-// event = handed out by mail. Must match the presets in index.html (tests/looks.test.js compares them).
+// how: paid = a part of a set (sets.js), drawn or bought · member = membership, or bought while that was
+// possible · month = bought, in its month only · event = handed out by mail. Must match the presets in index.html (tests/looks.test.js compares them).
 const item = (how, key, mail = key) => ({ how, key, mail });
 const borders = (how, ids) => Object.fromEntries(ids.split(" ").map((id) => [`border-${id}`, item(how, `border:${id}`)]));
 // name: id, as the shop writes it into the wallet
 const avatars = (how, list) => Object.fromEntries(Object.entries(list).map(([name, id]) => [name, item(how, `avatar:${id}`, `avatar:${name}`)]));
 export const LOOKS = {
   border: {
-    ...borders("paid", "dragon foxfire bolt wind mint shell tiger hippo bear rabbit octopus crab shrimp whale sheep cow mouse snake deer croc chameleon alpaca parrot rooster bee spider toast"),
+    ...borders("paid", "dragon bolt wind mint shell turban snort sting lantern fullbus pricetag tiger hippo bear rabbit octopus crab shrimp whale sheep cow mouse snake deer croc chameleon alpaca parrot rooster bee spider toast"),
     ...borders("member", "heart blackgold peacock camel"),
     ...borders("month", "choco carnation bingsu bungeo"),
     ...borders("event", "owlmoon stars candy wave"),
@@ -24,14 +25,14 @@ export const LOOKS = {
       "고래고래": "whale", "양보 없음": "sheep", "알겠소": "cow", "쥐 났어": "mouse", "뱀파이어": "snake", "사슴이 뛰어": "deer", "악어금니": "croc",
       "눈치 백단": "chameleon", "알파카페": "alpaca", "앵콜": "parrot", "꼬끼오케이": "rooster", "벌 받는 중": "bee", "거미줄게": "spider", "식빵 굽는 중": "toast",
       "돼지 뭐": "pig", "미어 터져": "meerkat", "코뿔났소": "rhino", "방귀 뀐 놈": "skunk", "오리무중": "duck",
-      "느려": "느려", "독한놈": "독한놈", "불가사의": "starfish", "도망뱀": "lizard",
+      "느려": "느려", "독한놈": "독한놈", "불가사의": "starfish", "도망뱀": "lizard", "줄 서세요": "zebra",
     }),
     ...avatars("member", { "뿔말": "뿔말", "뒹굴": "뒹굴", "방해공작": "peacock", "낙타임": "camel" }),
     ...avatars("month", { "복 터져": "puffer", "나비효과": "butterfly", "수박 겉핥기": "melon", "거꾸로 해": "bat" }),
     ...avatars("event", { "밥": "밥", "이빨부자": "이빨부자", "까치발": "magpie", "메에롱": "goat", "물개박수": "seal", "집주인": "snail", "개구쟁이": "swan", "도토리묵비권": "squirrel" }),
   },
   // the expressions and the win effect
-  cheer: Object.fromEntries(["tiger", "panda", "crow", "unicorn", "duck", "rabbit"].map((id) => [id, item("paid", `cheer:${id}`)])),
+  cheer: Object.fromEntries(["tiger", "panda", "crow", "unicorn", "duck", "rabbit"].map((id) => [id, item("member", `cheer:${id}`)])),
 };
 export const STARTER = "허니뱅";
 const CROWN_MS = 86400000;
@@ -69,15 +70,14 @@ export async function checkedLook(deps, p, medals) {
   const mayWear = async (kind, name) => {
     const it = name ? Object.hasOwn(LOOKS[kind], name) && LOOKS[kind][name] : null;
     if (!it) return true;
-    if ((it.how === "paid" || it.how === "member") && member) return true;
-    if ((it.how === "paid" || it.how === "month") && bought.includes(it.key)) return true;
+    if ((it.how === "member" && member) || bought.includes(it.key)) return true;
     if ((await deps.store.find(`users/${p.uid}/mail`, "reward", it.mail)).length) return true;
     return isDev();
   };
   const [border, title, avatar, cheer] = [await mayWear("border", p.border), await mayWear("title", p.title), await mayWear("avatar", p.characterName), await mayWear("cheer", p.cheer)];
   const characterName = avatar ? p.characterName : STARTER;
-  // 짝 세트: the avatar and the border show that it is worn (the pattern isn't on the seat).
-  const set = LOOKS.avatar[characterName]?.key === `avatar:${p.set}` && border && p.border === `border-${p.set}` ? p.set : "";
+  // The character of a set makes its entrance when the game starts.
+  const set = setOf(LOOKS.avatar[characterName]?.key)?.id ?? "";
   return {
     ...p,
     name: nickOf(user) ?? characterName, characterName, border: border ? p.border : null, title: title ? p.title : null,

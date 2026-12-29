@@ -22,9 +22,10 @@ export function firestoreStore(db) {
       set: (path, data) => { tr.set(db.doc(path), write(data)); },
       del: (path) => { tr.delete(db.doc(path)); },
     })),
-    /** Documents with field >= min, in order; `after` = the previous page's last { value, id }. */
+    /** Documents with field >= min (and < max), in order; `after` = the previous page's last { value, id }. */
     list: async (col, q) => {
       let query = db.collection(col).where(q.field, ">=", q.min).orderBy(q.field).orderBy(FieldPath.documentId());
+      if (q.max !== undefined) query = query.where(q.field, "<", q.max);
       if (q.after) query = query.startAfter(q.after.value, q.after.id);
       const s = await query.limit(q.limit).get();
       return s.docs.map((d) => ({ id: d.id, data: read(d.data()) }));

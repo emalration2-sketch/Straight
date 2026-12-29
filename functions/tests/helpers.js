@@ -35,8 +35,8 @@ export function memoryStore() {
       return run;
     },
     list: async (col, q) => [...docs.keys()].filter((p) => p.startsWith(col + "/")).map((p) => ({ id: p.slice(col.length + 1), data: peek(p) }))
-      .filter((r) => r.data[q.field] >= q.min)
-      .sort((a, b) => a.data[q.field] - b.data[q.field] || (a.id < b.id ? -1 : 1))
+      .filter((r) => r.data[q.field] >= q.min && (q.max === undefined || r.data[q.field] < q.max))
+      .sort((a, b) => (a.data[q.field] === b.data[q.field] ? (a.id < b.id ? -1 : 1) : a.data[q.field] < b.data[q.field] ? -1 : 1))
       .filter((r) => !q.after || r.data[q.field] > q.after.value || (r.data[q.field] === q.after.value && r.id > q.after.id)).slice(0, q.limit),
   };
 }

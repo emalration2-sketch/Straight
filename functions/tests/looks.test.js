@@ -32,7 +32,8 @@ test("nobody wears what they don't have", async () => {
   r.store.put("users/u1/mail/c1", { reward: "title:founder" });
   assert.deepEqual(shown(await checkedLook(r.deps, seat(), { u1: 2 })), [STARTER, "border-dragon", "라떼는 말이야", false, 2, "Lv.10"], "bought and mailed");
   r.store.put("wallets/u1", { coins: 0, items: [], membershipUntil: T0 + DAY });
-  assert.deepEqual(shown(await checkedLook(r.deps, seat({ border: "border-heart" }), {})).slice(0, 4), ["이거타", "border-heart", "라떼는 말이야", true], "membership");
+  assert.deepEqual(shown(await checkedLook(r.deps, seat({ characterName: "방해공작", border: "border-heart" }), {})).slice(0, 4), ["방해공작", "border-heart", "라떼는 말이야", true], "membership");
+  assert.deepEqual(shown(await checkedLook(r.deps, seat(), {})).slice(0, 2), [STARTER, null], "membership doesn't cover what is sold");
   assert.equal((await checkedLook(r.deps, seat({ border: "border-candy" }), {})).border, null, "membership doesn't cover event items");
   assert.equal((await checkedLook(r.deps, seat({ border: "border-choco" }), {})).border, null, "nor the item of a month");
   assert.deepEqual([(await checkedLook(r.deps, seat({ cheer: "duck" }), {})).cheer, (await checkedLook(r.deps, seat({ cheer: "toString" }), {})).cheer], ["duck", ""], "expressions");
@@ -40,6 +41,9 @@ test("nobody wears what they don't have", async () => {
   assert.equal((await checkedLook(r.deps, seat({ cheer: "duck" }), {})).cheer, "", "not after it");
   r.store.put("wallets/u1", { coins: 0, items: ["border:choco", "cheer:duck"], membershipUntil: 0 });
   assert.deepEqual([(await checkedLook(r.deps, seat({ border: "border-choco", cheer: "duck" }), {})).border, (await checkedLook(r.deps, seat({ cheer: "duck" }), {})).cheer], ["border-choco", "duck"], "bought");
+  r.store.put("wallets/u1", { coins: 0, items: ["avatar:독한놈"], membershipUntil: 0 });
+  const sets = async (over) => (await checkedLook(r.deps, seat({ set: "tiger", ...over }), {})).set;
+  assert.deepEqual([await sets({ characterName: "독한놈" }), await sets({ characterName: "캥" }), await sets({})], ["scorpion", "", ""], "the entrance is the character's");
   assert.equal((await checkedLook(r.deps, seat(), {})).vip, false, "membership over");
   r.store.put("devAccounts/u1@example.com", { role: "tester" });
   assert.deepEqual(shown(await checkedLook(r.deps, seat({ border: "border-candy" }), {})).slice(0, 4), ["이거타", "border-candy", "라떼는 말이야", true], "tester account");
