@@ -50,7 +50,7 @@ export async function addEvent(w, req, dry) {
   if (e.sale) reasons.push("판매에 영향을 주는 이벤트");
   if (days > LONG) reasons.push(`여는 날 ${LONG}일 초과`);
   if (isNight(startAt) || isNight(t)) reasons.push("심야 시간대 (0시 ~ 8시)");
-  const p = { level: 3, needsApproval: reasons.length > 0, approvalReasons: reasons, waitMinutes: WAIT / MIN, startAt, endAt, weekend, days, limits: [], notes: [e.text, `여는 날은 모두 ${days}일입니다.`, "게임에 반영되는 데 최대 30초가 걸립니다."] };
+  const p = { level: 3, needsApproval: reasons.length > 0, approvalReasons: reasons, waitMinutes: WAIT / MIN, startAt, endAt, weekend, days, limits: [], notes: ["게임에 반영되는 데 최대 30초가 걸립니다."] };
   if (dry) return p;
   const reason = reasonOf(req);
   const j = await addJob(w, { kind: "event", event: e.id, startAt, endAt, weekend, needsApproval: p.needsApproval, approvalReasons: reasons, reason });
