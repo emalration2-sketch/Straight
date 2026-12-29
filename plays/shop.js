@@ -7,7 +7,11 @@ const coin = (n) => `${G.COIN_SVG}<b>${n.toLocaleString()}</b>`;
 const wallet = () => G.account().wallet;
 const box = () => G.account().box || {};
 const left = () => S.Sets.partsLeft(S.owned());
-const freeDraws = () => S.Sets.drawsLeft(box().free, S.memberUntil(), G.serverNow());
+const eventDraw = () => { const e = S.event("draw"); return e && box().event !== e.id ? 1 : 0; };
+const freeDraws = () => eventDraw() + S.Sets.drawsLeft(box().free, S.memberUntil(), G.serverNow());
+const drawPrice = () => S.event("box") ? S.Events.BOX_PRICE : S.Sets.DRAW_PRICE;
+const was = (usual, price) => price < usual ? `<s>${usual}</s>` : "";
+const bundlePrice = (set, owned) => Math.max(0, S.Sets.bundlePrice(set, owned) - (S.event("bundle") ? S.Events.BUNDLE_OFF : 0));
 
 /* ---------------- drawings ---------------- */
 const star = (x, y, r) => "M" + Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90) * Math.PI / 180, q = i % 2 ? r * .52 : r; return `${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }).join("L") + "Z";
@@ -48,16 +52,16 @@ const buyButton = (cls, html) => `<button class="btn primary sh-buy ${cls}">${ht
 
 function home() {
   const n = left().length, free = freeDraws(), waiting = box().open, m = S.season(), until = S.memberUntil(), now = G.serverNow();
-  const drawLabel = waiting ? "이어서 고르기" : free ? "무료 뽑기" : `뽑기 ${G.COIN_SVG}<b>${S.Sets.DRAW_PRICE}</b>`;
+  const drawLabel = waiting ? "이어서 고르기" : free ? "무료 뽑기" : `뽑기 ${was(S.Sets.DRAW_PRICE, drawPrice())}${G.COIN_SVG}<b>${drawPrice()}</b>`;
   const boxHTML = panel("sh-box", boxArt() + `<div class="sh-say"><small>확률형 아이템</small><h2>랜덤 상자</h2>` +
-    (n || waiting ? `<p>세 장 중 하나를 골라 가져요.<br>꽝과 중복은 없어요.</p>${free && !waiting ? `<p class="sh-free">👑 무료 뽑기 ${free}회 남음</p>` : ""}` : "<p>모든 아이템을 모았어요.<br>새 세트가 나오면 다시 열려요.</p>") + "</div>" +
+    (n || waiting ? `<p>세 장 중 하나를 골라 가져요.<br>꽝과 중복은 없어요.</p>${free && !waiting ? (eventDraw() ? `<p class="sh-free">🎉 무료 뽑기 ${free}회 남음</p>` : `<p class="sh-free">👑 무료 뽑기 ${free}회 남음</p>`) : ""}` : "<p>모든 아이템을 모았어요.<br>새 세트가 나오면 다시 열려요.</p>") + "</div>" +
     (n || waiting ? `<div class="sh-acts"><button class="btn sh-odds">확률 보기</button>${buyButton("sh-draw", drawLabel)}</div>` : ""));
   const end = now + S.daysLeft() * 864e5, last = S.date(Math.floor((end + 324e5) / 864e5) * 864e5 - 324e5 - 6e4);   // the last minute of the month in Korea
   const owned = S.owned();
   const bundles = S.Sets.bundlesAt(now).map((set) => {
-    const price = S.Sets.bundlePrice(set, owned), all = set.parts.every((k) => owned.has(k));
+    const price = bundlePrice(set, owned), all = set.parts.every((k) => owned.has(k));
     return `<section class="sh-panel sh-set" data-set="${set.id}"><h3>${S.name(set)}</h3>` +
-      (all ? `<em class="set-have">모두 보유</em>` : buyButton("sh-bundle", (price < S.Sets.BUNDLE_PRICE ? `<s>${S.Sets.BUNDLE_PRICE}</s>` : "") + coin(price))) +
+      (all ? `<em class="set-have">모두 보유</em>` : buyButton("sh-bundle", was(S.Sets.BUNDLE_PRICE, price) + coin(price))) +
       `<div class="set-row">${S.row(set, true)}</div></section>`;
   }).join("");
   const season = m ? head("시즌 한정", S.daysLeft() + "일 남음") + panel("sh-season", `<b class="month-tag">${m.month}월</b><div class="set-part set-${m.kind}">${S.preview(m.kind, m.p)}</div>` +
@@ -84,15 +88,15 @@ function odds() {
 
 /* ---------------- 랜덤 상자 ---------------- */
 function lack() {
-  const price = S.Sets.DRAW_PRICE, have = wallet().coins, note = S.earnNote();
+  const price = drawPrice(), have = wallet().coins, note = S.earnNote();
   G.modal("코인이 부족해요", `<p class="coin-note">랜덤 상자를 열려면 ${G.COIN_SVG}<b>${price}</b>이 필요해요.<br>지금 ${G.COIN_SVG}<b>${have}</b> · <b>${price - have}</b>코인 더 필요해요.${note ? "<br>" + note : ""}</p>`,
     S.charge("💳 코인 충전", G.closeModal).concat([{ label: "닫기" }]));
 }
 async function draw() {
   if (busy) return;
-  const free = freeDraws() > 0;
-  if (!free && wallet().coins < S.Sets.DRAW_PRICE) return lack();
-  await run(async () => { await S.ask({ act: "draw", free }); cards(); });
+  const free = freeDraws() > 0, price = drawPrice();
+  if (!free && wallet().coins < price) return lack();
+  await run(async () => { await S.ask({ act: "draw", free, ...(free || price === S.Sets.DRAW_PRICE ? {} : { price }) }); cards(); });
 }
 /** One request at a time; a refusal is told and the page is shown as it is now. */
 async function run(job) {
@@ -171,7 +175,7 @@ function cards() {
   }));
 }
 
-const again = (free) => free ? "무료로 한 번 더" : `한 번 더 ${G.COIN_SVG}<b>${S.Sets.DRAW_PRICE}</b>`;
+const again = (free) => free ? "무료로 한 번 더" : `한 번 더 ${was(S.Sets.DRAW_PRICE, drawPrice())}${G.COIN_SVG}<b>${drawPrice()}</b>`;
 function got(s) {
   const set = S.Sets.setOf(s.key), had = S.had(set), now = G.serverNow(), sale = S.Sets.bundlesAt(now).includes(set), n = left().length, free = freeDraws();
   if (had === 3) return whole(set, s);
@@ -180,7 +184,7 @@ function got(s) {
     main: n ? { label: "", html: again(free), onClick: draw } : null,
     html: `<div class="sh-prize p-${s.kind}">${S.preview(s.kind, s.p)}</div><h2 class="sh-ask">${s.name}</h2><p class="sh-sub">${S.LABELS[s.kind]} 획득</p>` +
       panel("sh-set", `<h3>${S.name(set)} 세트</h3><em class="set-have">3개 중 <b>${had}개</b></em><div class="set-row">${S.row(set)}</div>`) +
-      (sale ? `<p class="sh-sub">이달의 묶음 가격이 ${G.COIN_SVG}<b>${S.Sets.bundlePrice(set, S.owned())}</b>으로 내려갔어요.</p>` : s.kind === "avatar" ? `<p class="sh-sub">게임을 시작할 때 등장 동작이 나와요.</p>` : ""),
+      (sale ? `<p class="sh-sub">이달의 묶음 가격이 ${G.COIN_SVG}<b>${bundlePrice(set, S.owned())}</b>으로 내려갔어요.</p>` : s.kind === "avatar" ? `<p class="sh-sub">게임을 시작할 때 등장 동작이 나와요.</p>` : ""),
   });
 }
 
@@ -202,10 +206,10 @@ function whole(set, s) {
 
 /* ---------------- 이달의 묶음 ---------------- */
 function buyBundle(set) {
-  const owned = S.owned(), price = S.Sets.bundlePrice(set, owned), n = set.parts.filter((k) => !owned.has(k)).length, have = wallet().coins, note = S.earnNote();
+  const owned = S.owned(), price = bundlePrice(set, owned), n = set.parts.filter((k) => !owned.has(k)).length, have = wallet().coins, note = S.earnNote();
   if (box().open) { G.toast("뽑은 카드를 먼저 골라 주세요"); return cards(); }
   G.modal(`${S.name(set)}<div class="buy-kind">이달의 묶음</div>`,
-    `<div class="coin-buy-preview set-row">${S.row(set, true)}</div><div class="buy-price">${n < 3 ? `<s>${S.Sets.BUNDLE_PRICE}</s>` : ""}${G.COIN_SVG}${price}<span>(영구)</span></div>` +
+    `<div class="coin-buy-preview set-row">${S.row(set, true)}</div><div class="buy-price">${was(S.Sets.BUNDLE_PRICE, price)}${G.COIN_SVG}${price}<span>(영구)</span></div>` +
     (n < 3 ? `<p class="buy-have">보유하지 않은 ${n}개만 구매해요</p>` : "") +
     (have >= price ? `<p class="buy-have">보유 <b>${have.toLocaleString()}</b> → 구매 후 <b>${(have - price).toLocaleString()}</b></p>`
       : `<p class="buy-have lack">보유 ${have.toLocaleString()} · ${(price - have).toLocaleString()}코인 부족해요</p>${note ? `<p class="buy-have">${note}</p>` : ""}`),

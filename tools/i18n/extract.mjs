@@ -88,7 +88,9 @@ add("나");
 ["핑크 {0}", "블루 {0}", "옐로우 {0}", "그린 {0}", "일일", "주간", "월간", "일일 미션 {0}/{1}", "주간 미션 {0}/{1}", "월간 미션 {0}/{1}",
   "승리 {0}회", "플레이 {0}판", "온라인 승리 {0}회", "연승 {0}회", "프리즘 획득 {0}개", "프리즘 카드 획득 {0}개", "무승부 {0}회", "조커 사용 {0}개",
   "폭탄 카드 사용 {0}회", "어려움 AI 승리 {0}회", "{0}인전 어려움 AI 상대 {1}승", "새 캐릭터", "새 카드 뒷면", "새 칭호", "새 테두리", "새 보상",
-  "온라인 {0}", "오프라인 {0}", "코인 {0}", "코인 {0}개", "문의", "스트레이트! 같이 하자", "미션 보상"].forEach(add);
+  "온라인 {0}", "오프라인 {0}", "코인 {0}", "코인 {0}개", "문의", "스트레이트! 같이 하자", "미션 보상", "뽑기", "가격"].forEach(add);
+// letters that the company's admin site sends (functions/src/admin/sanctions.js, grants.js)
+["운영 정책에 어긋나는 행동이 확인되어 경고드려요. 반복되면 이용이 제한될 수 있어요.", "챌린지 {0}위 보상", "{0}년 {1}월 시즌 챌린지에서 {2}위를 했어요. 축하해요!"].forEach(add);
 add(/<title>([^<]*)/.exec(page)[1]);
 
 // ---- the scripts ----
@@ -158,6 +160,8 @@ for (const m of page.matchAll(/<script(?: type="module")?>([^]*?)<\/script>/g)) 
 // ---- plays/*.js ----
 for (const f of readdirSync(join(root, "plays")).filter((x) => x.endsWith(".js")).sort())
   walk(acorn.parse(readFileSync(join(root, "plays", f), "utf8"), { ecmaVersion: 2022, sourceType: "module", locations: true }), null, 0);
+// ---- events: their names and what they give ----
+walk(acorn.parse(readFileSync(join(root, "functions/src/events.js"), "utf8"), { ecmaVersion: 2022, sourceType: "module", locations: true }), null, 0);
 const nameKeys = [...names.keys()].filter((k) => HAN.test(k));
 const text = [...keys.keys()].filter((k) => !nameKeys.includes(k));
 writeFileSync(join(here, "keys.json"), JSON.stringify({ names: nameKeys, text }, null, 1) + "\n");

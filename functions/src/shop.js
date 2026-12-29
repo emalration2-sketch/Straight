@@ -1,17 +1,19 @@
 // 랜덤 상자 and 이달의 묶음 (functions/src/sets.js has the sets and the prices). What a draw shows, what is
 // left to draw and what a bundle costs are decided here; the page only says what the player wants.
 //   boxes/{uid}  read by its player, written here
-//     open  { id, cards: keys, by: "coins" | "free", at, left } a draw that is paid and not picked yet: it
+//     open  { id, cards: keys, by: "coins" | "free" | "event", at, left } a draw that is paid and not picked yet: it
 //           waits, also when the app was closed, and nothing else can be bought in between; or null
 //     last  { id, got } so that asking twice for the same pick gives it once
 //     free  { until, used } membership draws of the 30 days that end at `until`
+//     event the 무료 뽑기 event whose draw is used
 //   draws/{id}   what came and what was taken, kept as long as purchases are; closed to players
 import { fail } from "./fail.js";
-import { isRecord, needOn, needUid, readData } from "./input.js";
+import { BOX_PRICE, BUNDLE_OFF } from "./events.js";
+import { eventsNow, isRecord, needOn, needPrice, needUid, readData } from "./input.js";
 import { emptyWallet } from "./coins.js";
 import { boxPath, drawPath, keepUntil, ms, walletPath } from "./docs.js";
 import { LOOKS } from "./looks.js";
-import { BUNDLE_PRICE, bundlePrice, bundlesAt, DRAW_CARDS, DRAW_PRICE, drawsLeft, memberMonth, partsLeft } from "./sets.js";
+import { BUNDLE_PRICE, bundlePrice, bundlesAt, DRAW_CARDS, DRAW_PRICE, drawsLeft, useDraw, partsLeft } from "./sets.js";
 
 const byName = Object.fromEntries(Object.values(LOOKS.avatar).map((it) => [it.mail, it.key]));
 /** Items that came by mail are not in the wallet, and characters go by their name there. */
@@ -28,8 +30,8 @@ function spend(wallet, price, stamp) {
 }
 const NO_BOX = { open: null, last: null, free: null };
 
-/** { act: "draw", free: use a membership draw } -> { box, wallet } */
-async function draw(deps, uid, { free }) {
+/** { act: "draw", free: use a free draw (the event's first), price: what the player saw } -> { box, wallet } */
+async function draw(deps, uid, { free, price: seen }, live) {
   if (typeof free !== "boolean") throw fail("input");
   const mail = await mailed(deps, uid);
   return deps.store.tx(async (t) => {
@@ -37,15 +39,15 @@ async function draw(deps, uid, { free }) {
     if (box.open) return { box, wallet };   // paid already
     const left = partsLeft(new Set([...(wallet?.items ?? []), ...(ent?.items ?? []), ...mail]));
     if (!left.length) throw fail("all_owned");
-    const until = Math.max(ms(wallet?.membershipUntil), ms(ent?.membershipUntil)), month = memberMonth(until, now);
-    if (free && !drawsLeft(box.free, until, now)) throw fail("no_draw");
+    const until = Math.max(ms(wallet?.membershipUntil), ms(ent?.membershipUntil)), gift = free && live.draw && box.event !== live.draw.id;
+    if (free && !gift && !drawsLeft(box.free, until, now)) throw fail("no_draw");
     const id = deps.newId(), pool = [...left], cards = [];
     while (pool.length && cards.length < DRAW_CARDS) cards.push(...pool.splice(deps.dice(pool.length), 1));
     const next = {
-      ...box, open: { id, cards, by: free ? "free" : "coins", at: now, left: left.length },
-      ...(free ? { free: { until: month, used: (box.free?.until === month ? box.free.used : 0) + 1 } } : {}),
+      ...box, open: { id, cards, by: gift ? "event" : free ? "free" : "coins", at: now, left: left.length },
+      ...(gift ? { event: live.draw.id } : free ? { free: useDraw(box.free, until, now) } : {}),
     };
-    const paid = free ? wallet : spend(wallet, DRAW_PRICE, `box:${id}`);
+    const paid = free ? wallet : spend(wallet, needPrice(seen, live.box ? BOX_PRICE : DRAW_PRICE), `box:${id}`);
     if (!free) t.set(walletPath(uid), paid);
     t.set(boxPath(uid), next);
     return { box: next, wallet: paid };
@@ -71,7 +73,7 @@ async function pick(deps, uid, { id, i }) {
 }
 
 /** { act: "bundle", id: a set on sale, price: what the player was shown } -> { wallet } */
-async function bundle(deps, uid, { id, price }) {
+async function bundle(deps, uid, { id, price: seen }, live) {
   const mail = await mailed(deps, uid);
   return deps.store.tx(async (t) => {
     const wallet = await t.get(walletPath(uid)), ent = await t.get(`entitlements/${uid}`), box = await t.get(boxPath(uid));
@@ -80,17 +82,17 @@ async function bundle(deps, uid, { id, price }) {
     if (!set) throw fail("off_sale");
     const owned = new Set([...(wallet?.items ?? []), ...(ent?.items ?? []), ...mail]), missing = set.parts.filter((key) => !owned.has(key));
     if (!missing.length) throw fail("all_owned");
-    if (price !== bundlePrice(set, owned) || price > BUNDLE_PRICE) throw fail("off_sale");
-    const paid = spend(wallet, price, `bundle:${id}`), next = { ...paid, items: [...paid.items, ...missing] };
+    if (!Number.isSafeInteger(seen) || seen > BUNDLE_PRICE) throw fail("off_sale");
+    const paid = spend(wallet, needPrice(seen, bundlePrice(set, owned) - (live.bundle ? BUNDLE_OFF : 0)), `bundle:${id}`), next = { ...paid, items: [...paid.items, ...missing] };
     t.set(walletPath(uid), next);
     return { wallet: next };
   });
 }
 
-const ACTS = { draw: [draw, ["act", "free"]], pick: [pick, ["act", "id", "i"]], bundle: [bundle, ["act", "id", "price"]] };
+const ACTS = { draw: [draw, ["act", "free"], "price"], pick: [pick, ["act", "id", "i"]], bundle: [bundle, ["act", "id", "price"]] };
 export async function shopCall(deps, call) {
   const uid = needUid(call), act = isRecord(call.data) && Object.hasOwn(ACTS, call.data.act) ? ACTS[call.data.act] : null;
   if (!act) throw fail("input");
   if (act[0] !== pick) await needOn(deps, "shop");   // a draw that is paid can always be picked
-  return act[0](deps, uid, readData(call.data, act[1]));
+  return act[0](deps, uid, readData(call.data, act[1], act[2]), act[0] === pick ? {} : await eventsNow(deps));
 }

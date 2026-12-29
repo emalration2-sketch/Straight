@@ -3,7 +3,8 @@
 //   Anything else: a warning the first time, a default name from the second (the server counts).
 //   The first sanction comes with one free change; there is never another. After that a change is paid.
 import { fail } from "./fail.js";
-import { isRecord, needOn, needUid, readData } from "./input.js";
+import { NICK_PRICE } from "./events.js";
+import { eventsNow, isRecord, needOn, needPrice, needUid, readData } from "./input.js";
 import { lastSeasonOf, seasonOf } from "./progress.js";
 import { ms, nickPath, nickRecordPath, seasonPath, userPath, walletPath } from "./docs.js";
 import { nickOf } from "./looks.js";
@@ -29,11 +30,12 @@ function rename(t, now, uid, user, nick, old, block) {
   t.set(userPath(uid), { ...user, progress: { ...user.progress, straightNickname: nick } });
 }
 
-/** { nick, ticket: an event letter's id or null } -> { nick, wallet, paid: "free" | "ticket" | "coins" } */
+/** { nick, ticket: an event letter's id or null, price: what the player saw } -> { nick, wallet, paid: "free" | "ticket" | "coins" } */
 export async function nickChangeCall(deps, call) {
-  const uid = needUid(call), { nick, ticket } = readData(call.data, ["nick", "ticket"]);
+  const uid = needUid(call), { nick, ticket, price: seen } = readData(call.data, ["nick", "ticket"], "price");
   if (!validNick(nick) || (ticket !== null && !/^[A-Za-z0-9]{1,40}$/.test(ticket))) throw fail("input");
   await needOn(deps, "nick");
+  const price = (await eventsNow(deps)).nick ? NICK_PRICE : NICK_CHANGE_COINS;
   return deps.store.tx(async (t) => {
     const now = deps.now(), get = (p) => (p ? t.get(p) : null);
     const user = await t.get(userPath(uid)), from = nickOf(user);
@@ -47,6 +49,7 @@ export async function nickChangeCall(deps, call) {
     if (letter) {
       if (letter.event?.rewardKind !== "nickchange" || !letter.entry || letter.used || now > ms(letter.event.claimUntil ?? letter.event.keepUntil)) throw fail("input");
       t.set(letter.receipt, { reward: letter.event.rewardId, at: new Date(now) });
+      t.set(`campaigns/${ticket}/entries/${uid}`, { ...letter.entry, got: new Date(now) });
       paid = "ticket";
     } else if (record?.free) {
       t.set(nickRecordPath(uid), { ...record, free: false });
@@ -54,8 +57,8 @@ export async function nickChangeCall(deps, call) {
     } else if (from && old?.uid !== uid) paid = "free";   // from before names were unique: someone else has it
     let next = wallet;
     if (paid === "coins") {
-      if (!wallet || wallet.coins < NICK_CHANGE_COINS) throw fail("coins");
-      const coins = wallet.coins - NICK_CHANGE_COINS;
+      if (!wallet || wallet.coins < needPrice(seen, price)) throw fail("coins");
+      const coins = wallet.coins - price;
       next = { ...wallet, coins, lastBuy: `nick:${now}`, ...("paid" in wallet ? { paid: Math.min(wallet.paid, coins) } : {}) };
       t.set(walletPath(uid), next);
     }
@@ -74,28 +77,32 @@ export async function nickSanctionCall(deps, call) {
   const by = await needOperator(deps, call), { uid, nick, severe, memo, report } = readData(call.data, ["uid", "nick", "severe", "memo", "report"]);
   if (typeof uid !== "string" || !/^[A-Za-z0-9]{1,128}$/.test(uid) || typeof nick !== "string" || typeof severe !== "boolean"
     || typeof memo !== "string" || memo.length > 100 || (report !== null && !/^[A-Za-z0-9_]{1,300}$/.test(report))) throw fail("input");
-  const out = await deps.store.tx(async (t) => {
-    const now = deps.now(), user = await t.get(userPath(uid)), from = nickOf(user);
-    // Not that name any more (or already handled): counting it would be unfair.
-    if (!from || nickKey(from) !== nickKey(nick)) throw fail("renamed");
-    const old = await t.get(nickPath(nickKey(from))), record = (await t.get(nickRecordPath(uid))) ?? { count: 0, free: false, seen: 0 };
-    const nth = record.count + 1, renamed = severe || nth > 1, free = record.count === 0 || record.free;
-    let to = null;
-    for (let i = 0; renamed && !to; i++) {
-      const name = `플레이어${deps.dice(i < 5 ? 100000 : 100000000)}`;
-      if (!(await t.get(nickPath(nickKey(name))))) to = name;
-    }
-    const boards = renamed ? [seasonPath(seasonOf(now), uid), seasonPath(lastSeasonOf(now), uid), `presence/${uid}`] : [];
-    const shown = await Promise.all(boards.map((p) => t.get(p)));
+  return deps.store.tx(async (t) => {
     const reported = report && await t.get(`reports/${report}`);
-
-    if (renamed) rename(t, now, uid, user, to, old, true);
-    else if (old?.uid === uid) t.set(nickPath(nickKey(from)), { ...old, flagged: true });
-    shown.forEach((d, i) => { if (isRecord(d)) t.set(boards[i], { ...d, [i === 2 ? "nick" : "name"]: to }); });
-    t.set(nickRecordPath(uid), { ...record, count: nth, free, last: { at: new Date(now), renamed, from, to } });
-    t.set(`sanctions/${deps.newId()}`, { uid, nick: from, cat: "nick", action: renamed ? "rename" : "warn", severe, nth, reason: memo, by, at: new Date(now), ...(report ? { reportId: report } : {}) });
-    if (reported) t.set(`reports/${report}`, { ...reported, status: "done", result: renamed ? "기본 닉네임" : "경고", doneAt: new Date(now) });
-    return { renamed, nth, free, nick: to ?? from };
+    const out = await sanctionNick(deps, t, { uid, nick, severe, reason: memo, by, report });
+    if (reported) t.set(`reports/${report}`, { ...reported, status: "done", result: out.renamed ? "기본 닉네임" : "경고", doneAt: new Date(deps.now()) });
+    return out;
   });
-  return out;
+}
+/** In a transaction: the reads come first, so whoever calls this has read everything else already. */
+export async function sanctionNick(deps, t, { uid, nick, severe, reason, by, report }) {
+  const now = deps.now(), user = await t.get(userPath(uid)), from = nickOf(user);
+  // Not that name any more (or already handled): counting it would be unfair.
+  if (!from || nickKey(from) !== nickKey(nick)) throw fail("renamed");
+  const old = await t.get(nickPath(nickKey(from))), record = (await t.get(nickRecordPath(uid))) ?? { count: 0, free: false, seen: 0 };
+  const nth = record.count + 1, renamed = severe || nth > 1, free = record.count === 0;   // one that is still unused goes with the second
+  let to = null;
+  for (let i = 0; renamed && !to; i++) {
+    const name = `플레이어${deps.dice(i < 5 ? 100000 : 100000000)}`;
+    if (!(await t.get(nickPath(nickKey(name))))) to = name;
+  }
+  const boards = renamed ? [seasonPath(seasonOf(now), uid), seasonPath(lastSeasonOf(now), uid), `presence/${uid}`] : [];
+  const shown = await Promise.all(boards.map((p) => t.get(p)));
+
+  if (renamed) rename(t, now, uid, user, to, old, true);
+  else if (old?.uid === uid) t.set(nickPath(nickKey(from)), { ...old, flagged: true });
+  shown.forEach((d, i) => { if (isRecord(d)) t.set(boards[i], { ...d, [i === 2 ? "nick" : "name"]: to }); });
+  t.set(nickRecordPath(uid), { ...record, count: nth, free, last: { at: new Date(now), renamed, from, to } });
+  t.set(`sanctions/${deps.newId()}`, { uid, nick: from, cat: "nick", action: renamed ? "rename" : "warn", severe, nth, reason, by, at: new Date(now), ...(report ? { reportId: report } : {}) });
+  return { renamed, nth, free, nick: to ?? from };
 }

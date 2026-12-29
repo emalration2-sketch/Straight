@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { ms } from "../docs.js";
 import { kstDay, seasonOf } from "../progress.js";
 import { leavesOf, LOW_TURNS, nicksOf, recordKey } from "./players.js";
-import { banOf, catOfReason, sanctionsOf, stepsOf } from "./rules.js";
+import { allRules, banOf, catOfReason, sanctionsOf, stepsOf } from "./rules.js";
+import { blockPath } from "./sanctions.js";
 
 const DAY = 86400000, READ = 200;
 const newest = (rows) => rows.reduce((at, r) => Math.max(at, ms(r.data.at)), 0);
@@ -42,7 +43,7 @@ export const openReports = async (deps) => cards(await waiting(deps)).sort((a, b
 
 export async function listReports(deps) {
   const now = deps.now(), { store } = deps;
-  const [open, doneRows] = await Promise.all([openReports(deps), store.rows("reports", { order: "doneAt", desc: true, limit: 50 })]);
+  const [open, doneRows, { violations }] = await Promise.all([openReports(deps), store.rows("reports", { order: "doneAt", desc: true, limit: 50 }), allRules(deps)]);
   const uids = [...new Set(open.map((r) => r.uid))], froms = [...new Set(open.flatMap((r) => r.from))];
   const [docs, sanctions, sent] = await Promise.all([
     store.many(["bans", "nickRecords"].flatMap((col) => uids.map((uid) => `${col}/${uid}`))),
@@ -51,6 +52,8 @@ export async function listReports(deps) {
   ]);
   // Who reported without a reason three times or more.
   const cleared = Object.fromEntries(froms.slice(0, 100).map((uid, i) => [uid, { n: sent[i].filter((r) => r.data.result === "무혐의").length, nickname: sent[i][0]?.data.fromNick ?? "" }]));
+  const often = Object.keys(cleared).filter((uid) => cleared[uid].n >= 3), blocks = await store.many(often.map(blockPath));
+  const blockedUntil = (uid) => { const until = ms(blocks[often.indexOf(uid)]?.until); return until > now ? until : null; };
   const none = { slots: null, dueAt: null, post: null };
   return {
     reports: [
@@ -58,8 +61,8 @@ export async function listReports(deps) {
         const i = uids.indexOf(r.uid);
         return {
           ...r, ...none, reporters: from.length, state: "open", result: null, banned: !!banOf(docs[i], now),
-          steps: stepsOf(sanctionsOf(sanctions[i]), docs[uids.length + i], now), sameOpen: open.filter((x) => x.uid === r.uid).length - 1,
-          doubtful: from.filter((uid) => cleared[uid]?.n >= 3).map((uid) => ({ uid, nickname: cleared[uid].nickname, cleared: cleared[uid].n, blockedUntil: null })),
+          steps: stepsOf(sanctionsOf(sanctions[i], violations), docs[uids.length + i], now, violations), sameOpen: open.filter((x) => x.uid === r.uid).length - 1,
+          doubtful: from.filter((uid) => often.includes(uid)).map((uid) => ({ uid, nickname: cleared[uid].nickname, cleared: cleared[uid].n, blockedUntil: blockedUntil(uid) })),
         };
       }),
       ...doneRows.map(({ id, data: r }) => ({
@@ -72,19 +75,24 @@ export async function listReports(deps) {
 
 const HOMES = { ios: "아이폰", android: "안드로이드", web: "웹" };
 const deviceOf = (ua) => (/iPad/.test(ua) ? "아이패드" : /iPhone/.test(ua) ? "아이폰" : /Android/.test(ua) ? "안드로이드" : /Windows/.test(ua) ? "윈도우 PC" : /Mac/.test(ua) ? "맥" : "기타");
+const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 20), textOf = (e) => e.msg || "(내용 없음)";
+export const errorId = (e) => hash(textOf(e));
+export const errorRows = (deps) => deps.store.rows("errorLogs", { order: "at", desc: true, limit: 300 });
 /** The last 300 errors, the same ones together. They are erased when the operator has seen them: all are new. */
 export async function listErrors(deps) {
-  const rows = await deps.store.rows("errorLogs", { order: "at", desc: true, limit: 300 });
-  return [...grouped(rows, (e) => e.msg || "(내용 없음)")].map(([text, group]) => {
+  return [...grouped(await errorRows(deps), textOf)].map(([text, group]) => {
     const e = group[0].data, [home, v] = String(e.app ?? "").split(" "), users = new Map(group.filter((r) => r.data.uid).map((r) => [r.data.uid, r.data.nick || "(닉네임 없음)"]));
     return {
-      id: createHash("sha256").update(text).digest("hex").slice(0, 20), text, count: group.length, src: "app", screen: e.screen || "알 수 없음",
+      id: hash(text), text, count: group.length, src: "app", screen: e.screen || "알 수 없음",
       version: v ? `${HOMES[home] ?? home} ${v}` : "버전 모름", device: deviceOf(e.ua ?? ""), users: [...users].slice(0, 5).map(([uid, nickname]) => ({ uid, nickname })), at: newest(group), state: "new",
     };
   });
 }
 
-/** The same signs the operator tool looks at (renderOpSuspects in index.html). */
+const SEEN = 7 * DAY;
+export const ackPath = (x) => `hqAcks/${hash(x.id)}`;
+/** The same signs the operator tool looks at (renderOpSuspects in index.html). One that somebody has looked at
+ *  ("ack") is new again when its number has changed, a week later at the earliest. */
 export async function listSuspects(deps) {
   const now = deps.now(), { store } = deps;
   const [flagged, quick, leavers, reported] = await Promise.all([
@@ -102,5 +110,6 @@ export async function listSuspects(deps) {
       .filter((x) => x.people >= 3).map(({ people, ...x }) => ({ ...x, value: `${people}명` })),
   ];
   const nameless = [...new Set(out.filter((x) => !x.nickname).map((x) => x.uid))], nicks = await nicksOf(deps, nameless);
-  return out.map((x) => ({ ...x, id: `${x.uid}.${x.kind}`, nickname: x.nickname || nicks[x.uid], state: "new" })).sort((a, b) => b.at - a.at);
+  const all = out.map((x) => ({ ...x, id: `${x.uid}.${x.kind}`, nickname: x.nickname || nicks[x.uid] })), acks = await store.many(all.map(ackPath));
+  return all.map((x, i) => ({ ...x, state: acks[i] && (acks[i].value === x.value || now - ms(acks[i].at) < SEEN) ? "ack" : "new" })).sort((a, b) => b.at - a.at);
 }

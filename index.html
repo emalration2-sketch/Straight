@@ -4,31 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>스트레이트!</title>
-<script src="i18n/i18n.js?v=20261229j"></script>
+<script src="i18n/i18n.js?v=20261230a"></script>
 <meta name="apple-mobile-web-app-title" content="스트레이트!">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261229j">
-<link rel="stylesheet" href="art/borders-a.css?v=20261229j">
-<link rel="stylesheet" href="art/borders-b.css?v=20261229j">
-<link rel="stylesheet" href="art/borders-c.css?v=20261229j">
-<link rel="stylesheet" href="art/borders-play.css?v=20261229j">
-<link rel="stylesheet" href="art/themes.css?v=20261229j">
-<link rel="stylesheet" href="ui.css?v=20261229j">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261229j">
-<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229j">
-<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229j">
-<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229j">
-<link rel="stylesheet" href="art/pattern-fx-c.css?v=20261229j">
-<link rel="stylesheet" href="art/avatar-motion.css?v=20261229j">
-<link rel="stylesheet" href="art/cheer-fx.css?v=20261229j">
-<link rel="stylesheet" href="art/motion.css?v=20261229j">
+<link rel="stylesheet" href="art/borders.css?v=20261230a">
+<link rel="stylesheet" href="art/borders-a.css?v=20261230a">
+<link rel="stylesheet" href="art/borders-b.css?v=20261230a">
+<link rel="stylesheet" href="art/borders-c.css?v=20261230a">
+<link rel="stylesheet" href="art/borders-play.css?v=20261230a">
+<link rel="stylesheet" href="art/themes.css?v=20261230a">
+<link rel="stylesheet" href="ui.css?v=20261230a">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261230a">
+<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261230a">
+<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261230a">
+<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261230a">
+<link rel="stylesheet" href="art/pattern-fx-c.css?v=20261230a">
+<link rel="stylesheet" href="art/avatar-motion.css?v=20261230a">
+<link rel="stylesheet" href="art/cheer-fx.css?v=20261230a">
+<link rel="stylesheet" href="art/motion.css?v=20261230a">
 </head>
 <body>
-<script src="art/kit.js?v=20261229j"></script>
+<script src="art/kit.js?v=20261230a"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -67,6 +67,7 @@
       <div class="start-fan" id="start-fan"></div>
     </div>
     <div class="title-block"><div class="title-main" data-logo></div><div class="title-sub">STRAIGHT!</div></div>
+    <button class="event-strip hidden" id="event-strip"></button>
     <div class="start-actions">
       <button class="btn primary big start-cta" id="start-btn">게임 시작</button>
       <div class="start-menu">
@@ -323,33 +324,34 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261229j"></script>
-<script src="art/icons-play.js?v=20261229j"></script>
-<script src="art/avatars.js?v=20261229j"></script>
-<script src="art/avatars-a.js?v=20261229j"></script>
-<script src="art/avatars-b.js?v=20261229j"></script>
-<script src="art/avatars-c.js?v=20261229j"></script>
-<script src="art/avatars-d.js?v=20261229j"></script>
-<script src="art/patterns.js?v=20261229j"></script>
-<script src="art/patterns-a.js?v=20261229j"></script>
-<script src="art/patterns-b.js?v=20261229j"></script>
-<script src="art/patterns-c.js?v=20261229j"></script>
-<script src="art/pattern-fx.js?v=20261229j"></script>
-<script src="art/pattern-fx-old.js?v=20261229j"></script>
-<script src="art/pattern-fx-a.js?v=20261229j"></script>
-<script src="art/pattern-fx-b.js?v=20261229j"></script>
-<script src="art/pattern-fx-c.js?v=20261229j"></script>
-<script src="art/cheers.js?v=20261229j"></script>
-<script src="art/cheer-fx.js?v=20261229j"></script>
+<script src="art/icons.js?v=20261230a"></script>
+<script src="art/icons-play.js?v=20261230a"></script>
+<script src="art/avatars.js?v=20261230a"></script>
+<script src="art/avatars-a.js?v=20261230a"></script>
+<script src="art/avatars-b.js?v=20261230a"></script>
+<script src="art/avatars-c.js?v=20261230a"></script>
+<script src="art/avatars-d.js?v=20261230a"></script>
+<script src="art/patterns.js?v=20261230a"></script>
+<script src="art/patterns-a.js?v=20261230a"></script>
+<script src="art/patterns-b.js?v=20261230a"></script>
+<script src="art/patterns-c.js?v=20261230a"></script>
+<script src="art/pattern-fx.js?v=20261230a"></script>
+<script src="art/pattern-fx-old.js?v=20261230a"></script>
+<script src="art/pattern-fx-a.js?v=20261230a"></script>
+<script src="art/pattern-fx-b.js?v=20261230a"></script>
+<script src="art/pattern-fx-c.js?v=20261230a"></script>
+<script src="art/cheers.js?v=20261230a"></script>
+<script src="art/cheer-fx.js?v=20261230a"></script>
 <script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
 // The rules, levels and missions the server also uses (functions/). ?v= is ENGINE_V in engine.js;
 // raise progress.js's when it changes.
 import * as Rules from "./functions/src/engine.js?v=3";
-import * as Progress from "./functions/src/progress.js?v=2";
-import * as Sets from "./functions/src/sets.js?v=1";
-import * as Switches from "./functions/src/switches.js?v=1";
+import * as Progress from "./functions/src/progress.js?v=3";
+import * as Sets from "./functions/src/sets.js?v=2";
+import * as Switches from "./functions/src/switches.js?v=2";
+import * as Events from "./functions/src/events.js?v=1";
 /* Firebase (app, auth, firestore) loads at startup. The account's progress lives in Firestore
    users/{uid}; without signing in, only AI matches are open and progress stays in this browser. */
 const firebaseConfig = {
@@ -378,7 +380,7 @@ try{
 try{ if(IS_LOCAL_DEV) LOCAL_APPCHECK_TOKEN = localStorage.getItem("straightAppCheckDebug"); }catch(e){}
 // Fraud Defense (reCAPTCHA Enterprise) site key — public; registered in Firebase App Check.
 var APP_CHECK_SITE_KEY = "6Lcq19wtAAAAALXhtiGYmavBSpqBaE5jI_XWDyEe";
-var PAGE_V = "20261229j";   // the ?v= of the files this page loads
+var PAGE_V = "20261230a";   // the ?v= of the files this page loads
 // The app's own number: raise it with every app sent to the stores. An older one than the operator's
 // "min" (functions/src/switches.js) is asked to update.
 var APP_V = 1;
@@ -724,6 +726,11 @@ function openInExternalBrowser(){
     gateEl("login-msg").textContent = "화면의 ⋯ 메뉴에서 'Safari로 열기'를 눌러 주세요.";
   }
 }
+function fmtWhen(ms){
+  if(!ms) return "-";
+  var d = new Date(ms), pad = function(n){ return ("0"+n).slice(-2); };
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
 function toMillis(v){
   if(!v) return 0;
   if(typeof v.toMillis==="function") return v.toMillis();
@@ -762,6 +769,7 @@ function hydrateProgress(uid, data){
 function loadAccount(user){
   var F = fbFs;
   var email = user.email || "";
+  watchEvents();
   return Promise.all([
     F.getDoc(F.doc(fbDb,"users",user.uid)),
     F.getDoc(F.doc(fbDb,"entitlements",user.uid)).catch(function(){ return null; }),
@@ -782,6 +790,9 @@ function loadAccount(user){
     tellErrors();
     var udata = userSnap.exists() ? userSnap.data() : null;
     account.consent = udata && udata.consent && udata.consent.version===POLICY_VERSION ? udata.consent : null;
+    account.dated = !!(udata && udata.createdAt);
+    account.old = !!udata;
+    account.joined = toMillis(udata && udata.createdAt);
     hydrateProgress(user.uid, udata);
     return loadSeasonMedal(user.uid).then(function(medal){
       account.medal = medal;
@@ -839,20 +850,27 @@ function walletTx(change){
     return next;
   }, function(e){ if(seen) account.wallet = seen; throw e; });
 }
-// Once per KST day: 2 coins, and 5 more on every 7th day in a row.
+// Once per KST day: 2 coins, and 5 more on every 7th day in a row; twice that during its event.
 function claimAttendance(){
   if(!account || !fbDb) return Promise.resolve(null);
+  var twice = !!eventOn("attend");
+  return attendOnce(twice ? Events.TIMES : 1).catch(function(e){
+    if(!twice) throw e;
+    return attendOnce(1);   // the event was over by the server's clock
+  }).catch(function(e){ console.error("출석 실패", e); return null; });
+}
+function attendOnce(times){
   var result = null;
   return walletTx(function(w){
     var today = kstDayNum();
     if(w && w.attendDay >= today) return null;
     var streak = (w && w.attendDay===today-1) ? w.streak+1 : 1;
-    var gain = 2 + (streak%7===0 ? 5 : 0);
+    var gain = (2 + (streak%7===0 ? 5 : 0))*times;
     var next = w ? readWallet(w) : emptyWallet();
     next.coins += gain; next.attendDay = today; next.streak = streak;
-    result = { gain:gain, streak:streak };
+    result = { gain:gain, streak:streak, times:times };
     return next;
-  }).then(function(){ return result; }, function(e){ console.error("출석 실패", e); return null; });
+  }).then(function(){ return result; });
 }
 
 /** 시즌 한정, the one thing the page buys by itself. */
@@ -884,8 +902,9 @@ function callServer(name, data){
 function failReason(e){ var why = e && e.details && e.details.reason; return why && why!=="internal" ? why : ""; }
 // Nickname change: the server claims the new name, takes the ticket, the free change or the coins,
 // and lets the old name go (functions/src/nick.js).
-function changeNickname(nick, ticket){
-  return callServer("nickChange", { nick:nick, ticket:ticket ? ticket.campaignId : null }).then(function(r){
+// price: what the player was shown when it is on sale; it never costs more.
+function changeNickname(nick, ticket, price){
+  return callServer("nickChange", Object.assign({ nick:nick, ticket:ticket ? ticket.campaignId : null }, price ? { price:price } : {})).then(function(r){
     if(r.wallet) account.wallet = readWallet(r.wallet);
     if(r.paid==="free" && account.nick) account.nick.free = false;
     keepNickname(nick);
@@ -946,6 +965,19 @@ function playAsGuest(){
 // config/app (functions/src/switches.js): parts that rest for a while, and the oldest app that still
 // works. If it can't be read nothing is closed here; the server looks at its own parts again.
 var appState = Switches.readApp(null), onAppState = null, oldApp = false;
+// config/events (functions/src/events.js): what is on, and until when. Only shown here: coins and prices are
+// worked out by the server, attendance by the rules.
+var eventDoc = {}, onEvents = null, eventsReady = Promise.resolve(), eventsWatched = false;
+function eventOn(kind){ return Events.liveEvents(eventDoc, serverNow())[kind] || null; }
+function watchEvents(){
+  if(eventsWatched) return;
+  eventsWatched = true;
+  eventsReady = new Promise(function(done){
+    setTimeout(done, 3000);
+    fbFs.onSnapshot(fbFs.doc(fbDb,"config","events"), function(snap){ eventDoc = Events.readEvents(snap.data()); done(); if(onEvents) onEvents(); },
+      function(e){ console.warn("이벤트를 불러오지 못했어요", e); done(); });
+  });
+}
 function setAppState(d){
   appState = Switches.readApp(d);
   askUpdate();
@@ -954,17 +986,19 @@ function setAppState(d){
 function watchApp(){
   fbFs.onSnapshot(fbFs.doc(fbDb,"config","app"), function(snap){ setAppState(snap.data()); }, function(e){ console.warn("점검 목록을 불러오지 못했어요", e); });
 }
-// Local only, with ?guest: ?off=shop,line closes parts, ?min=2 asks for an update.
+// Local only, with ?guest: ?off=shop,line closes parts, ?min=2 asks for an update, ?maint is 점검, ?event=mission,win opens events.
 function testApp(){
-  var q = new URLSearchParams(location.search), off = {};
+  var q = new URLSearchParams(location.search), off = {}, now = Date.now();
+  if(q.get("event")) eventDoc = Events.readEvents(Object.fromEntries(q.get("event").split(",").map(function(k){ return [k, { id:"test", start:now-36e5, end:now+2.5*864e5 }]; })));
   (q.get("off")||"").split(",").forEach(function(k){ off[k] = true; });
-  if(q.get("off") || q.get("min")) appState = Switches.readApp({ off:off, min:{ web:Number(q.get("min")), ios:Number(q.get("min")), android:Number(q.get("min")) } });
+  if(q.get("off") || q.get("min") || q.has("maint")) appState = Switches.readApp({ off:off, maint:q.has("maint") ? { message:"서버 점검 중이에요.", until:now+36e5 } : null, min:{ web:Number(q.get("min")), ios:Number(q.get("min")), android:Number(q.get("min")) } });
 }
-var REST_LINE = "지금은 점검 중이에요. 잠시 후 다시 이용해 주세요.";
+var REST_LINE = "지금은 점검 중이에요. 잠시 후 다시 이용해 주세요.", REST_MORE = "점검이 끝나면 다시 이용할 수 있어요.";
+function maintUntil(){ return "종료 예정 "+fmtWhen(appState.maint.until); }
 /** A part that rests: tells the player and returns true. What was begun or paid for goes on. */
 function resting(part){
-  if(!appState.off[part]) return false;
-  sayModal(Switches.PARTS.filter(function(p){ return p[0]===part; })[0][1]+" 점검 중", "점검이 끝나면 다시 이용할 수 있어요.");
+  if(!Switches.rests(appState, part)) return false;
+  sayModal(Switches.PARTS.filter(function(p){ return p[0]===part; })[0][1]+" 점검 중", appState.off[part] ? appState.say[part] || REST_MORE : appState.maint.message+(appState.maint.until ? "\n"+maintUntil() : ""));
   return true;
 }
 function mustUpdate(){ return APP_V < appState.min[APP_HOME]; }
@@ -1112,9 +1146,7 @@ function askNickname(defaultName, notice){
       // Progress from playing as a guest goes up with the new account.
       var progress = collectProgress();
       progress.straightNickname = nick;
-      var doc = { progress: progress, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() };
-      if(account.consent) doc.consent = account.consent;
-      return F.setDoc(F.doc(fbDb,"users",account.uid), doc, { merge:true }).then(function(){ writeSyncBase(account.uid, progress); });
+      return saveAccount(account.consent ? { progress:progress, consent:account.consent } : { progress:progress }).then(function(){ writeSyncBase(account.uid, progress); });
     }).then(function(){ enterGame(); }, failed);
   }
 }
@@ -1131,6 +1163,21 @@ function reserveExistingNick(){
       else if(snap.data().uid!==account.uid) mine = false;
     });
   }).then(function(){ return mine; }, function(){ return true; });
+}
+/** What is written to users/{uid} together with `more`: its first write also says when the account began, once
+ *  (firestore.rules). An account from before that stays without a date. */
+function accountDoc(more){
+  var doc = Object.assign({ updatedAt:fbFs.serverTimestamp() }, more);
+  if(!account.dated && !account.old) doc.createdAt = fbFs.serverTimestamp();
+  return doc;
+}
+function saveAccount(more){
+  var doc = accountDoc(more), save = function(d){ return fbFs.setDoc(fbFs.doc(fbDb,"users",account.uid), d, { merge:true }); };
+  return save(doc).catch(function(e){
+    if(!doc.createdAt || !e || e.code!=="permission-denied") throw e;
+    account.old = true;   // it began in another tab meanwhile
+    return save(accountDoc(more));
+  });
 }
 // 첫 로그인(또는 방침이 바뀐 뒤): 만 14세 이상 확인 + 이용약관·개인정보 동의. New players
 // save it together with their nickname; existing players save it right away.
@@ -1155,8 +1202,8 @@ function askConsent(saveNow){
       account.consent = { version:POLICY_VERSION, terms:true, privacy:true, age14:true, at:Date.now() };
       if(!saveNow){ resolve(); return; }
       btn.disabled = true;
-      F.setDoc(F.doc(fbDb,"users",account.uid), { consent:account.consent, updatedAt:F.serverTimestamp() }, { merge:true })
-        .then(resolve, function(e){
+      saveAccount({ consent:account.consent })
+        .then(function(){ account.dated = true; resolve(); }, function(e){
           btn.disabled = false;
           console.error("동의 저장 실패", e);
           err.textContent = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
@@ -1668,9 +1715,10 @@ function maybeRecordLocalGameResult(outcome, meta){
 // gameStart is only asked for when there is none. Without an account, or when the server
 // can't be reached, a game is just played.
 var myMissions = null;   // mission counts from the server: stats/{uid}.miss
+var myEvents = {};       // stats/{uid}.ev: today's win coins and the stamps so far
 function loadMyMissions(){
   if(!account || !fbDb) return Promise.resolve();
-  return fbGetDoc(fbDoc(fbDb,"stats",account.uid)).then(function(s){ myMissions = (s.exists() && s.data().miss) || {}; })
+  return fbGetDoc(fbDoc(fbDb,"stats",account.uid)).then(function(s){ var d = (s.exists() && s.data()) || {}; myMissions = d.miss || {}; myEvents = d.ev || {}; })
     .catch(function(e){ console.warn("미션 불러오기 실패", e); });
 }
 // Games the server hasn't answered about yet are kept on this device and sent again.
@@ -1702,7 +1750,22 @@ function applyJudged(r){
     if(r.lr.seasonGain>0) loadSeasonTop();
     renderStartMe();
   }
+  if(r.ev){
+    var day = kstDayNum();
+    if(r.ev.win) myEvents.win = { day:day, n:r.ev.win.n };
+    if(r.ev.stamp) myEvents.stamp = { id:(eventDoc.stamp||{}).id, day:day, n:r.ev.stamp.n };
+    if(r.ev.coins) reloadWallet();
+  }
   refreshMissionBadge();
+}
+/** The server put something in it. */
+function reloadWallet(){
+  var uid = account.uid;
+  return fbGetDoc(fbDoc(fbDb,"wallets",uid)).then(function(s){
+    if(!account || account.uid!==uid || !s.exists()) return;
+    account.wallet = readWallet(s.data());
+    renderCoinPills();
+  }).catch(function(e){ console.warn("지갑 새로고침 실패", e); });
 }
 var unsentRun = null;
 function sendUnsent(){
@@ -1717,7 +1780,7 @@ function sendUnsent(){
   return unsentRun;
 }
 function judgeGame(){
-  state.lastRank = null;
+  state.lastRank = state.lastEvent = null;
   state.judging = null;
   if(!account || !fbDb || !state.gid) return Promise.resolve();
   var gid = state.gid, data = { v:Rules.ENGINE_V, gid:gid };
@@ -1731,7 +1794,7 @@ function judgeGame(){
   saveUnsent(unsentGames().concat([{ uid:account.uid, at:Date.now(), data:data }]));
   return outbox.last.then(function(){ return sendGame(data, 4); }).then(function(r){
     applyJudged(r);
-    return function(){ state.judging = null; state.lastRank = r.lr; };
+    return function(){ state.judging = null; state.lastRank = r.lr; state.lastEvent = r.ev; };
   }, function(e){
     console.error("결과 저장 실패", e);
     return function(){ state.judging = e.final ? "refused" : "failed"; };
@@ -2390,7 +2453,7 @@ function withPlay(name, run){
   return loadPlay(name).then(run, function(e){ console.error("불러오기 실패: "+name, e); coinToast("불러오지 못했어요. 인터넷 연결을 확인해 주세요."); });
 }
 function switchScreen(name){
-  if(name==="game") state.lastRank = state.judging = null;
+  if(name==="game") state.lastRank = state.lastEvent = state.judging = null;
   if(name==="start" || name==="mode") setTimeout(askUpdate, 0);
   if(name==="start" && typeof refreshMissionBadge==="function"){ refreshMissionBadge(); if(G) refreshBookBadge(); }
   if(name==="win" && typeof renderWinProgress==="function") setTimeout(renderWinProgress, 0);
@@ -2408,7 +2471,7 @@ function switchScreen(name){
   ["start","avatar","mode","online-choice","room-create","join","lobby","count","play","order","game","win","collection","daily"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
-  if(name==="start"){ renderStartFan(); renderStartMe(); }
+  if(name==="start"){ renderStartFan(); renderStartMe(); renderEventStrip(); renderNoticeBanner(); }
   // Result screen: music off, and the next game moves on to the next track. Elsewhere it
   // comes back on (산책 on menus, the play's own songs from its first screen on).
   if(name==="win"){
@@ -2437,6 +2500,59 @@ function rememberLevel(label){
   if(account && label){ try{ localStorage.setItem(seenLevelKey(), label); }catch(e){} }
 }
 // Main screen, top left: my name tag as others see it (equipped avatar, title, border).
+// ---------- 🎉 이벤트 (functions/src/events.js) ----------
+var eventTimer = null;
+function liveEventList(){
+  var now = serverNow(), live = Events.liveEvents(eventDoc, now);
+  return Events.EVENTS.filter(function(e){ return live[e.id]; }).map(function(e){ return { e:e, on:live[e.id], end:Events.closesAt(live[e.id], now) }; });
+}
+function timeLeft(end){
+  var m = Math.max(1, Math.ceil((end-serverNow())/6e4));
+  return m>=1440 ? Math.floor(m/1440)+"일 남음" : m>=60 ? Math.floor(m/60)+"시간 남음" : m+"분 남음";
+}
+/** The mark beside a number that an event has doubled. */
+function eventChip(){ return "<em class=\"ev-chip\">이벤트 ×"+Events.TIMES+"</em>"; }
+function renderEventStrip(){
+  var b = $("event-strip"), list = liveEventList();
+  b.classList.toggle("hidden", !list.length);
+  $("screen-start").classList.toggle("has-event", !!list.length);
+  if(!list.length){ b.innerHTML = ""; return; }
+  b.innerHTML = Art.icon("party")+(list.length===1 ? "<b>"+list[0].e.name+"</b><small>"+timeLeft(list[0].end)+"</small>" : "<b>이벤트 "+list.length+"개 진행 중</b>");
+}
+$("event-strip").addEventListener("click", function(){ sfxSelect(); openEventModal(); });
+function stampBoardHTML(on){
+  var s = myEvents.stamp && myEvents.stamp.id===on.id ? myEvents.stamp.n : 0, out = "";
+  for(var d=1; d<=Events.STAMPS; d++){
+    var got = Events.STAMP_COINS[d];
+    out += "<span class=\"ev-stamp"+(d<=s ? " on" : "")+"\"><i>"+(d<=s ? Art.icon("star") : d)+"</i>"+(got ? "<small>"+COIN_SVG+"+"+got+"</small>" : "")+"</span>";
+  }
+  return "<div class=\"ev-stamps\">"+out+"</div>";
+}
+function openEventModal(){
+  var list = liveEventList();
+  if(!list.length){ renderEventStrip(); return; }
+  var day = kstDayNum(), wins = myEvents.win && myEvents.win.day===day ? myEvents.win.n : 0;
+  coinModal("🎉 이벤트", "<div class=\"ev-list\">"+list.map(function(x){
+    return "<section class=\"ev-item\"><div class=\"ev-top\"><b>"+x.e.name+"</b><small>"+fmtWhen(x.end-6e4)+" 종료</small></div><p>"+x.e.text+"</p>"+
+      (x.e.id==="win" ? "<p class=\"ev-now\">오늘 받은 보너스 "+wins+"/"+Events.WINS_A_DAY+"회</p>" : "")+(x.e.id==="stamp" ? stampBoardHTML(x.on) : "")+"</section>";
+  }).join("")+"</div>", [{ label:"닫기" }]);
+}
+/** What events gave for the game that just ended, one line each. */
+function eventLines(ev){
+  var out = [];
+  if(ev && ev.win) out.push("<span>🎉 승리 보너스 "+COIN_SVG+"<b>+"+ev.win.coins+"</b></span><small>"+ev.win.n+"/"+Events.WINS_A_DAY+"</small>");
+  if(ev && ev.stamp) out.push("<span>🎉 도장 "+ev.stamp.n+"개째"+(ev.stamp.coins ? " "+COIN_SVG+"<b>+"+ev.stamp.coins+"</b>" : "")+"</span><small>"+ev.stamp.n+"/"+Events.STAMPS+"</small>");
+  return out;
+}
+// Shown again whenever something opens or closes: at a start, at an end, at midnight in Korea.
+onEvents = function(){
+  renderEventStrip();
+  if(G.shop.redraw) G.shop.redraw();
+  clearTimeout(eventTimer);
+  var now = serverNow(), next = [(kstDayNum()+1)*864e5 - 324e5, now+36e5];
+  Object.keys(eventDoc).forEach(function(k){ [eventDoc[k].start, eventDoc[k].end].forEach(function(t){ if(t>now) next.push(t); }); });
+  if(Object.keys(eventDoc).length) eventTimer = setTimeout(onEvents, Math.min.apply(null, next)-now+500);
+};
 function renderStartMe(){
   var host = $("start-me");
   if(!host || typeof lobbySeatPlayer!=="function") return;
@@ -3096,6 +3212,7 @@ var state = {
   seats: null,     // online: how the server says each player looks
   judging: null,   // "sending" | "failed" | "refused": the result on its way to the server
   lastRank: null,
+  lastEvent: null,   // what events gave for the last game: { win: { n, coins }, stamp: { n, coins }, coins }
   prismRanks: [],
   fx: []
 };
@@ -4254,10 +4371,11 @@ $("online-back-btn").addEventListener("click", function(){
 // The list of games shows what rests.
 onAppState = function(){
   [["online","online"],["challenge","daily"],["puzzle","puzzle"],["tower","tower"],["adventure","adventure"],["line","line"]].forEach(function(x){
-    var b = $("mode-"+x[0]+"-btn"), off = !!appState.off[x[1]];
+    var b = $("mode-"+x[0]+"-btn"), off = Switches.rests(appState, x[1]);
     b.classList.toggle("rest", off);
     if(off && !b.querySelector(".mode-rest")) b.querySelector("small").insertAdjacentElement("afterend", el("small","mode-rest","점검 중"));
   });
+  renderNoticeBanner();
 };
 onAppState();
 $("mode-back-btn").addEventListener("click", function(){
@@ -5427,7 +5545,7 @@ function renderLpGain(host){
   var fromI = rankIndex(lr.before), toI = rankIndex(lr.after);
   var frac = function(rp, i){ var lo = RANK_FLOORS[i], hi = RANK_FLOORS[i+1]; return hi===undefined ? 1 : (rp-lo)/(hi-lo); };
   var next = RANK_FLOORS[toI+1];
-  wrap.innerHTML = "<div class=\"lp-top\"><span class=\"name-tag-lv "+rankBand("Lv."+(fromI+1))+"\" id=\"lp-lv\">Lv."+(fromI+1)+"</span><b>+"+lr.delta+" LP</b>"+
+  wrap.innerHTML = "<div class=\"lp-top\"><span class=\"name-tag-lv "+rankBand("Lv."+(fromI+1))+"\" id=\"lp-lv\">Lv."+(fromI+1)+"</span><b>+"+lr.delta+" LP"+(lr.extra ? " "+eventChip("level") : "")+"</b>"+
     "<small id=\"lp-left\">"+(next!==undefined ? "다음 레벨까지 "+(next-lr.after).toLocaleString()+" LP" : !RANK_BETA && lr.seasonGain>0 ? "시즌 LP "+lr.seasonLp.toLocaleString() : "최고 레벨")+"</small></div>"+
     "<div class=\"lp-bar\"><i id=\"lp-fill\" style=\"transform:scaleX("+frac(lr.before, fromI)+")\"></i></div><div class=\"lp-up hidden\" id=\"lp-up\">LEVEL UP!</div>";
   host.appendChild(wrap);
@@ -5503,6 +5621,7 @@ function claimFirstStep(f){
     return next;
   });
 }
+function missionCoins(P){ return P.each*(eventOn("mission") ? Events.TIMES : 1); }
 function missionRowHTML(title, p, n, coins, state, key){
   return "<div class=\"ms-row"+(state==="claimed" ? " done" : "")+"\"><div class=\"ms-main\"><div class=\"ms-top\"><b>"+title+"</b><small>"+p+"/"+n+"</small></div>"+
     "<div class=\"ms-bar\"><i style=\"transform:scaleX("+(n ? p/n : 0)+")\"></i></div></div>"+
@@ -5535,9 +5654,9 @@ function renderMissionBody(){
   } else {
     var P = MISSION_PERIODS.filter(function(x){ return x.id===missionTab; })[0];
     var ms = missionStatus(P), got = ms.filter(function(x){ return x.claimed; }).length;
-    html += "<div class=\"ms-head\"><span>"+P.name+" "+got+"/3</span><small>미션마다 "+P.each+"코인 · "+P.reset+"</small></div>";
+    html += "<div class=\"ms-head\"><span>"+P.name+" "+got+"/3</span><small>미션마다 "+missionCoins(P)+"코인 · "+P.reset+"</small>"+(eventOn("mission") ? eventChip("mission") : "")+"</div>";
     ms.forEach(function(x){
-      html += missionRowHTML(x.m.t, x.p, x.m.n, P.each, x.claimed ? "claimed" : x.ready ? "ready" : "todo", P.id+":"+x.i);
+      html += missionRowHTML(x.m.t, x.p, x.m.n, missionCoins(P), x.claimed ? "claimed" : x.ready ? "ready" : "todo", P.id+":"+x.i);
     });
   }
   body.innerHTML = html;
@@ -5593,11 +5712,12 @@ function renderWinProgress(){
   if(!host) return;
   host.innerHTML = "";
   if(state.play || !account){ host.classList.add("hidden"); return; }
-  var lines = state.daily ? [] : nextGoalLines();
+  var gifts = eventLines(state.lastEvent), lines = state.daily ? [] : nextGoalLines().slice(0, 2-gifts.length);
   var saving = { sending:"결과를 저장하는 중...", failed:"결과를 보내지 못했어요. 다음 접속 때 다시 보내요.", refused:"이 판은 레벨과 미션에 반영되지 않았어요." }[state.judging];
   if(state.lastRank) renderLpGain(host);
   else if(saving) host.appendChild(el("div","wp-row","<span>"+saving+"</span>"));
-  host.classList.toggle("hidden", !lines.length && !state.lastRank && !saving);
+  gifts.forEach(function(html){ host.appendChild(el("div","wp-row", html)); });
+  host.classList.toggle("hidden", !lines.length && !state.lastRank && !saving && !gifts.length);
   lines.forEach(function(x){
     var row = el(x.ready ? "button" : "div", "wp-row"+(x.ready ? " ready" : ""),
       "<span>"+x.t+"</span>"+(x.n && !x.rank ? "<small>"+x.p+"/"+x.n+"</small><div class=\"ms-bar\"><i style=\"transform:scaleX("+(x.p/x.n)+")\"></i></div>" : ""));
@@ -5856,7 +5976,7 @@ function openWalletModal(){
     "<div class=\"coin-balance\">"+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b></div>"+
     "<p class=\"coin-note\">👑 "+(member ? "남은 멤버십 기간 <b>"+fmtDate(w.membershipUntil)+"</b>까지" : "멤버십 없음")+"</p>"+
     "<div class=\"wallet-member-row\"><span>멤버십 30일</span><span class=\"wallet-price\">"+COIN_SVG+"<b>"+MEMBERSHIP_COINS+"</b></span><button class=\"btn primary\" id=\"wallet-buy-member\">"+(member ? "연장" : "구입")+"</button></div>"+
-    "<div class=\"wallet-member-row\"><span>닉네임 변경</span><span class=\"wallet-price\">"+(freeNick() ? "<b>무료 1회</b>" : COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b>")+"</span><button class=\"btn\" id=\"wallet-buy-nick\">변경</button></div>"+
+    "<div class=\"wallet-member-row\"><span>닉네임 변경</span><span class=\"wallet-price\">"+(freeNick() ? "<b>무료 1회</b>" : nickPriceHTML())+"</span><button class=\"btn\" id=\"wallet-buy-nick\">변경</button></div>"+
     "<p class=\"legal-links\">"+legalLinksHTML(false)+"</p>",
     [{ label:"🛍️ 상점", onClick:function(){ openShop(); } }, { label:"멤버십 혜택", onClick:function(){ openMembershipModal(openWalletModal); } }]
       .concat(coinStore ? [{ label:"💳 코인 충전", onClick:function(){ openChargeModal(openWalletModal); } }] : [], [{ label:"닫기" }]));
@@ -5888,14 +6008,14 @@ function openAttendanceModal(r){
   var dayInWeek = (r.streak-1) % 7 + 1;
   var cells = "";
   for(var d=1; d<=7; d++){
-    var gain = d===7 ? 7 : 2;
+    var gain = d===dayInWeek ? r.gain : d===7 ? 7 : 2;
     var cls = "attend-day"+(d<dayInWeek ? " done" : "")+(d===dayInWeek ? " done today" : "")+(d===7 ? " bonus" : "");
     cells += "<div class=\""+cls+"\"><span class=\"attend-label\">"+d+"일차</span><span class=\"attend-stamp\">"+(d<=dayInWeek ? "✓" : (d===7 ? "🎁" : ""))+"</span>"+
       "<span class=\"attend-gain\">"+COIN_SVG+gain+"</span></div>";
   }
   coinModal("📅 출석 체크",
     "<div class=\"attend-grid\">"+cells+"</div>"+
-    "<p class=\"coin-note\">오늘 "+COIN_SVG+"<b>+"+r.gain+"</b> 받았어요"+(r.gain>2 ? " · 7일 연속 보너스!" : "")+"</p>",
+    "<p class=\"coin-note\">오늘 "+COIN_SVG+"<b>+"+r.gain+"</b> 받았어요"+(dayInWeek===7 ? " · 7일 연속 보너스!" : "")+"</p>"+(r.times>1 ? "<p class=\"coin-note\">"+eventChip("attend")+"</p>" : ""),
     [{ label:"확인", primary:true }]);
 }
 // 닉네임 제재 (functions/src/nick.js): what the player is told, once, on the start screen.
@@ -5925,20 +6045,22 @@ function showNickNotice(ref){
   var n = account.nick, l = n.last, change = { label:n.free ? "무료로 바꾸기" : "닉네임 변경", primary:!!n.free, onClick:function(){ openNicknameChangeModal(); } };
   var from = cleanText(l.from, 16), to = cleanText(l.to || "", 16);
   if(l.renamed) coinModal("닉네임이 바뀌었어요",
-    "<p class=\"coin-note\"><b>"+from+"</b> 닉네임은 쓸 수 없어서<br><b>"+to+"</b>(으)로 바꿨어요.<br>"+(n.free ? "무료로 1회 바꿀 수 있어요." : "변경에는 "+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b>이 필요해요.")+"</p>",
+    "<p class=\"coin-note\"><b>"+from+"</b> 닉네임은 쓸 수 없어서<br><b>"+to+"</b>(으)로 바꿨어요.<br>"+(n.free ? "무료로 1회 바꿀 수 있어요." : "변경에는 "+COIN_SVG+"<b>"+nickPrice()+"</b>이 필요해요.")+"</p>",
     [change, { label:"확인", primary:!n.free }]);
   else coinModal("⚠️ 닉네임을 바꿔 주세요",
     "<p class=\"coin-note\"><b>"+from+"</b> 닉네임이 다른 플레이어를 불편하게 할 수 있어요.<br>"+(n.free ? "무료 변경 1회를 드렸어요.<br>" : "")+"바꾸지 않으면 기본 닉네임으로 바뀔 수 있어요.</p>",
     [change, { label:"나중에" }]);
   fbUpdateDoc(ref, { seen:n.count }).catch(function(e){ console.warn("닉네임 안내 확인 저장 실패", e); });
 }
+function nickPrice(){ return eventOn("nick") ? Events.NICK_PRICE : NICK_CHANGE_COINS; }
+function nickPriceHTML(){ return (eventOn("nick") ? "<s>"+NICK_CHANGE_COINS+"</s>" : "")+COIN_SVG+"<b>"+nickPrice()+"</b>"; }
 // 닉네임 변경: type → 중복 확인 → 변경하기 (only once the check passed for exactly that name).
 function openNicknameChangeModal(ticket){
   if(resting("nick")) return;
-  var w = account.wallet, free = !ticket && freeNick();
-  if(!ticket && !free && w.coins < NICK_CHANGE_COINS){
+  var w = account.wallet, free = !ticket && freeNick(), price = nickPrice();
+  if(!ticket && !free && w.coins < price){
     coinModal("코인이 부족해요",
-      "<p class=\"coin-note\">닉네임 변경에 "+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b>이 필요해요.<br>지금 "+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b> · <b>"+(NICK_CHANGE_COINS-w.coins)+"</b>코인 더 필요해요."+(coinStore ? "" : "<br>"+COIN_EARN_NOTE)+"</p>",
+      "<p class=\"coin-note\">닉네임 변경에 "+COIN_SVG+"<b>"+price+"</b>이 필요해요.<br>지금 "+COIN_SVG+"<b>"+w.coins.toLocaleString()+"</b> · <b>"+(price-w.coins)+"</b>코인 더 필요해요."+(coinStore ? "" : "<br>"+COIN_EARN_NOTE)+"</p>",
       chargeActions("💳 코인 충전", openWalletModal).concat([{ label:"← 뒤로", onClick:openWalletModal }]));
     return;
   }
@@ -5946,20 +6068,20 @@ function openNicknameChangeModal(ticket){
     "<p class=\"coin-note\">지금 닉네임 <b>"+cleanText(chosenNickname||"-", 16)+"</b></p>"+
     "<div class=\"nick-change-row\"><input type=\"text\" class=\"nickname-input\" id=\"nick-new\" maxlength=\"16\" placeholder=\"새 닉네임\"><button class=\"btn\" id=\"nick-check\">중복 확인</button></div>"+
     "<p class=\"nick-check-msg\" id=\"nick-msg\">한글 8자(영문 16자)까지 쓸 수 있어요.</p>"+
-    (ticket ? "<p class=\"coin-note\">🎟️ 닉네임 변경권을 사용해요</p>" : free ? "<p class=\"coin-note\">이번 변경은 무료예요 (1회)</p>" : "<p class=\"coin-note\">가격 "+COIN_SVG+"<b>"+NICK_CHANGE_COINS+"</b></p>"),
+    (ticket ? "<p class=\"coin-note\">🎟️ 닉네임 변경권을 사용해요</p>" : free ? "<p class=\"coin-note\">이번 변경은 무료예요 (1회)</p>" : "<p class=\"coin-note nick-price\">가격 "+nickPriceHTML()+"</p>"),
     [{ label:"변경하기", primary:true, onClick:function(btn){
         var nick = cleanNick($("nick-new").value);
         if(!checked || checked!==nick){ $("nick-msg").textContent = "먼저 중복 확인을 해 주세요."; $("nick-msg").className = "nick-check-msg bad"; return; }
         btn.disabled = true;
-        askModal({ title:"'"+nick+"'(으)로 바꿀까요?", body:ticket ? "닉네임 변경권을 사용해요." : free ? "무료 변경 1회를 사용해요." : NICK_CHANGE_COINS+"코인을 사용해요.", ok:"변경" }).then(function(yes){
+        askModal({ title:"'"+nick+"'(으)로 바꿀까요?", body:ticket ? "닉네임 변경권을 사용해요." : free ? "무료 변경 1회를 사용해요." : price+"코인을 사용해요.", ok:"변경" }).then(function(yes){
           if(!yes){ btn.disabled = false; return; }
-          changeNickname(nick, ticket).then(function(){
+          changeNickname(nick, ticket, ticket || free || price===NICK_CHANGE_COINS ? 0 : price).then(function(){
             if(ticket && ticket.onDone) ticket.onDone();
             chosenNickname = nick; closeModal(); renderCoinPills(); renderStartMe(); sfxCapture();
             coinToast("✏️ 닉네임이 <b>"+cleanText(nick,16)+"</b>(으)로 바뀌었어요");
           }).catch(function(e){
             btn.disabled = false;
-            $("nick-msg").textContent = failReason(e)==="taken" ? "방금 다른 사람이 가져갔어요. 다른 닉네임을 골라 주세요." : failReason(e)==="coins" ? "코인이 부족해요." : "바꾸지 못했어요. 잠시 후 다시 시도해 주세요.";
+            $("nick-msg").textContent = failReason(e)==="taken" ? "방금 다른 사람이 가져갔어요. 다른 닉네임을 골라 주세요." : failReason(e)==="coins" ? "코인이 부족해요." : failReason(e)==="off_sale" ? "가격이 바뀌었어요. 창을 닫고 다시 확인해 주세요." : "바꾸지 못했어요. 잠시 후 다시 시도해 주세요.";
             $("nick-msg").className = "nick-check-msg bad";
             console.error("닉네임 변경 실패", e);
           });
@@ -6080,7 +6202,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".coin-pill"), function(p
 });
 renderCoinPills();
 // Friends, invites and mail start once the account is in (after this script has run).
-setTimeout(function(){ startCoinStore(); startSocial(); startNoticeBanner(); if(account && fbDb) watchNickRecord(); selfCheckReport(); Promise.all([loadMyRank().then(renderStartMe), loadMyMissions()]).then(function(){ refreshMissionBadge(); return sendUnsent(); }); $("start-side").classList.remove("hidden"); if(isOperator()) openOperatorModal(); }, 0);
+setTimeout(function(){ onEvents(); renderNoticeBanner(); startCoinStore(); startSocial(); startNoticeBanner(); if(account && fbDb) watchNickRecord(); selfCheckReport(); Promise.all([loadMyRank().then(renderStartMe), loadMyMissions()]).then(function(){ refreshMissionBadge(); return sendUnsent(); }); $("start-side").classList.remove("hidden"); if(isOperator()) openOperatorModal(); }, 0);
 var attendTried = 0;
 function attendToday(){
   attendTried = kstDayNum();
@@ -6089,7 +6211,7 @@ function attendToday(){
     if(r && !OPERATOR_PAGE) openAttendanceModal(r);
   });
 }
-clockReady.then(attendToday);
+Promise.all([clockReady, eventsReady]).then(attendToday);
 // Still open past midnight, or brought back the next day: the new day starts on the main screen.
 function checkNewDay(){
   if(!account || !attendTried || kstDayNum()<=attendTried || document.hidden) return;
@@ -7439,6 +7561,7 @@ function loadMailOnce(){
       return Promise.all([F.getDoc(entryRef), F.getDoc(F.doc(fbDb,"users",uid,"mail",c.id))]).then(function(r){
         if(r[1].exists()) return;
         if(r[0].exists()){ list.push(c); return; }
+        if(c.joinedBefore && account.joined >= tsMillis(c.joinedBefore)) return;   // for those who were here before
         if(tsMillis(c.start) <= now && now <= tsMillis(c.end)){
           return F.setDoc(entryRef, { at:F.serverTimestamp() }).then(function(){ list.push(c); }, function(){});
         }
@@ -7484,15 +7607,18 @@ function claimMailNow(mailRef, c, add){
       add(got);
       got.lastBuy = "mail:"+c.id;
       tx.set(mailRef, { reward:c.rewardId, at:F.serverTimestamp() });
+      tx.update(mailEntry(c), { got:F.serverTimestamp() });
       tx.update(ref, c.rewardKind==="coins" ? { coins:got.coins, lastBuy:got.lastBuy } : { membershipUntil:got.membershipUntil, lastBuy:got.lastBuy });
     });
   }).then(function(){ account.wallet = got; renderCoinPills(); if(typeof renderStartMe==="function") renderStartMe(); });
 }
+/** The entry also says when the letter was taken, for the operators. */
+function mailEntry(c){ return fbFs.doc(fbDb,"campaigns",c.id,"entries",account.uid); }
 function claimMail(c, btn){
   var F = fbFs;
   btn.disabled = true;
   var mailRef = F.doc(fbDb,"users",account.uid,"mail",c.id);
-  var write;
+  var write, days = Number(c.rewardDays) || 30;
   if(c.rewardKind==="nickchange"){
     // The ticket is used when the new name is saved (or kept if the window is closed).
     btn.disabled = false;
@@ -7503,18 +7629,21 @@ function claimMail(c, btn){
     return;
   }
   if(c.rewardKind==="membership"){
-    write = claimMailToWallet(mailRef, c, function(w){ w.membershipUntil = Math.max(w.membershipUntil, serverNow()) + MEMBERSHIP_MS; });
+    write = claimMailToWallet(mailRef, c, function(w){ w.membershipUntil = Math.max(w.membershipUntil, serverNow()) + days*864e5; });
   } else if(c.rewardKind==="coins"){
     write = claimMailToWallet(mailRef, c, function(w){ w.coins += Number(c.rewardCoins); });
   } else {
-    write = F.setDoc(mailRef, { reward:c.rewardId, at:F.serverTimestamp() });
+    var b = F.writeBatch(fbDb);
+    b.set(mailRef, { reward:c.rewardId, at:F.serverTimestamp() });
+    b.update(mailEntry(c), { got:F.serverTimestamp() });
+    write = b.commit();
   }
   write.then(function(){
     if(!isConsumableReward(c.rewardKind)) grantMailReward(c.rewardId);
     mailItems = mailItems.filter(function(m){ return m.id!==c.id; });
     refreshSocialUI();
     if(c.rewardKind==="notice") return;
-    coinToast(c.rewardKind==="membership" ? "👑 멤버십 30일이 적용됐어요!" : "🎁 <b>"+cleanText(c.rewardName,20)+"</b> 받았어요!"+(isConsumableReward(c.rewardKind) ? "" : " 수집품에서 장착해 보세요."));
+    coinToast(c.rewardKind==="membership" ? "👑 멤버십 "+days+"일이 적용됐어요!" : "🎁 <b>"+cleanText(c.rewardName,20)+"</b> 받았어요!"+(isConsumableReward(c.rewardKind) ? "" : " 수집품에서 장착해 보세요."));
   }).catch(function(e){ console.error("우편 받기 실패", e); btn.disabled = false;
     sayModal("받지 못했어요", tsMillis(c.claimUntil) < serverNow() ? "수령 기간이 지났어요." : "잠시 후 다시 눌러 주세요."); });
 }
@@ -7549,25 +7678,35 @@ function setBan(uid, nick, days, reason){
 function liftBan(uid){ return fbFs.deleteDoc(fbFs.doc(fbDb,"bans",uid)); }
 
 // ---------- 📢 Notice banner (config/notice) on the main screen ----------
-var noticeUnsub = null;
+// Several can be up (list): the newest one the player hasn't closed is shown. 점검 comes first and can't be closed.
+var noticeUnsub = null, noticeDoc = null;
+function noticesUp(){
+  var n = noticeDoc || {}, now = serverNow(), list = (Array.isArray(n.list) ? n.list : []).filter(function(x){ return x && x.on===true && x.text; });
+  if(n.text && !list.some(function(x){ return x.text===n.text; })) list.push({ text:n.text, at:n.at, until:n.until });   // written by the operator tool
+  return list.filter(function(x){ return tsMillis(x.until) > now; }).sort(function(a, b){ return tsMillis(b.at) - tsMillis(a.at); })
+    .map(function(x){ return { text:x.text, key:String(tsMillis(x.at)) }; });
+}
+function noticesClosed(){ try{ return (localStorage.getItem("straightNoticeSeen") || "").split(",").filter(Boolean); }catch(e){ return []; } }
+function renderNoticeBanner(){
+  var host = $("notice-banner"), maint = appState.maint, seen = noticesClosed();
+  var n = maint ? null : noticesUp().filter(function(x){ return seen.indexOf(x.key)===-1; })[0];
+  host.innerHTML = "";
+  host.classList.toggle("hidden", !maint && !n);
+  if(maint) host.appendChild(el("span","notice-text","🔧 "+cleanText(maint.message,200)+(maint.until>serverNow() ? "<small>"+maintUntil()+"</small>" : "")));
+  if(!n) return;
+  host.appendChild(el("span","notice-text","📢 "+cleanText(n.text,120)));
+  var x = el("button","notice-x","✕");
+  x.setAttribute("aria-label", "닫기");
+  x.addEventListener("click", function(){
+    try{ localStorage.setItem("straightNoticeSeen", noticesClosed().concat([n.key]).slice(-20).join(",")); }catch(e){}
+    renderNoticeBanner();
+  });
+  host.appendChild(x);
+}
 function startNoticeBanner(){
   if(noticeUnsub || !account || !fbDb) return;
   var F = fbFs;
-  noticeUnsub = F.onSnapshot(F.doc(fbDb,"config","notice"), function(snap){
-    var host = $("notice-banner");
-    if(!host) return;
-    var n = snap.exists() ? snap.data() : null;
-    var live = n && n.text && tsMillis(n.until) > serverNow();
-    var dismissed = ""; try{ dismissed = localStorage.getItem("straightNoticeSeen") || ""; }catch(e){}
-    var id = n ? String(tsMillis(n.at)||"") : "";
-    if(!live || dismissed===id){ host.classList.add("hidden"); return; }
-    host.innerHTML = "";
-    host.appendChild(el("span","notice-text","📢 "+cleanText(n.text,120)));
-    var x = el("button","notice-x","✕");
-    x.addEventListener("click", function(){ try{ localStorage.setItem("straightNoticeSeen", id); }catch(e){} host.classList.add("hidden"); });
-    host.appendChild(x);
-    host.classList.remove("hidden");
-  }, function(){});
+  noticeUnsub = F.onSnapshot(F.doc(fbDb,"config","notice"), function(snap){ noticeDoc = snap.exists() ? snap.data() : null; renderNoticeBanner(); }, function(){});
 }
 function renderOpNotice(body){
   var F = fbFs;
@@ -7579,20 +7718,21 @@ function renderOpNotice(body){
     var text = cleanText($("op-notice-text").value, 120).trim();
     if(!text){ alert("공지 내용을 입력해 주세요."); return; }
     b.disabled = true;
-    F.setDoc(F.doc(fbDb,"config","notice"), { text:text, until:new Date(serverNow() + Number($("op-notice-hours").value)*3600e3), at:F.serverTimestamp() })
+    F.setDoc(F.doc(fbDb,"config","notice"), { text:text, until:new Date(serverNow() + Number($("op-notice-hours").value)*3600e3), at:F.serverTimestamp() }, { merge:true })
       .then(function(){ coinToast("📢 공지를 게시했어요."); renderOpNotice(body); })
       .catch(function(e){ console.error("공지 게시 실패", e); b.disabled = false; });
   }));
   actions.appendChild(smallBtn("공지 내리기", false, function(){
-    F.setDoc(F.doc(fbDb,"config","notice"), { text:"", until:new Date(0), at:F.serverTimestamp() }).then(function(){ renderOpNotice(body); });
+    F.setDoc(F.doc(fbDb,"config","notice"), { text:"", until:new Date(0), at:F.serverTimestamp(),
+      list:((noticeDoc && noticeDoc.list) || []).map(function(x){ return Object.assign({}, x, { on:false }); }) }).then(function(){ renderOpNotice(body); });
   }));
   body.appendChild(actions);
   F.getDoc(F.doc(fbDb,"config","notice")).then(function(s){
-    var n = s.exists() ? s.data() : null, host = $("op-notice-now");
+    var host = $("op-notice-now");
+    noticeDoc = s.exists() ? s.data() : null;
     if(!host) return;
-    host.innerHTML = n && n.text && tsMillis(n.until) > serverNow()
-      ? "<div class=\"op-tr\"><span>게시 중</span><b>"+cleanText(n.text,120)+"</b><small class=\"ok\">"+fmtWhen(tsMillis(n.until))+"까지</small></div>"
-      : "<div class=\"op-tr\"><span>게시 중</span><b>없음</b></div>";
+    host.innerHTML = noticesUp().map(function(n){ return "<div class=\"op-tr\"><span>게시 중</span><b>"+cleanText(n.text,120)+"</b></div>"; }).join("")
+      || "<div class=\"op-tr\"><span>게시 중</span><b>없음</b></div>";
   }).catch(function(){});
 }
 
@@ -7625,9 +7765,11 @@ function renderOpSwitches(body){
       if(!yes) return;
       b.disabled = true;
       var batch = F.writeBatch(fbDb);
-      batch.set(F.doc(fbDb,"config","app"), { off:off, min:min, at:F.serverTimestamp() });
+      // What the company's site wrote stays: the words for a part that still rests, and 점검.
+      var next = { off:off, min:min, say:Object.fromEntries(Object.entries(appState.say).filter(function(x){ return off[x[0]]; })), maint:appState.maint };
+      batch.set(F.doc(fbDb,"config","app"), Object.assign({ at:F.serverTimestamp() }, next));
       batch.set(F.doc(F.collection(fbDb,"appLog")), { by:account.uid, at:F.serverTimestamp(), off:off, min:min, why:why });
-      batch.commit().then(function(){ coinToast("🔧 저장했어요."); setAppState({ off:off, min:min }); if(body.isConnected) renderOpSwitches(body); })
+      batch.commit().then(function(){ coinToast("🔧 저장했어요."); setAppState(next); if(body.isConnected) renderOpSwitches(body); })
         .catch(function(e){ console.error("기능 저장 실패", e); b.disabled = false; sayModal("저장하지 못했어요", "잠시 후 다시 눌러 주세요."); });
     });
   }));
@@ -7666,7 +7808,10 @@ function openReportModal(target){
           .catch(function(e){
             console.error("신고 실패", e);
             btn.disabled = false;
-            coinToast(e && e.code==="permission-denied" ? "이 플레이어는 오늘 이미 신고했어요." : "신고를 보내지 못했어요. 잠시 후 다시 시도해 주세요.");
+            if(!e || e.code!=="permission-denied"){ coinToast("신고를 보내지 못했어요. 잠시 후 다시 시도해 주세요."); return; }
+            fbFs.getDoc(fbFs.doc(fbDb,"reportBlocks",account.uid)).then(function(s){ return s.exists() ? tsMillis(s.data().until) : 0; }, function(){ return 0; }).then(function(until){
+              coinToast(until > serverNow() ? "신고 이용이 제한됐어요. "+fmtWhen(until)+"부터 다시 신고할 수 있어요." : "이 플레이어는 오늘 이미 신고했어요.");
+            });
           });
       } },
      { label:"🚫 차단", onClick:function(){
@@ -7695,7 +7840,7 @@ var SANCTION_STEPS = {
   cheat:{ name:"조작", steps:["forever"] }
 };
 function reasonCategory(reason){ return /탈주/.test(reason) ? "leave" : /버그|조작/.test(reason) ? "bug" : /닉네임/.test(reason) ? "nick" : "spam"; }
-function stepLabel(st){ return st==="clear" ? "무혐의" : st==="warn" ? "경고" : st==="rename" ? "기본 닉네임" : st==="forever" ? "영구 정지" : st+"일 정지"; }
+function stepLabel(st){ return st==="clear" ? "무혐의" : st==="lift" ? "정지 해제" : st==="block" ? "신고 제한 7일" : st==="unblock" ? "신고 제한 해제" : st==="warn" ? "경고" : st==="rename" ? "기본 닉네임" : st==="forever" ? "영구 정지" : st+"일 정지"; }
 function sanctionLine(x){
   var cat = SANCTION_STEPS[x.cat];
   return (cat ? cat.name+" · " : "")+stepLabel(x.action==="ban" ? x.days : x.action)+(x.reason ? " ("+cleanText(x.reason,40)+")" : "");
@@ -7708,7 +7853,7 @@ function loadSanctions(uid){
 }
 function recommendedStep(cat, history){
   var steps = SANCTION_STEPS[cat].steps;
-  var prior = history.filter(function(x){ return x.cat===cat && x.action!=="clear"; }).length;
+  var prior = history.filter(function(x){ return x.cat===cat && x.counted!==false && ["clear","lift","block","unblock"].indexOf(x.action)===-1; }).length;
   return { step:steps[Math.min(prior, steps.length-1)], prior:prior };
 }
 function recordSanction(x){
@@ -7964,11 +8109,6 @@ function kstDayStart(){
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - 9*3600*1000);
 }
 function opStat(label, id){ return "<div class=\"op-stat\"><b id=\""+id+"\">…</b><small>"+label+"</small></div>"; }
-function fmtWhen(ms){
-  if(!ms) return "-";
-  var d = new Date(ms), pad = function(n){ return ("0"+n).slice(-2); };
-  return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());
-}
 
 // 📊 현황: who's on now and today's numbers.
 function renderOpStatus(body){
@@ -9057,7 +9197,6 @@ function deleteAccountData(){
     });
     seasons.forEach(function(m){ del(ref("ranks", m, "players", uid)); });
     del(ref("levels", uid));
-    del(ref("stats", uid));
     del(ref("games", "s_"+uid));
     del(ref("games", "d_"+uid));
     del(ref("presence", uid));
@@ -9075,6 +9214,7 @@ function deleteAccountData(){
       docsOf(r[5]).forEach(function(d){ b.delete(d.ref); });
       if(r[6] && r[6].exists() && r[6].data().uid===uid) b.delete(r[6].ref);
       b.delete(ref("boxes", uid));
+      b.delete(ref("stats", uid));
       b.delete(ref("wallets", uid));
       b.delete(ref("users", uid));
       return b.commit();
@@ -9458,7 +9598,7 @@ var G = {
   db:function(){ return { F:fbFs, db:fbDb }; },
   /** 상점 (plays/shop.js). redraw() is the shop's own: the page calls it when the wallet or the membership changed. */
   shop:{
-    Sets:Sets, ask:function(data){ return askShop(data).then(function(r){ renderCoinPills(); return r; }); }, load:loadBox, reason:failReason, redraw:null,
+    Sets:Sets, Events:Events, event:eventOn, ask:function(data){ return askShop(data).then(function(r){ renderCoinPills(); return r; }); }, load:loadBox, reason:failReason, redraw:null,
     item:itemByKey, parts:setParts, name:setName, usable:canUse, had:partsHad, row:setRowHTML, preview:partPreviewHTML, LABELS:PART_LABELS,
     /** What the player has for good, as keys: the membership's own sets are not in it. */
     owned:function(){ return new Set([].concat.apply([], Sets.SHOP_SETS.map(function(set){ return set.parts; })).filter(function(key){ var s = itemByKey(key); return ownsItem(s.kind, s.id); })); },

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BUNDLES, bundlePrice, bundlesAt, drawsLeft, MEMBER_SETS, memberMonth, partsLeft, setById, setOf, SETS, SHOP_SETS } from "../src/sets.js";
+import { BUNDLES, bundlePrice, bundlesAt, drawsLeft, MEMBER_SETS, memberMonth, partsLeft, setById, setOf, SETS, SHOP_SETS, useDraw } from "../src/sets.js";
 import { DAY, T0 } from "./helpers.js";
 
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8").split("\n");
@@ -54,4 +54,9 @@ test("two free draws for every 30 days of membership", () => {
   assert.equal(memberMonth(more, T0), until);
   assert.deepEqual([drawsLeft(used(2), more, T0 + DAY), drawsLeft(used(2), more, until + DAY)], [0, 2]);
   assert.equal(memberMonth(until + 600000, T0), until + 600000, "a phone's clock that is ten minutes ahead");
+  // A letter of some days, or a recall, moves the end: the same 30 days go on.
+  assert.deepEqual([-20, 1, 7, 33].map((d) => drawsLeft(used(2), until + d * DAY, T0 + DAY)), [0, 0, 0, 0]);
+  assert.deepEqual([useDraw(null, until, T0), useDraw(used(1), until + DAY, T0), useDraw(used(2), until + DAY, until)], [used(1), used(2), used(1, until + DAY)]);
+  const soon = T0 + 1800000;   // the last hour of a membership
+  assert.deepEqual([useDraw(null, soon, T0), drawsLeft(used(2, soon), soon, T0)], [used(1, soon), 0]);
 });

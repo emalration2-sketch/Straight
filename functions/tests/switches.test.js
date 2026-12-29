@@ -16,9 +16,11 @@ const user = (r, uid) => r.store.put(`users/${uid}`, { progress: { straightNickn
 
 /* ---------------- switches ---------------- */
 test("config/app: whatever is there, only known parts and whole versions count", () => {
-  const none = { off: {}, min: { ios: 0, android: 0, web: 0 } };
+  const none = { off: {}, say: {}, min: { ios: 0, android: 0, web: 0 }, maint: null };
   assert.deepEqual([undefined, null, {}, { off: null, min: 7 }, { off: { shop: "yes", x: true }, min: { ios: "3", android: -1, web: 1.5 } }].map(readApp), Array(5).fill(none));
-  assert.deepEqual(readApp({ off: { shop: true, nick: false }, min: { ios: 4 } }), { off: { shop: true }, min: { ios: 4, android: 0, web: 0 } });
+  assert.deepEqual(readApp({ off: { shop: true, nick: false }, min: { ios: 4 } }), { ...none, off: { shop: true }, min: { ios: 4, android: 0, web: 0 } });
+  assert.deepEqual(readApp({ off: { shop: true }, say: { shop: "고치는 중", nick: "이건 열려 있음", x: 1 }, maint: { message: "점검", until: "내일" } }), { ...none, off: { shop: true }, say: { shop: "고치는 중" }, maint: { message: "점검", until: null } });
+  assert.deepEqual([{ message: "" }, { until: 5 }, "점검", { message: 7 }].map((maint) => readApp({ maint }).maint), [null, null, null, null]);
   assert.equal(new Set(PARTS.map(([id]) => id)).size, PARTS.length);
 });
 test("a part that rests doesn't start, and only that part", async () => {
@@ -39,6 +41,13 @@ test("a part that rests doesn't start, and only that part", async () => {
   off(r, "shop");
   assert.equal(await reason(shopCall(r.deps, call("u1", { act: "draw", free: false }))), "resting");
   assert.equal(await reason(gameStartCall(r.deps, call("u1", { kind: "solo", v }))), "ok", "혼자하기 can't be turned off");
+});
+test("점검: 멀티플레이 and 챌린지 don't start, everything else goes on", async () => {
+  const r = rig();
+  user(r, "u1"); wallet(r, "u1");
+  r.store.put("config/app", { maint: { message: "점검 중", until: null } });
+  const start = (kind, more) => reason(gameStartCall(r.deps, call("u1", { kind, v, ...more })));
+  assert.deepEqual([await start("online", { room: "ABCDE", difficulty: "hard", ai: [] }), await start("daily"), await start("solo"), await reason(shopCall(r.deps, call("u1", { act: "draw", free: false })))], ["resting", "resting", "ok", "ok"]);
 });
 test("what is paid is still given, and a game that is on still counts", async () => {
   const r = rig();

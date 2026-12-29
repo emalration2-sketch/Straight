@@ -90,7 +90,7 @@ export function rig(env = ENV) {
     short: (s, order) => store.peek(shortagePath(txKey(s, order))),
   };
 }
-export const call = (uid, data, provider = "google.com") => ({ uid, provider, data });
+export const call = (uid, data, provider = "google.com", authTime = T0) => ({ uid, provider, data, authTime });
 export const pid = (coins) => `straight.coins_${coins}`;
 export function playReceipt(r, uid, coins, order, over = {}) {
   const token = `playtoken-${order}`;

@@ -102,6 +102,7 @@ export async function main() {
   is(await write(cat, set("rooms/HJKLM", { ...live, phase: "lobby", gid: null })), true, "back to the lobby");
 
   // ---- account deletion ----
-  is(await write(cat, del(`stats/${cat.uid}`), del(`games/s_${cat.uid}`), del(`games/d_${cat.uid}`), del(`levels/${cat.uid}`)), true, "deleting one's own records");
+  await write(owner, set(`wallets/${cat.uid}`, { coins: 3, items: [], membershipUntil: 0 }));
+  is([await write(cat, del(`stats/${cat.uid}`)), await write(cat, del(`games/s_${cat.uid}`), del(`games/d_${cat.uid}`), del(`levels/${cat.uid}`)), await write(cat, del(`stats/${cat.uid}`), del(`wallets/${cat.uid}`))], [false, true, true], "one's own records, the counted wins only with the wallet");
   is(await write(cat, del(`stats/${dan.uid}`)), false, "not somebody else's");
 }

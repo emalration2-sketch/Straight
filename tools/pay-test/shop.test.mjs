@@ -27,7 +27,7 @@ export async function main() {
   const sale = bundlesAt(Date.now())[0], other = SHOP_SETS.find((s) => !bundlesAt(Date.now()).includes(s));
   await write(owner, set(at(cat), { ...base, items: [sale.parts[1]] }));
   is((await call(cat, "shop", { act: "bundle", id: other.id, price: 390 })).error, "off_sale", "another month's");
-  is((await call(cat, "shop", { act: "bundle", id: sale.id, price: 390 })).error, "off_sale", "at the price for one part more");
+  is((await call(cat, "shop", { act: "bundle", id: sale.id, price: 150 })).error, "off_sale", "at a price for one part less");
   const b = await call(cat, "shop", { act: "bundle", id: sale.id, price: 270 });
   is([b.wallet?.coins, b.wallet?.items], [730, [sale.parts[1], sale.parts[0], sale.parts[2]]], "a bundle");
 

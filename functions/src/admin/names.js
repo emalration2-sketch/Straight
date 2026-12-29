@@ -29,9 +29,9 @@ export const ITEM_NAMES = {
   ...Object.fromEntries(Object.entries(NAMES).flatMap(([kind, list]) => Object.entries(list).map(([id, name]) => [`${kind}:${id}`, name]))),
   ...Object.fromEntries(Object.entries(LOOKS.avatar).map(([name, it]) => [it.key, name])),
 };
-const KINDS = { avatar: "캐릭터", pattern: "패턴", border: "테두리", theme: "테마", cheer: "표현", title: "칭호" };
+export const KIND_NAMES = { avatar: "캐릭터", pattern: "패턴", border: "테두리", theme: "테마", cheer: "표현", title: "칭호" };
 /** "border:bolt" -> "테두리 「볼트」"; one this list doesn't know is shown by its key. */
 export function itemName(key) {
   const [kind, id = ""] = String(key).split(":");
-  return `${KINDS[kind] ?? kind} 「${ITEM_NAMES[key] ?? id}」`;
+  return `${KIND_NAMES[kind] ?? kind} 「${ITEM_NAMES[key] ?? id}」`;
 }

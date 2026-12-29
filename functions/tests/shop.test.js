@@ -91,12 +91,13 @@ test("a bundle costs less for every part that is there", async () => {
   const s = shop(1000), id = "shrimp", parts = setById(id).parts;   // on sale at T0
   assert.equal(await reason(s.buy("tiger", 390)), "off_sale", "another month's");
   assert.equal(await reason(s.buy("peacock", 390)), "off_sale", "membership only");
-  assert.equal(await reason(s.buy(id, 270)), "off_sale", "not at that price");
+  assert.deepEqual([await reason(s.buy(id, 270)), await reason(s.buy(id, 391)), await reason(s.buy(id, "390"))], ["off_sale", "off_sale", "off_sale"], "not at that price");
   assert.deepEqual([(await s.buy(id, 390)).wallet.items, s.wallet().coins, s.wallet().lastBuy], [parts, 610, "bundle:shrimp"]);
   assert.equal(await reason(s.buy(id, 30)), "all_owned");
   s.r.store.put("wallets/u1", { coins: 200, paid: 100, items: ["pattern:spider", "border:shell"], membershipUntil: 0 });
-  assert.equal(await reason(s.buy("spider", 390)), "off_sale");
+  assert.equal(await reason(s.buy("spider", 390)), "coins", "it costs less than the player saw: 270, not 390");
   assert.equal(await reason(s.buy("spider", 270)), "coins");
+  assert.equal(await reason(s.buy("spider", 260)), "off_sale", "the player saw less than it costs");
   s.r.store.put("wallets/u1", { ...s.wallet(), items: ["pattern:spider", "border:spider", "border:shell"] });
   const w = (await s.buy("spider", 150)).wallet;
   assert.deepEqual([w.coins, w.paid, w.items.slice(-1)], [50, 50, ["avatar:spider"]]);
@@ -116,5 +117,5 @@ test("two phones at once pay once", async () => {
 test("only signed-in players, only these questions", async () => {
   const s = shop();
   assert.equal(await reason(shopCall(s.r.deps, call("u1", { act: "draw", free: false }, "anonymous"))), "login");
-  for (const d of [null, {}, { act: "draw" }, { act: "draw", free: 1 }, { act: "toString" }, { act: "draw", free: false, price: 0 }, { act: "bundle", id: "shrimp" }, { act: "pick", id: "x" }]) assert.equal(await reason(s.ask(d)), "input", JSON.stringify(d));
+  for (const d of [null, {}, { act: "draw" }, { act: "draw", free: 1 }, { act: "toString" }, { act: "draw", free: false, price: 0, more: 1 }, { act: "bundle", id: "shrimp" }, { act: "pick", id: "x" }]) assert.equal(await reason(s.ask(d)), "input", JSON.stringify(d));
 });

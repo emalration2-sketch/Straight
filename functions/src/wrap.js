@@ -33,7 +33,8 @@ export function adminCallable(body) {
   const emulator = process.env.FUNCTIONS_EMULATOR === "true", origins = (process.env.HQ_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean);
   return onCall({ enforceAppCheck: false, cors: emulator ? true : origins.length ? origins : false, maxInstances: 2 }, async (req) => {
     try {
-      return await body(deps(), { uid: req.auth?.uid, provider: req.auth?.token.firebase?.sign_in_provider, data: req.data });
+      const { uid, token } = req.auth ?? {};
+      return await body(deps(), { uid, provider: token?.firebase?.sign_in_provider, authTime: (token?.auth_time ?? 0) * 1000, data: req.data });
     } catch (err) {
       logError("admin", err);
       return { ok: false, v: 1, error: { code: "internal", message: "처리하지 못했습니다. 잠시 후 다시 시도해 주세요." } };

@@ -9,7 +9,7 @@
 | 업데이트 안내 창 | 정한 버전보다 낮은 앱은 업데이트해야 들어온다 | `운영자 도구 > 기능`의 최소 버전 |
 | 옛 버전 허용 | 규칙이 바뀌어도 바로 앞 버전으로 며칠 더 즐길 수 있다 | `functions/src/engines.js` |
 
-값은 문서 하나 `config/app { off, min, at }`에 있다. 모양과 목록은 `functions/src/switches.js`(화면과 서버가 같이 쓴다. 고치면 `index.html`의 `switches.js?v=`를 올린다). 바꿀 때마다 누가 언제 왜 바꿨는지 `appLog`에 남고, 고치거나 지울 수 없다.
+값은 문서 하나 `config/app { off, say, min, maint, at }`에 있다. `say`는 멈춘 기능마다 보여 줄 안내 글, `maint`는 점검(멀티플레이와 챌린지만 쉰다)이다. 이 둘은 관리자 화면에서만 넣고, 운영자 도구는 있던 값을 지우지 않는다. 모양과 목록은 `functions/src/switches.js`(화면과 서버가 같이 쓴다. 고치면 `index.html`의 `switches.js?v=`를 올린다). 바꿀 때마다 누가 언제 왜 바꿨는지 `appLog`에 남고, 고치거나 지울 수 없다.
 
 ## 기능 중지
 

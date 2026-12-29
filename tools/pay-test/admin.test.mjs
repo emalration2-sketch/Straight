@@ -12,7 +12,7 @@ export async function main() {
   is([await write(op, set("hq/link", { on: true })), await write(cat, set("hq/link", { on: true }))], [false, false], "nobody turns it on from an app");
   await write(owner, set("hq/link", { on: true }), set(`hqAccounts/${boss.uid}`, { role: "admin", name: "관리자" }), set(`hqAccounts/${ok.uid}`, { role: "approver", name: "승인 계정" }));
   is([await code(boss, "whoami"), await code(ok, "whoami"), await code(cat, "whoami"), await code(op, "whoami"), await code(null, "whoami")], ["ok", "ok", "forbidden", "forbidden", "unauthenticated"], "the list decides, not devAccounts");
-  is([await code(ok, "user.list", { kind: "joined" }), await code(boss, "ban.set"), (await call(boss, "admin", { action: "whoami" })).error.code], ["forbidden", "unknown_action", "bad_version"], "roles");
+  is([await code(ok, "user.list", { kind: "joined" }), await code(boss, "ban.sett"), (await call(boss, "admin", { action: "whoami" })).error.code], ["forbidden", "unknown_action", "bad_version"], "roles");
 
   // Everything of HQ's is closed to every app: players, the game's operators, and the admin accounts themselves.
   for (const path of ["hq/link", "hq/released", `hqAccounts/${boss.uid}`, "hqLog/x", "hqSeen/x"]) for (const user of [cat, op, boss])

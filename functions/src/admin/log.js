@@ -1,9 +1,9 @@
-// hqLog: what HQ did. Written before the thing itself; if it can't be written, nothing happens.
+// hqLog: what HQ did (written together with it, work.js) and whom it looked at (written first: no line, no look).
 import { ms } from "../docs.js";
 import { no } from "./refuse.js";
 
 export const LOG_KINDS = [
-  { id: "grant", name: "지급과 회수" }, { id: "sanction", name: "신고와 제재" }, { id: "issue", name: "오류와 문의" },
+  { id: "grant", name: "지급과 회수" }, { id: "event", name: "이벤트" }, { id: "sanction", name: "신고와 제재" }, { id: "issue", name: "오류와 문의" },
   { id: "system", name: "공지와 점검" }, { id: "approve", name: "승인과 비상 정지" }, { id: "view", name: "유저 열람" },
 ];
 const SAME_LOOK = 5 * 60000, PAGE = 30, READ = 200, MOST = 5000;

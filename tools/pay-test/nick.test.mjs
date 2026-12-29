@@ -1,11 +1,11 @@
 // Nicknames: the first name, changing it, and an operator's sanction (functions/src/nick.js, firestore.rules).
-import { call, del, is, owner, read, set, signIn, write } from "./client.mjs";
+import { call, del, is, NOW, owner, patch, read, set, signIn, write } from "./client.mjs";
 
 export async function main() {
   const [cat, dog, op] = await Promise.all(["nickcat", "nickdog", "nickop"].map(signIn)), now = new Date();
   await write(owner, set("devAccounts/nickop@example.com", { role: "dev" }));
   const claim = (u, nick) => write(u, set(`nicknames/${nick}`, { uid: u.uid, nick, at: now }));
-  const join = (u, nick) => write(u, set(`users/${u.uid}`, { progress: { straightNickname: nick }, createdAt: now }));
+  const join = (u, nick) => write(u, set(`users/${u.uid}`, { progress: { straightNickname: nick }, createdAt: NOW }));
   const day = Math.floor((Date.now() + 32400000) / 86400000);
 
   // ---- the first name is the player's own doing, the next one the server's ----
@@ -34,7 +34,7 @@ export async function main() {
   is([await claim(cat, "강아지"), (await call(cat, "nickChange", { nick: "강아지", ticket: null })).error], [false, "taken"], "nobody gets the sanctioned name");
   const two = await call(op, "nickSanction", { ...about, nick: "멍멍이" });
   is([two.renamed, two.nth, two.free, /^플레이어\d+$/.test(two.nick)], [true, 2, false, true], "a default name");
-  is(await write(dog, set(`users/${dog.uid}`, { progress: { straightNickname: "멍멍이" }, createdAt: now })), false, "the old name can't be put back");
+  is(await write(dog, patch(`users/${dog.uid}`, { progress: { straightNickname: "멍멍이" } })), false, "the old name can't be put back");
   is((await call(dog, "nickChange", { nick: "바둑이", ticket: null })).error, "coins", "paid from now on");
   is((await read(op, `users/${dog.uid}`)).progress.straightNickname, two.nick, "the default name stays");
 

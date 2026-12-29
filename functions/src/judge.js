@@ -11,9 +11,11 @@
 import { ENGINES, rulesOfVersion } from "./engines.js";
 import { addCounts, addLp, CHALLENGE_LP, dayKey, kstDay, lastSeasonOf, RANK_MAX_LP, seasonOf, weeklyId, winLp } from "./progress.js";
 import { challengeSeed } from "./deals.js";
-import { gamePath, levelPath, ms, rankPath, seasonPath, scorePath, statsPath, userPath } from "./docs.js";
+import { emptyWallet } from "./coins.js";
+import { gamePath, levelPath, ms, rankPath, seasonPath, scorePath, statsPath, userPath, walletPath } from "./docs.js";
+import { eventGame } from "./events.js";
 import { fail } from "./fail.js";
-import { isRecord, needOn, needUid, readData } from "./input.js";
+import { eventsNow, isRecord, needOn, needUid, readData } from "./input.js";
 import { checkedLook, medalsOf, nickOf, STARTER } from "./looks.js";
 
 const DAY_MS = 86400000, MAX_MOVES = 800;
@@ -159,9 +161,9 @@ export async function gameFinishCall(deps, call) {
 }
 
 /** Everything award() needs to know about a player, read before the first write. */
-async function player(t, uid) {
-  const [level, stats] = await Promise.all([t.get(levelPath(uid)), t.get(statsPath(uid))]);
-  return { uid, level, stats, user: null, rank: null };
+async function player(t, uid, live) {
+  const [level, stats, wallet] = await Promise.all([t.get(levelPath(uid)), t.get(statsPath(uid)), live.win || live.stamp ? t.get(walletPath(uid)) : null]);
+  return { uid, level, stats, wallet, live, user: null, rank: null };
 }
 /** The rest, once the gain is known: season LP only past Lv.10 or from before permanent levels, the
  *  name only for a board (named: the caller needs it) or an old record. */
@@ -177,13 +179,20 @@ function award(t, who, now, r) {
   const lp = who.level?.lp ?? who.rank?.rp ?? 0;
   const srp = who.level ? who.rank?.rp ?? 0 : Math.max(0, lp - RANK_MAX_LP);
   if (r.gain > 0) {
-    out.lr = addLp({ lp, srp }, r.gain);
+    out.lr = addLp({ lp, srp }, r.gain, !!who.live.level);
     if (!who.level || out.lr.after !== lp) t.set(levelPath(uid), { lp: out.lr.after, at: new Date(now) });
     if (out.lr.seasonGain > 0 || (!who.level && who.rank)) t.set(rankPath(season, uid), { ...shownAs(who.user), rp: out.lr.seasonLp, at: new Date(now) });
   }
   const rec = who.stats?.rec ?? who.user?.record ?? {};   // the record used to live in users/{uid}
   out.miss = addCounts(who.stats?.miss, now, r.counts);
-  t.set(statsPath(uid), { rec: r.outcome === null ? rec : addRecord(rec, r, `s${season.replace("-", "")}`), miss: out.miss, at: new Date(now) });
+  // 승리 보너스, 도장 모으기: a game that was left counts for neither.
+  const e = eventGame(who.stats?.ev, r.left ? {} : who.live, kstDay(now), r.counts.wins > 0);
+  if (e.coins) {
+    const w = who.wallet ?? emptyWallet();
+    t.set(walletPath(uid), { ...w, coins: w.coins + e.coins });
+  }
+  if (Object.keys(e.told).length) out.ev = { ...e.told, coins: e.coins };
+  t.set(statsPath(uid), { rec: r.outcome === null ? rec : addRecord(rec, r, `s${season.replace("-", "")}`), miss: out.miss, ...(Object.keys(e.ev).length ? { ev: e.ev } : {}), at: new Date(now) });
   return out;
 }
 /** rec = { games, wins, losses, draws, leaves, solo: {same}, online: {same}, ss: { s202612: { games, leaves } } } */
@@ -206,9 +215,9 @@ async function finishAlone(deps, uid, kind, data) {
   const { v, gid, moves, ms: playMs, count, difficulty, variant, ability } = readData(data, ["kind", "v", "gid", "moves", ...(daily ? ["ms"] : ["count", "difficulty", "variant", "ability"])]), R = needRules(deps, v);
   if (typeof gid !== "string" || !Array.isArray(moves) || moves.length > MAX_MOVES || !moves.every((m) => typeof m === "string" && R.ACTION.test(m))) throw fail("input");
   if (daily ? !Number.isSafeInteger(playMs) : ![2, 3, 4].includes(count) || !R.LEVELS.includes(difficulty) || !(ability === null || R.ABILITIES.includes(ability))) throw fail("input");
-  const path = gamePath(`${daily ? "d" : "s"}_${uid}`);
+  const path = gamePath(`${daily ? "d" : "s"}_${uid}`), live = await eventsNow(deps);
   return deps.store.tx(async (t) => {
-    const [game, ban, who] = await Promise.all([t.get(path), daily ? null : t.get(banPath(uid)), player(t, uid)]);
+    const [game, ban, who] = await Promise.all([t.get(path), daily ? null : t.get(banPath(uid)), player(t, uid, live)]);
     const nextOf = (g) => (g.done ? null : { gid: g.gid, seed: g.seed });
     if (game?.last?.gid === gid) return { ...game.last.done, next: nextOf(game) };
     if (!game || game.gid !== gid) throw fail("no_game");
@@ -257,7 +266,7 @@ async function finishAlone(deps, uid, kind, data) {
 async function finishOnline(deps, uid, data) {
   const { v, gid } = readData(data, ["kind", "v", "gid"]), R = needRules(deps, v);
   if (typeof gid !== "string" || !/^[0-9a-f-]{36}$/.test(gid)) throw fail("input");
-  const now = deps.now();
+  const now = deps.now(), live = await eventsNow(deps);
   return deps.store.tx(async (t) => {
     const game = await t.get(gamePath(gid));
     const seat = game && game.kind === "online" ? game.uids.indexOf(uid) : -1;
@@ -271,7 +280,7 @@ async function finishOnline(deps, uid, data) {
     if (now - game.at < g.turnSeq * TURN_MS) throw fail("bad_game");
     const results = await Promise.all(people.map(async (p) => {
       const left = R.hasLeft(g.players[p.seat]), outcome = left ? "loss" : R.outcomeOf(g, p.seat);
-      const gain = left ? 0 : outcome === "win" ? winLp(g, p.seat) : 1, who = await player(t, p.uid);
+      const gain = left ? 0 : outcome === "win" ? winLp(g, p.seat) : 1, who = await player(t, p.uid, live);
       await playerMore(t, who, seasonOf(now), gain, true);
       return { who, r: { outcome, left, online: true, gain, counts: left ? {} : countsOf(R, g, p.seat, tally) } };
     }));

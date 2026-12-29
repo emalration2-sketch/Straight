@@ -20,7 +20,7 @@ export const nickPath = (key) => `nicknames/${key}`;   // { uid, nick, at, histo
 export const nickRecordPath = (uid) => `nickRecords/${uid}`;   // { count: sanctions, free: a free change left, seen, last } see nick.js
 export const boxPath = (uid) => `boxes/${uid}`;   // see shop.js
 export const drawPath = (id) => `draws/${id}`;   // see shop.js
-export const statsPath = (uid) => `stats/${uid}`;   // { rec: the record, miss: mission counts }
+export const statsPath = (uid) => `stats/${uid}`;   // { rec: the record, miss: mission counts, ev: see events.js }
 
 /** A stored time (Timestamp or number) in milliseconds; 0 if there is none. */
 export const ms = (v) => (typeof v?.toMillis === "function" ? v.toMillis() : Number(v) || 0);

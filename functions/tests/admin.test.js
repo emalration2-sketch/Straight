@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { adminCall } from "../src/admin/admin.js";
 import { ITEM_NAMES, itemName } from "../src/admin/names.js";
+import { ACTIONS } from "../src/admin/actions.js";
 import { VIOLATIONS } from "../src/admin/rules.js";
 import { VIEWS } from "../src/admin/views.js";
 import { SETS } from "../src/sets.js";
@@ -47,7 +48,7 @@ test("who may ask", async () => {
 test("odd requests are refused, not a crash", async () => {
   const r = linked(), raw = async (data) => (await adminCall(r.deps, call("boss", data))).error?.code;
   assert.deepEqual([await raw(null), await raw([]), await raw("x"), await raw({ action: "whoami" }), await raw({ v: 2, action: "whoami" })], Array(5).fill("bad_version"));
-  assert.deepEqual([await raw({ v: 1 }), await raw({ v: 1, action: {} }), await raw({ v: 1, action: "constructor" }), await raw({ v: 1, action: "__proto__" }), await raw({ v: 1, action: "ban.set" }), await raw({ v: 1, action: "switch.set", id: "shop", on: false })], Array(6).fill("unknown_action"));
+  assert.deepEqual([await raw({ v: 1 }), await raw({ v: 1, action: {} }), await raw({ v: 1, action: "constructor" }), await raw({ v: 1, action: "__proto__" }), await raw({ v: 1, action: "ban.sett" }), await raw({ v: 1, action: "refund.recall", id: "x" })], Array(6).fill("unknown_action"));
   assert.deepEqual([await r.code("boss", "user.find"), await r.code("boss", "user.find", { query: "  " }), await r.code("boss", "user.find", { query: "x".repeat(200) }), await r.code("boss", "user.find", { query: {} })], Array(4).fill("invalid"));
   for (const query of ["/", "..", "__a__", "a/b", "'", "\uf8ff"]) assert.deepEqual((await r.see("user.find", { query })).users, [], query);
   for (const uid of [undefined, "", "a/b", "../x", {}, "nobody"]) assert.equal(await r.code("boss", "user.get", { uid }), "not_found");
@@ -55,11 +56,15 @@ test("odd requests are refused, not a crash", async () => {
   assert.equal(logs(r).length, 0);
   await assert.rejects(adminCall({ ...r.deps, store: { ...r.store, read: async () => { throw new Error("down"); } } }, call("boss", { v: 1, action: "whoami" })), "what isn't a refusal is left to wrap.js");
 });
-test("whoami: only what works, and nothing to press", async () => {
+test("whoami: only what works", async () => {
   const r = linked(), me = await r.see("whoami"), other = (await r.ask("ok", "whoami")).data;
-  assert.deepEqual([me.can, me.rewards, me.audiences, me.features, me.role, me.account, me.app.id, me.serverTime], [[], [], [], ["season"], "admin", { name: "관리자" }, "straight", T0]);
+  assert.deepEqual([me.audiences, me.features, me.role, me.account, me.app.id, me.serverTime], [["joined", "login", "before"], ["season", "event"], "admin", { name: "관리자" }, "straight", T0]);
+  assert.deepEqual([other.can, me.can.filter((a) => other.can.includes(a))], [["job.approve", "job.reject", "stop.on", "stop.off"], []], "nobody both asks and agrees");
+  assert.deepEqual([...me.can, ...other.can].sort(), Object.keys(ACTIONS).sort());
+  assert.deepEqual(me.rewards.map((x) => [x.id, x.unit, x.all, x.choices?.length ?? 0]), [["coin", "개", { free: 100, max: 300 }, 0], ["member", "일", null, 0], ["rename", "장", null, 0], ["deco", "개", null, 13]]);
+  assert.ok(["칭호 「라떼는 말이야」", "테두리 「달밤」", "캐릭터 「밥」"].every((x) => me.rewards[3].choices.includes(x)));
   assert.deepEqual(me.tabs.map((t) => t.id), ["status", "users", "reports", "issues", "suspects", "events", "notice", "audit"], "no sales while payments are off");
-  assert.deepEqual([other.tabs.map((t) => t.id), other.userSections, other.features, other.violations, other.can], [["status", "audit"], [], [], [], []]);
+  assert.deepEqual([other.tabs.map((t) => t.id), other.userSections, other.features, other.violations, other.rewards], [["status", "audit"], [], [], [], []]);
 });
 test("every look at a player is written down first, once in five minutes", async () => {
   const r = linked();
@@ -210,6 +215,6 @@ test("the same names and numbers as the page", () => {
   for (const key of SETS.flatMap((s) => s.parts)) assert.ok(ITEM_NAMES[key], key);
   assert.equal(itemName("title:founder"), "칭호 「founder」");
   const steps = /var SANCTION_STEPS = (\{[\s\S]*?\n\});/.exec(html)[1], mine = Object.fromEntries(VIOLATIONS.map((v) => [v.id === "manner" ? "spam" : v.id, v]));
-  for (const [id, v] of Object.entries(new Function(`return ${steps}`)())) assert.deepEqual([mine[id].name, v.steps ?? mine[id].ladder], [v.name, mine[id].ladder.map((x) => (x === "permanent" ? "forever" : x))], id);
+  for (const [id, v] of Object.entries(new Function(`return ${steps}`)())) assert.deepEqual([id === "nick" ? "불편한 닉네임" : mine[id].name, v.steps ?? mine[id].ladder], [v.name, mine[id].ladder.map((x) => (x === "permanent" ? "forever" : x))], id);
   assert.ok(html.includes("CHALLENGE_REWARDS = [30, 20, 10]") && html.includes("CHALLENGE_MIN_TURNS = 5;"));
 });

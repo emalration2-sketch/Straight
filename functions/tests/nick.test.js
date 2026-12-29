@@ -77,6 +77,13 @@ test("hate, impersonation or personal details: a default name at once, with the 
   assert.equal((await change(r, "u1", "괜찮은이름")).paid, "free");
   assert.deepEqual([(await punish(r, "u1", "괜찮은이름", true)).free, r.store.peek("nickRecords/u1").count], [false, 2]);
 });
+test("a free change that was never used goes with the second sanction", async () => {
+  const r = rig();
+  boss(r); player(r, "u1", "나쁜이름", 100);
+  assert.equal((await punish(r, "u1", "나쁜이름")).free, true);
+  const two = await punish(r, "u1", "나쁜이름");
+  assert.deepEqual([two.renamed, two.free, r.store.peek("nickRecords/u1").free, await reason(change(r, "u1", "착한이름"))], [true, false, false, "coins"]);
+});
 test("only operators sanction", async () => {
   const r = rig();
   boss(r); player(r, "u1", "이름");

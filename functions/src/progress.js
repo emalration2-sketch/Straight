@@ -30,11 +30,12 @@ export function rankIndex(lp) {
  *  person left counts as the easy AI that took it over. */
 export const winLp = (g, seat) => g.players.reduce((lp, p, i) => lp + (i === seat || (g.team && i % 2 === seat % 2) ? 0
   : p.aiTakeover ? LP_WEIGHTS.easy : p.isAI ? LP_WEIGHTS[g.aiDifficulty] : LP_WEIGHTS.human), 5);
-/** at = { lp, srp } -> what the result screen shows: { delta, before, after, seasonGain, seasonLp, up } */
-export function addLp(at, gain) {
-  const toLevel = Math.max(0, Math.min(gain, RANK_MAX_LP - at.lp));
-  const after = at.lp + toLevel;
-  return { delta: gain, before: at.lp, after, seasonGain: gain - toLevel, seasonLp: at.srp + gain - toLevel, up: rankIndex(after) > rankIndex(at.lp) };
+/** at = { lp, srp } -> what the result screen shows: { delta, before, after, seasonGain, seasonLp, up }.
+ *  twice: the 레벨 점수 두 배 event, `extra` is what it added. Only up to Lv.10: season LP is a ranking. */
+export function addLp(at, gain, twice = false) {
+  const toLevel = Math.max(0, Math.min(gain, RANK_MAX_LP - at.lp)), extra = twice ? Math.max(0, Math.min(gain, RANK_MAX_LP - at.lp - toLevel)) : 0;
+  const after = at.lp + toLevel + extra;
+  return { delta: gain + extra, before: at.lp, after, seasonGain: gain - toLevel, seasonLp: at.srp + gain - toLevel, up: rankIndex(after) > rankIndex(at.lp), ...(extra ? { extra } : {}) };
 }
 
 /* ---------------- missions ---------------- */

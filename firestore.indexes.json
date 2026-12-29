@@ -5,6 +5,7 @@
     { "collectionGroup": "games", "fieldPath": "log", "indexes": [] },
     { "collectionGroup": "storeTx", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "shortages", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
-    { "collectionGroup": "draws", "fieldPath": "expireAt", "ttl": true, "indexes": [] }
+    { "collectionGroup": "draws", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "hqOnce", "fieldPath": "expireAt", "ttl": true, "indexes": [] }
   ]
 }

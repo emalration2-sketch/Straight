@@ -53,8 +53,9 @@ const MEMBER_MS = 30 * 86400000, SLACK = 3600000;
 export function memberMonth(until, now) {
   return until > now ? until - (Math.max(1, Math.ceil((until - now - SLACK) / MEMBER_MS)) - 1) * MEMBER_MS : 0;
 }
-/** free = boxes/{uid}.free { until: the 30 days it counts for, used } */
-export function drawsLeft(free, until, now) {
-  const month = memberMonth(until, now);
-  return !month ? 0 : free?.until === month ? Math.max(0, MEMBER_DRAWS - free.used) : MEMBER_DRAWS;
-}
+/** free = boxes/{uid}.free { until: the 30 days it counts for, used }. They go on counting until they are over,
+ *  also when a letter or a recall of a few days has moved the end of the membership. */
+const counting = (free, until, now) => !!free && (free.until === memberMonth(until, now) || free.until - SLACK > now);
+export const drawsLeft = (free, until, now) => (until > now ? Math.max(0, MEMBER_DRAWS - (counting(free, until, now) ? free.used : 0)) : 0);
+/** One more used -> the new `free` */
+export const useDraw = (free, until, now) => (counting(free, until, now) ? { until: free.until, used: free.used + 1 } : { until: memberMonth(until, now), used: 1 });

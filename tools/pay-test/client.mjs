@@ -17,7 +17,14 @@ export const fields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) =
 const dec = (v) => "integerValue" in v ? Number(v.integerValue) : "arrayValue" in v ? (v.arrayValue.values ?? []).map(dec)
   : "mapValue" in v ? decAll(v.mapValue.fields) : Object.values(v)[0];
 const decAll = (f) => Object.fromEntries(Object.entries(f ?? {}).map(([k, v]) => [k, dec(v)]));
-export const set = (path, data) => ({ update: { name: `${NAME}/${path}`, fields: fields(data) } });
+/** The server's clock, as the page's serverTimestamp(). */
+export const NOW = Symbol("now");
+export const set = (path, data) => {
+  const keys = Object.keys(data), at = keys.filter((k) => data[k] === NOW), plain = Object.fromEntries(keys.filter((k) => data[k] !== NOW).map((k) => [k, data[k]]));
+  return { update: { name: `${NAME}/${path}`, fields: fields(plain) }, ...(at.length ? { updateTransforms: at.map((fieldPath) => ({ fieldPath, setToServerValue: "REQUEST_TIME" })) } : {}) };
+};
+/** Only these fields (setDoc with merge). */
+export const patch = (path, data) => ({ ...set(path, data), updateMask: { fieldPaths: Object.keys(data).filter((k) => data[k] !== NOW) } });
 /** Adds one entry to an online game's log, as the page does (arrayUnion, and turnAt = now when it ends the turn). */
 export const move = (path, entry, { turnAt = !/^[brf]/.test(entry.a) } = {}) => ({
   update: { name: `${NAME}/${path}`, fields: {} }, updateMask: { fieldPaths: [] }, currentDocument: { exists: true },
