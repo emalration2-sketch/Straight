@@ -4,6 +4,7 @@ import { appleAccountToken, playAccountTag, txKey } from "../src/billing.js";
 import { shortagePath, txPath, walletPath } from "../src/docs.js";
 import { CallFail } from "../src/fail.js";
 import { storePurchaseCall } from "../src/purchase.js";
+import { ID } from "../src/store.js";
 import { makeChain, makeJws } from "../../tools/pay-test/appleCert.mjs";
 
 export const T0 = Date.UTC(2026, 11, 26, 3, 0);
@@ -17,14 +18,27 @@ export function memoryStore() {
   const docs = new Map();
   let line = Promise.resolve();
   const peek = (p) => (docs.has(p) ? JSON.parse(docs.get(p)) : null);
+  // For the admin site: dates come back as dates, and compare by their time.
+  const dated = (v) => (v instanceof Date ? v : typeof v === "string" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) ? new Date(v) : Array.isArray(v) ? v.map(dated) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dated(x)])) : v);
+  const time = (v) => (v instanceof Date ? v.getTime() : v), at = (r, f) => (f === ID ? r.id : time(f.split(".").reduce((o, k) => o?.[k], r.data)));
+  const OPS = { "==": (a, b) => a === b, ">": (a, b) => a > b, ">=": (a, b) => a >= b, "<": (a, b) => a < b };
+  const inCol = (col, where) => [...docs.keys()].filter((p) => p.startsWith(col + "/") && !p.slice(col.length + 1).includes("/")).map((p) => ({ id: p.slice(col.length + 1), data: dated(peek(p)) }))
+    .filter((r) => where.every(([f, op, v]) => at(r, f) !== undefined && at(r, f) !== null && typeof at(r, f) === typeof time(v) && OPS[op](at(r, f), time(v))));
   return {
-    docs, peek, put: (p, d) => { docs.set(p, JSON.stringify(d)); }, read: async (p) => peek(p),
+    docs, peek, put: (p, d) => { docs.set(p, JSON.stringify(d)); }, read: async (p) => dated(peek(p)),
+    count: async (col, where = []) => inCol(col, where).length, many: async (paths) => paths.map((p) => dated(peek(p))),
+    rows: async (col, { where = [], order, desc = false, limit, after }) => {
+      const by = order ?? where.find(([, op]) => op !== "==")?.[0] ?? ID, less = (a, b) => (at(a, by) === at(b, by) ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0) : at(a, by) < at(b, by) ? -1 : 1);
+      const rows = inCol(col, where).filter((r) => at(r, by) !== undefined).sort((a, b) => (desc ? -less(a, b) : less(a, b)));
+      const from = after ? rows.findIndex((r) => at(r, by) === time(after.value) && r.id === after.id) + 1 : 0;
+      return rows.slice(from, from + limit);
+    },
     find: async (col, field, value) => [...docs.keys()].filter((p) => p.startsWith(col + "/")).map(peek).filter((d) => d[field] === value).slice(0, 1),
     tx(fn) {
       const run = line.then(async () => {
         const writes = new Map();
         const out = await fn({
-          get: async (p) => { if (writes.size) throw new Error("read after write"); return peek(p); },
+          get: async (p) => { if (writes.size) throw new Error("read after write"); return dated(peek(p)); },
           set: (p, d) => { writes.set(p, JSON.stringify(d)); },
           del: (p) => { writes.set(p, null); },
         });
@@ -67,7 +81,7 @@ export function rig(env = ENV) {
   const newId = () => `00000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`;
   return {
     store, google, tick: (ms) => { now += ms; }, now: () => now,
-    deps: { store, now: () => now, env, newId, dice: () => ++ids, cache: new Map(), emailOf: async (uid) => `${uid}@example.com`, fetch: google.fetch, playToken: async () => "tok", playApi: "http://fake.invalid/v3", appleRoot: chain.rootSha256 },
+    deps: { store, now: () => now, env, newId, dice: () => ++ids, cache: new Map(), emailOf: async (uid) => `${uid}@example.com`, loginsOf: async (uids) => Object.fromEntries(uids.map((uid) => [uid, { login: "구글", joinedAt: T0 - 9 * DAY, seenAt: T0 - DAY }])), fetch: google.fetch, playToken: async () => "tok", playApi: "http://fake.invalid/v3", appleRoot: chain.rootSha256 },
     wallet: (uid) => store.peek(walletPath(uid)),
     /** What a client purchase does under the rules: coins down, paid = min(paid, coins). */
     spend: (uid, n) => { const w = store.peek(walletPath(uid)); w.coins -= n; w.paid = Math.min(w.paid ?? 0, w.coins); store.put(walletPath(uid), w); },

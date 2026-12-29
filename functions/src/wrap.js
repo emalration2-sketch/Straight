@@ -26,3 +26,17 @@ export function callable(body) {
     }
   });
 }
+
+/** The admin site's one function (admin/admin.js). Its address is not the game's and not in this public
+ *  repository, it has no App Check token to send, and what goes wrong is an answer, never thrown. */
+export function adminCallable(body) {
+  const emulator = process.env.FUNCTIONS_EMULATOR === "true", origins = (process.env.HQ_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+  return onCall({ enforceAppCheck: false, cors: emulator ? true : origins.length ? origins : false, maxInstances: 2 }, async (req) => {
+    try {
+      return await body(deps(), { uid: req.auth?.uid, provider: req.auth?.token.firebase?.sign_in_provider, data: req.data });
+    } catch (err) {
+      logError("admin", err);
+      return { ok: false, v: 1, error: { code: "internal", message: "처리하지 못했습니다. 잠시 후 다시 시도해 주세요." } };
+    }
+  });
+}

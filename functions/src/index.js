@@ -1,10 +1,11 @@
-// Cloud Functions: judging finished games, paying missions, nicknames, the shop, and coin packs bought in the app
-// stores (off until PAY_STORE=on, see deps.js).
+// Cloud Functions: judging finished games, paying missions, nicknames, the shop, the company's admin site, and
+// coin packs bought in the app stores (off until PAY_STORE=on, see deps.js).
 // us-central1: next to the Firestore database (nam5).
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onRequest } from "firebase-functions/v2/https";
 import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { adminCall } from "./admin/admin.js";
 import { deps } from "./deps.js";
 import { gameFinishCall, gameStartCall } from "./judge.js";
 import { missionClaimCall } from "./missions.js";
@@ -12,7 +13,7 @@ import { nickChangeCall, nickSanctionCall } from "./nick.js";
 import { storeCheckCall, storePurchaseCall } from "./purchase.js";
 import { appleNotifyRun, playNotifyRun, voidPollRun } from "./refund.js";
 import { shopCall } from "./shop.js";
-import { callable, logError } from "./wrap.js";
+import { adminCallable, callable, logError } from "./wrap.js";
 
 setGlobalOptions({ region: "us-central1", maxInstances: 10 });
 
@@ -22,6 +23,7 @@ export const missionClaim = callable(missionClaimCall);
 export const nickChange = callable(nickChangeCall);
 export const nickSanction = callable(nickSanctionCall);
 export const shop = callable(shopCall);
+export const admin = adminCallable(adminCall);
 
 export const storeCheck = callable(storeCheckCall);
 export const storePurchase = callable(storePurchaseCall);
