@@ -20,7 +20,7 @@
 ## 처음 켜는 차례
 
 1. ✅(12-29) `functions/.env`에 `HQ_ORIGINS`를 넣고 `npx firebase deploy --only functions:admin --project straight-game`
-2. 로그인 허용 도메인과 웹 API 키가 받는 주소에 관리자 화면의 주소를 더한다. 있던 것은 그대로 둔다.
+2. ✅(12-29) 로그인 허용 도메인과 웹 API 키가 받는 주소에 관리자 화면의 주소를 더한다. 있던 것은 그대로 둔다.
 3. `hq/link`를 켠다.
 4. 관리자 화면에서 관리자 계정과 승인 계정으로 한 번씩 로그인한다. 권한이 없다고 나오면 맞다.
 5. 콘솔 > Authentication에서 두 계정의 번호를 찾아 `hqAccounts`에 넣고 다시 로그인한다.
