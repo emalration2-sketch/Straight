@@ -136,7 +136,7 @@ dict(id="adventure-3", bpm=104, cA="A|E|F#m|D|A|E|D E|A", cB="D|A|Bm7|F#m7|D|A|B
  B="F#5:3 F#5 - A5 F#5:2|E5:3 E5 - C#5 A4:2|D5:3 D5 - F#5 B4:2|C#5:3 E5 - F#5 A5:2|F#5:3 F#5 - A5 D5:2|E5:3 C#5 - E5 A5:2|B5:2 A5:2 F#5:2 D5:2|E5:4 G#4:3 -",
  parts=[T("steelpan", "124", 0, rev=.25), T("lead", "3", -1, rev=.3), T("kalimba", "24", -7, under=True, pan=-.35), R("kalimba", "0212", -10, at=69, pan=.4), C("nylon", [(1.5, .8), (3, .8), (5.5, .8), (7, .8)], -11, pan=.25, at=62), P("pad", -18, on="34"), B("ebass", "tresillo", -4, low=33),
   D("kick", "x-------x-------", -11), D("shaker", "xoxoxoxoxoxoxoxo", -24, pan=-.4), D("conga", "----x--x----x-x-", -18, pan=.3), D("snap", "----x-------x---", -19)]),
-# ================= 능력 대결 =================
+# ================= 한 줄 승부 (made for 능력 대결) =================
 dict(id="ability-1", bpm=100, cA="C|D|C|D|Ebmaj7|F|Bbmaj7|G7", cB="Am7|D7|Gmaj7|Cmaj7|F#m7b5|B7|Em7|G7",
  A="E5 F#5 G5 B5 G5:2 E5:2|F#5:2 A5:2 D5:3 -|C5 D5 E5 F#5 G5:2 B5:2|A5:2 F#5:2 D5:3 -|G5:2 Bb5 G5 D5:2 Eb5:2|F5:2 A5 F5 C5:3 -|D5:2 F5:2 A5:2 F5:2|G5:2 F5 D5 B4:3 -",
  B="C5:3 B4 C5:2 E5:2|F#5:3 E5 F#5:2 A5:2|B5:3 A5 F#5:2 D5:2|E5:3 D5 B4:2 G4:2|A4:3 C5 E5:2 F#5:2|D#5:3 F#5 B5:2 A5:2|G5:3 E5 B4:4|D5:2 F5:2 B4:3 -",

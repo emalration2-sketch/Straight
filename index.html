@@ -4,29 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>스트레이트!</title>
-<script src="i18n/i18n.js?v=20261229f"></script>
+<script src="i18n/i18n.js?v=20261229g"></script>
 <meta name="apple-mobile-web-app-title" content="스트레이트!">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261229f">
-<link rel="stylesheet" href="art/borders-a.css?v=20261229f">
-<link rel="stylesheet" href="art/borders-b.css?v=20261229f">
-<link rel="stylesheet" href="art/borders-play.css?v=20261229f">
-<link rel="stylesheet" href="art/themes.css?v=20261229f">
-<link rel="stylesheet" href="ui.css?v=20261229f">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261229f">
-<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229f">
-<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229f">
-<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229f">
-<link rel="stylesheet" href="art/avatar-motion.css?v=20261229f">
-<link rel="stylesheet" href="art/cheer-fx.css?v=20261229f">
-<link rel="stylesheet" href="art/motion.css?v=20261229f">
+<link rel="stylesheet" href="art/borders.css?v=20261229g">
+<link rel="stylesheet" href="art/borders-a.css?v=20261229g">
+<link rel="stylesheet" href="art/borders-b.css?v=20261229g">
+<link rel="stylesheet" href="art/borders-play.css?v=20261229g">
+<link rel="stylesheet" href="art/themes.css?v=20261229g">
+<link rel="stylesheet" href="ui.css?v=20261229g">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261229g">
+<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229g">
+<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229g">
+<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229g">
+<link rel="stylesheet" href="art/avatar-motion.css?v=20261229g">
+<link rel="stylesheet" href="art/cheer-fx.css?v=20261229g">
+<link rel="stylesheet" href="art/motion.css?v=20261229g">
 </head>
 <body>
-<script src="art/kit.js?v=20261229f"></script>
+<script src="art/kit.js?v=20261229g"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -92,7 +92,7 @@
           <button class="mode-tile m-pink" id="mode-puzzle-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-puzzle"/></svg></span><b>오늘의 퍼즐</b><small>매일 새 문제 셋</small></button>
           <button class="mode-tile m-blue" id="mode-tower-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-tower"/></svg></span><b>탑 오르기</b><small>부적을 모아 20층까지</small></button>
           <button class="mode-tile m-yellow" id="mode-adventure-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-map"/></svg></span><b>모험</b><small>스테이지 48개</small></button>
-          <button class="mode-tile m-green" id="mode-ability-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-wand"/></svg></span><b>능력 대결</b><small>한 번 쓰는 능력</small></button>
+          <button class="mode-tile m-green" id="mode-line-btn"><span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#b-i-line"/></svg></span><b>한 줄 승부</b><small>가장 긴 줄로 겨루기</small></button>
         </div>
       </div>
     </div>
@@ -143,7 +143,6 @@
       </div>
       <div class="room-opts" id="lobby-opts"></div>
       <div class="order-list" id="lobby-players"></div>
-      <div class="lobby-ability hidden" id="lobby-ability"></div>
       <p class="sub hidden" id="lobby-auto-msg"></p>
       <p class="sub hidden" id="lobby-wait-msg">방장이 게임을 시작할 때까지 기다려 주세요</p>
     </div>
@@ -167,19 +166,10 @@
     <footer class="scr-foot"><button class="rd s" id="count-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><button class="btn primary big" id="count-next-btn" disabled>다음</button></footer>
   </div>
 
-  <div class="screen hidden" id="screen-ability">
-    <header class="scr-head"><h1>능력 선택</h1></header>
-    <div class="scr-body">
-      <p class="sub">한 게임에 한 번 쓸 수 있어요. 상대도 능력을 하나씩 가지고 있어요.</p>
-      <div class="ability-list" id="ability-list"></div>
-    </div>
-    <footer class="scr-foot"><button class="rd s" id="ability-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><button class="btn primary big" id="ability-next-btn" disabled>다음</button></footer>
-  </div>
-
   <div class="screen hidden" id="screen-play">
     <header class="scr-head"><h1 id="play-title"></h1></header>
     <div class="scr-body" id="play-body"></div>
-    <footer class="scr-foot"><button class="rd s" id="play-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button></footer>
+    <footer class="scr-foot"><button class="rd s" id="play-back-btn"><b><svg class="ic" aria-hidden="true"><use href="#b-i-back"/></svg></b><span>뒤로</span></button><button class="btn primary big hidden" id="play-main-btn"></button></footer>
   </div>
 
   <div class="screen hidden" id="screen-avatar">
@@ -200,6 +190,7 @@
   </div>
 
   <div class="screen hidden" id="screen-game">
+    <div class="game-wrap" id="own-table"></div>
     <div class="game-wrap">
       <div class="topbar">
         <div class="rulebook-wrap" id="rulebook-wrap">
@@ -328,21 +319,21 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261229f"></script>
-<script src="art/icons-play.js?v=20261229f"></script>
-<script src="art/avatars.js?v=20261229f"></script>
-<script src="art/avatars-a.js?v=20261229f"></script>
-<script src="art/avatars-b.js?v=20261229f"></script>
-<script src="art/avatars-c.js?v=20261229f"></script>
-<script src="art/patterns.js?v=20261229f"></script>
-<script src="art/patterns-a.js?v=20261229f"></script>
-<script src="art/patterns-b.js?v=20261229f"></script>
-<script src="art/pattern-fx.js?v=20261229f"></script>
-<script src="art/pattern-fx-old.js?v=20261229f"></script>
-<script src="art/pattern-fx-a.js?v=20261229f"></script>
-<script src="art/pattern-fx-b.js?v=20261229f"></script>
-<script src="art/cheers.js?v=20261229f"></script>
-<script src="art/cheer-fx.js?v=20261229f"></script>
+<script src="art/icons.js?v=20261229g"></script>
+<script src="art/icons-play.js?v=20261229g"></script>
+<script src="art/avatars.js?v=20261229g"></script>
+<script src="art/avatars-a.js?v=20261229g"></script>
+<script src="art/avatars-b.js?v=20261229g"></script>
+<script src="art/avatars-c.js?v=20261229g"></script>
+<script src="art/patterns.js?v=20261229g"></script>
+<script src="art/patterns-a.js?v=20261229g"></script>
+<script src="art/patterns-b.js?v=20261229g"></script>
+<script src="art/pattern-fx.js?v=20261229g"></script>
+<script src="art/pattern-fx-old.js?v=20261229g"></script>
+<script src="art/pattern-fx-a.js?v=20261229g"></script>
+<script src="art/pattern-fx-b.js?v=20261229g"></script>
+<script src="art/cheers.js?v=20261229g"></script>
+<script src="art/cheer-fx.js?v=20261229g"></script>
 <script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -515,7 +506,7 @@ function mergeCounts(base, mine, theirs){
   });
   return out;
 }
-// straightPlays (도감, 탑, 모험, 퍼즐): what either device reached; wins in 2:2 and cups add up.
+// straightPlays (도감, 탑, 모험, 퍼즐): what either device reached; wins in 2:2, cups and 한 줄 승부 add up.
 function mergePlays(b, m, t){
   var join = function(x, y, bits){
     if((x && typeof x==="object") || (y && typeof y==="object")){
@@ -528,7 +519,7 @@ function mergePlays(b, m, t){
   };
   var out = {};
   Object.keys(Object.assign({}, t, m)).forEach(function(k){
-    out[k] = k==="team" || k==="cup" ? Math.max(0, (Number(t[k])||0) + (Number(m[k])||0) - (Number(b[k])||0)) : join(m[k], t[k], k==="adv" || k==="puz");
+    out[k] = k==="line" ? mergeCounts(b[k]||{}, m[k]||{}, t[k]||{}) : k==="team" || k==="cup" ? Math.max(0, (Number(t[k])||0) + (Number(m[k])||0) - (Number(b[k])||0)) : join(m[k], t[k], k==="adv" || k==="puz");
   });
   return out;
 }
@@ -1514,7 +1505,7 @@ function logBalanceGame(){
     bombs: b.bombs || 0,
     autoResets: b.autoResets || 0,
     straight: ws ? { color:ws.color, start:ws.start } : null,
-    variant: (state.variant || "")+(state.team ? "+team" : "")+(state.players.some(function(p){ return p.ab; }) ? "+ability" : ""),
+    variant: (state.variant || "")+(state.team ? "+team" : ""),
     at: F.serverTimestamp()
   }).catch(function(e){ console.error("밸런스 기록 실패", e); });
 }
@@ -1617,7 +1608,7 @@ function judgeGame(){
   else {
     data.moves = state.moves.slice();
     if(state.daily){ data.kind = "daily"; data.ms = state.daily.ms; }
-    else { data.kind = "solo"; data.count = state.players.length; data.difficulty = state.aiDifficulty; data.variant = state.variant; data.ability = state.players[0].ab || null; }
+    else { data.kind = "solo"; data.count = state.players.length; data.difficulty = state.aiDifficulty; data.variant = state.variant; data.ability = null; }
   }
   state.judging = "sending";
   saveUnsent(unsentGames().concat([{ uid:account.uid, at:Date.now(), data:data }]));
@@ -1674,7 +1665,7 @@ function takeSoloSeed(){
 }
 
 /* ---------------- 도감 and what the plays reached (straightPlays, merged by mergePlays) ---------------- */
-// { book:{ PINK:[0,0,0,0,0,0,0], … }, tower:20, adv:{ "1":[7,…] }, puz:{ "202612":{ "28":7 } }, team:3, cup:1 }
+// { book:{ PINK:[0,0,0,0,0,0,0], … }, tower:20, adv:{ "1":[7,…] }, puz:{ "202612":{ "28":7 } }, team:3, cup:1, line:{ easy:2, normal:1 } }
 // book: 0 nothing, 1 stamped, 2 gold (made without a joker or a prism).
 function loadPlays(){
   var p = null;
@@ -2258,7 +2249,7 @@ var tooltipLayer = document.getElementById("tooltip-layer");
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
 
-var PLAY_V = "20261229f", playParts = {};
+var PLAY_V = "20261229g", playParts = {};
 /** plays/<name>.js with its styles; ready to use (it has been given G) when the promise is kept. */
 function loadPlay(name){
   if(playParts[name]) return playParts[name];
@@ -2292,7 +2283,7 @@ function switchScreen(name){
     var rb = $("rematch-btn");
     if(rb) rb.classList.toggle("hidden", !(state.mpRoomCode && state.players[state.myIndex] && !state.players[state.myIndex].aiTakeover));
   }
-  ["start","avatar","mode","online-choice","room-create","join","lobby","count","ability","play","order","game","win","collection","daily"].forEach(function(s){
+  ["start","avatar","mode","online-choice","room-create","join","lobby","count","play","order","game","win","collection","daily"].forEach(function(s){
     $("screen-"+s).classList.toggle("hidden", s!==name);
   });
   if(name==="start"){ renderStartFan(); renderStartMe(); }
@@ -2583,7 +2574,7 @@ var PLACE_BGM = {
   puzzle:{ name:"오늘의 퍼즐", songs:["solo-2","main-1"] },
   tower:{ name:"탑 오르기", songs:["tower-1","tower-3"] },
   adventure:{ name:"모험", songs:["adventure-1","adventure-3"] },
-  ability:{ name:"능력 대결", songs:["ability-1","ability-2"] }
+  line:{ name:"한 줄 승부", songs:["ability-1","ability-2"] }
 };
 // The song each place is at, kept on this device.
 var placeSongs = {};
@@ -2609,13 +2600,12 @@ function placeOf(screen){
   if(screen==="play") return playPlace;
   if(screen==="daily") return "challenge";
   if(["online-choice","room-create","join","lobby"].indexOf(screen)!==-1) return "multi";
-  if(["count","ability","avatar","order"].indexOf(screen)!==-1) return soloMode==="solo" ? null : soloMode;
+  if(["count","avatar","order"].indexOf(screen)!==-1) return soloMode==="solo" ? null : soloMode;
   if(screen!=="game") return null;
   if(isMultiplayer()) return "multi";
   if(state.daily) return "challenge";
   if(state.play) return PLACE_BGM[state.play.kind] ? state.play.kind : "solo";
-  if(state.variant) return "weekly";
-  return state.players.some(function(p){ return p.ab; }) ? "ability" : "solo";
+  return state.variant ? "weekly" : "solo";
 }
 function screenSong(){ return bgmPlace ? placeSong(bgmPlace) : MENU_BGM; }
 var bgmTrackIndex = MENU_BGM;
@@ -3159,9 +3149,7 @@ function cleanPlayer(p){
   out.side = Number(p.side)===1 ? 1 : 0;
   out.set = PAIR_SETS.indexOf(p.set)!==-1 ? p.set : "";
   out.crown = crownOf(p.crown);
-  out.ab = Rules.ABILITIES.indexOf(p.ab)!==-1 ? p.ab : null;
-  out.abUsed = !!p.abUsed;
-  delete out.mods; delete out.prof;   // only a tower or an adventure table has these
+  delete out.mods; delete out.prof; delete out.ab;   // only a tower or an adventure table has these
   out.hand = cleanCards(p.hand);
   out.score = cleanCards(p.score);
   return out;
@@ -3193,12 +3181,11 @@ function sanitizeRoomData(data){
   data.logN = Math.max(0, Math.floor(Number(data.logN)||0));
   data.aiDifficulty = Rules.LEVELS.indexOf(data.aiDifficulty)!==-1 ? data.aiDifficulty : "normal";
   data.variant = Rules.VARIANTS.indexOf(data.variant)!==-1 ? data.variant : null;
-  data.ability = !!data.ability;
   data.left = data.left===undefined ? 1 : Math.min(3, Math.max(0, Math.floor(Number(data.left)||0)));
   data.acted = !!data.acted;
   data.again = !!data.again;
   data.fx = Array.isArray(data.fx) ? data.fx.slice(-6).map(function(e){
-    if(!e || typeof e!=="object" || ["cap","bomb","ab"].indexOf(e.k)===-1) return null;
+    if(!e || typeof e!=="object" || ["cap","bomb"].indexOf(e.k)===-1) return null;
     return { n:Math.floor(Number(e.n)||0), by:String(e.by||"").slice(0,40), k:e.k,
       p:Math.max(0, Math.floor(Number(e.p)||0)), f:Math.min(7, Math.max(0, Math.floor(Number(e.f)||0))), c:cleanCard(e.c), e:typeof e.e==="string" && /^[a-z]{1,16}$/.test(e.e) ? e.e : "" };
   }).filter(Boolean) : [];
@@ -3345,7 +3332,6 @@ function playRemoteFx(fx){
     lastFxSeen = e.n;
     if(e.by===myClientId) return;
     if(e.k==="bomb"){ playBombBlast(); bomb = true; return; }
-    if(e.k==="ab"){ if(ABILITY_TEXT[e.e] && state.players[e.p]){ popAbility(e.p, e.e); sfxJoker(); } return; }
     var slot = document.querySelectorAll("#floor-board .floor-slot")[e.f];
     var from = slot && slot.querySelector(".card");
     var dest = seatBox(e.p);
@@ -3786,7 +3772,7 @@ function createRoom(maxPlayers, cb, opts){
       colors: [], players: [me], floor: [], centerDeck: [], turnOrder: [], currentTurnPos: 0,
       gameOver: false, log: [], createdAt: serverNow(), updatedAt: serverNow(),
       uids: account ? [account.uid] : [],
-      v: ROOM_V, mode: opts.mode || "solo", variant: opts.variant || null, ability: !!opts.ability
+      v: ROOM_V, mode: opts.mode || "solo", variant: opts.variant || null
     };
     if(ask!==roomAsk) return;
     fbSetDoc(fbDoc(fbDb,"rooms",code), roomData).then(function(){
@@ -4080,51 +4066,23 @@ var countRow = $("count-row");
 
 $("count-next-btn").addEventListener("click", function(){
   sfxSelect();
-  if(soloMode==="ability") openAbilityScreen(); else afterSetup();
-});
-function afterSetup(){
   if(chosenCharacter){ runOrderCutscene(); return; }
   renderMyEquipSummary();
   switchScreen("avatar");
   renderAvatarGrid();
-}
+});
 
-// What the solo setup screens are for: "solo", "weekly" or "ability".
-var soloMode = "solo", chosenAbility = null, abilityOffer = null;
+// What the solo setup screens are for: "solo" or "weekly".
+var soloMode = "solo";
 function openSolo(mode){
   soloMode = mode;
-  chosenAbility = null;
   pendingVariant = mode==="weekly" ? weeklyVariant() : null;
-  $("count-title").textContent = mode==="weekly" ? "주간 이벤트" : mode==="ability" ? "능력 대결" : "혼자하기";
+  $("count-title").textContent = mode==="weekly" ? "주간 이벤트" : "혼자하기";
   var v = pendingVariant, note = $("count-note");
   note.innerHTML = v ? "<b>"+v.emo+" "+v.name+"</b><span>"+v.desc+"</span>" : "";
   note.classList.toggle("hidden", !v);
   switchScreen("count");
 }
-// 능력 대결: one of three. Going back and forth shows the same three until a game has started.
-function openAbilityScreen(){
-  if(!abilityOffer) abilityOffer = Rules.abilityChoice(newSeed());
-  if(abilityOffer.indexOf(chosenAbility)===-1) chosenAbility = null;
-  renderAbilityChoice($("ability-list"), abilityOffer, chosenAbility, function(id){ chosenAbility = id; $("ability-next-btn").disabled = false; });
-  $("ability-next-btn").disabled = !chosenAbility;
-  switchScreen("ability");
-}
-function renderAbilityChoice(host, ids, chosen, onPick){
-  host.innerHTML = "";
-  ids.forEach(function(id){
-    var t = ABILITY_TEXT[id];
-    var b = el("button","ability-card"+(id===chosen ? " selected" : ""), "<span class=\"ab-ico\">"+Art.icon("ab-"+id)+"</span><span class=\"ab-text\"><b>"+t.name+"</b><small>"+t.desc+"</small></span>");
-    b.addEventListener("click", function(){
-      sfxSelect();
-      Array.prototype.forEach.call(host.children, function(c){ c.classList.toggle("selected", c===b); });
-      onPick(id);
-    });
-    host.appendChild(b);
-  });
-}
-$("ability-back-btn").addEventListener("click", function(){ sfxSelect(); switchScreen("count"); });
-$("ability-next-btn").addEventListener("click", function(){ sfxSelect(); afterSetup(); });
-
 /* ---------------- 특별 규칙 and what a friends' room plays ---------------- */
 function pickRule(cur, done){
   coinModal("규칙 선택", "<div class=\"rule-list\"></div>", [{ label:"닫기" }]);
@@ -4136,7 +4094,7 @@ function pickRule(cur, done){
   });
 }
 var ROOM_KINDS = [["solo","개인전"],["team","2:2 팀전"],["cup","친구 대회"]];
-/** Rows for the rule and 능력 대결. change({variant} or {ability}) when they may be changed, or null. */
+/** The row for the rule. change({variant}) when it may be changed, or null. */
 function renderRoomOptions(host, o, change){
   host.innerHTML = "";
   var row = function(label, value, desc, onClick){
@@ -4146,14 +4104,13 @@ function renderRoomOptions(host, o, change){
   };
   var v = variantById(o.variant);
   if(v || change) row("규칙", v ? v.emo+" "+v.name : "기본 규칙", v ? v.desc : "", change && function(){ pickRule(o.variant, function(id){ change({ variant:id }); }); });
-  if(o.mode!=="cup" && (o.ability || change)) row("능력 대결", o.ability ? "켜짐" : "꺼짐", o.ability ? "한 사람당 능력 하나, 한 게임에 한 번" : "", change && function(){ change({ ability:!o.ability }); });
 }
 
 /* ---------------- mode / online screens ---------------- */
 
 (function(){ var v = weeklyVariant(); $("weekly-sub").textContent = v.emo+" "+v.name; })();
-["solo","weekly","ability"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); prepareSolo(); openSolo(m); }); });
-["puzzle","tower","adventure"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); withPlay(m, function(p){ p.open(); }); }); });
+["solo","weekly"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); prepareSolo(); openSolo(m); }); });
+["puzzle","tower","adventure","line"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); withPlay(m, function(p){ p.open(); }); }); });
 $("mode-challenge-btn").addEventListener("click", function(){
   sfxSelect();
   if(!localTestFlag("dailytest") && needsLogin("챌린지는 로그인하면 도전할 수 있어요.")) return;
@@ -4197,7 +4154,7 @@ var createCountRow = $("create-count-row");
 });
 
 // 방 만들기 and ⚡ 빠른 매칭 share one screen: pick what to play, then go.
-var roomCreateMode = "create", createOpts = { mode:"solo", variant:null, ability:false };
+var roomCreateMode = "create", createOpts = { mode:"solo", variant:null };
 var createKindRow = $("create-kind-row");
 ROOM_KINDS.forEach(function(k){
   var b = el("button","count-btn kind-btn",k[1]);
@@ -4206,7 +4163,7 @@ ROOM_KINDS.forEach(function(k){
 });
 function openCountScreen(mode){
   roomCreateMode = mode;
-  createOpts = { mode:"solo", variant:null, ability:false };
+  createOpts = { mode:"solo", variant:null };
   chosenCreateCount = null;
   Array.prototype.forEach.call(createCountRow.children, function(c){ c.classList.remove("selected"); });
   renderCreateScreen();
@@ -4390,13 +4347,12 @@ function renderLobby(data){
   else for(var n = data.mode==="cup" ? Math.min(data.maxPlayers, Math.max(3, data.players.length+1)) : data.maxPlayers, seat=0; seat<n; seat++) list.appendChild(data.players[seat] ? lobbyRow(data, data.players[seat], seat+1) : emptyLobbyRow(seat+1));
   if(data.mode==="cup") list.insertBefore(el("div","lobby-team-name", "참가 "+data.players.length+"/"+data.maxPlayers+"명"), list.firstChild);
   renderRoomOptions($("lobby-opts"), data, isHost && !data.public ? changeRoomOptions : null);
-  renderLobbyAbility(data, me);
   var myPicked = !!(me && me.avatarPicked);
   // Quick-match rooms are found automatically, so there is no code to share.
   $("lobby-title").textContent = data.public ? "빠른 매칭" : data.mode==="team" ? "2:2 팀전" : data.mode==="cup" ? "친구 대회" : "대기실";
   ["lobby-share-hint","lobby-code","lobby-copy-btn"].forEach(function(id){ $(id).classList.toggle("hidden", !!data.public); });
 
-  var allPicked = data.players.length>0 && data.players.every(function(p){ return p.avatarPicked && (!data.ability || p.ab); });
+  var allPicked = data.players.length>0 && data.players.every(function(p){ return p.avatarPicked; });
   // Friends' rooms wait for everyone's 준비; quick-match rooms just need characters picked.
   var allReady = data.public || data.players.every(function(p){ return p.clientId===data.hostClientId || p.ready; });
   $("lobby-start-btn").classList.toggle("hidden", !isHost);
@@ -4408,21 +4364,6 @@ function renderLobby(data){
   readyBtn.classList.toggle("primary", !!(me && me.ready));
   readyBtn.textContent = (me && me.ready) ? "준비 완료 (누르면 취소)" : "준비";
   updateLobbyAutoStart(data, isHost, allPicked);
-}
-
-// 능력 대결: everyone picks one of three before 준비. The three stay the same until the next game.
-var lobbyAbilityKey = "";
-function renderLobbyAbility(data, me){
-  var host = $("lobby-ability"), key = data.ability && me ? [state.mpRoomCode, data.game, me.ab].join(":") : "";
-  host.classList.toggle("hidden", !key);
-  if(key===lobbyAbilityKey) return;
-  lobbyAbilityKey = key;
-  host.innerHTML = "";
-  if(!key) return;
-  host.appendChild(el("p","setup-label","내 능력"));
-  var list = el("div","ability-list");
-  renderAbilityChoice(list, Rules.abilityChoice(state.mpRoomCode+":"+data.game+":"+myClientId), me.ab, function(id){ changeMySeat(function(){ return { ab:id }; }); });
-  host.appendChild(list);
 }
 
 /* ---- lobby extras: 준비, 내보내기, 나가기, 빠른 매칭 자동 시작 ---- */
@@ -4442,8 +4383,6 @@ function updateRoomPlayers(mutate){
   }).catch(function(e){ console.error("대기실 갱신 실패", e); });
 }
 function setMyReady(ready){
-  var me = state.players[state.myIndex];
-  if(ready && lastRoomData && lastRoomData.ability && !(me && me.ab)){ coinToast("능력을 먼저 선택하세요"); return; }
   return changeMySeat(function(){ return { ready:ready }; });
 }
 function kickPlayer(clientId){
@@ -4666,8 +4605,6 @@ function runOrderCutscene(){
   takeSoloSeed().then(function(s){
     if($("screen-order").classList.contains("hidden")) return;
     if(s.error) coinToast(s.error+"<br>이번 판은 레벨과 미션에 반영되지 않아요.");
-    abilityOffer = null;
-    if(chosenAbility) seats.forEach(function(p, i){ p.ab = i ? Rules.abilityChoice(s.seed+":"+i)[0] : chosenAbility; });
     var g = Rules.newGame({ seed:s.seed, seats:seats, variant:pendingVariant ? pendingVariant.id : null, difficulty:chosenAiDifficulty });
     orderList.innerHTML = "";
     g.players.forEach(function(p, i){
@@ -4724,6 +4661,7 @@ function leaveTable(){
   state.gameOver = true;
   state.animating = state.ceremonyPlaying = false;
   $("screen-game").setAttribute("data-play", "");
+  $("own-table").innerHTML = "";
 }
 
 /* ---------------- log ---------------- */
@@ -6285,7 +6223,7 @@ function useResetCard(playerIdx, handIdx, cb){
   });
 }
 
-/* ---------------- 능력 한 장 ---------------- */
+/* ---------------- 능력 한 장 (탑 오르기: a charm may bring one) ---------------- */
 // What each does is in engine.js (useAbility); here: its name and how it looks.
 var ABILITY_TEXT = {
   swap:  { name:"바닥 바꾸기", desc:"바닥 카드 한 장을 덱 맨 위 카드와 바꿔요.", ask:"바꿀 바닥 카드를 선택하세요" },
@@ -6302,28 +6240,23 @@ function onAbilityClick(){
   sfxSelect();
   if(Rules.abilityNeeds(me.ab)){ clearSelectionState(); state.mode = "ability"; render(); return; }
   var t = ABILITY_TEXT[me.ab];
-  askModal({ title:t.name, body:t.desc, ok:"사용" }).then(function(yes){ if(yes && isHumanTurn() && !state.animating) doAbility(state.myIndex); });
+  askModal({ title:t.name, body:t.desc, ok:"사용" }).then(function(yes){ if(yes && isHumanTurn() && !state.animating) doAbility(); });
 }
-function doAbility(seat, cardId, cb){
-  var p = state.players[seat], card = state.floor.concat(p.hand).filter(function(c){ return c.id===cardId; })[0], run = gameRun;
-  if(!Rules.useAbility(state, seat, cardId)){ sfxInvalid(); coinToast("이 카드에는 쓸 수 없어요"); return false; }
-  noteMove(seat, "x"+(cardId===undefined ? "" : cardId));
+function doAbility(cardId){
+  var seat = state.myIndex, p = state.players[seat], card = state.floor.concat(p.hand).filter(function(c){ return c.id===cardId; })[0];
+  if(!Rules.useAbility(state, seat, cardId)){ sfxInvalid(); coinToast("이 카드에는 쓸 수 없어요"); return; }
   clearSelectionState();
   var t = ABILITY_TEXT[p.ab];
   pushLog("🪄 "+josa(logName(p),"이","가")+" 능력 "+josa(t.name,"을","를")+" 사용했습니다."+(card && p.ab!=="prism" ? " ("+coinLabel(card)+")" : ""));
-  recordFx({ k:"ab", p:seat, f:0, c:null, e:p.ab });
-  popAbility(seat, p.ab);
+  popAbility(p.ab);
   sfxJoker();
   if(p.ab==="swap" || p.ab==="fresh") dealtUntil = Date.now()+500;
   render();
-  pushRoomState();
-  if(p.ab==="peek" && seat===state.myIndex) showPeek();
-  if(cb) setTimeout(function(){ if(run===gameRun) cb(); }, 1000);
-  return true;
+  if(p.ab==="peek") showPeek();
 }
-/** The ability's sign jumps out next to whoever used it. */
-function popAbility(seat, id){
-  popSign(seat, "<div class=\"ep-in ab-pop\">"+Art.icon("ab-"+id, "ep-ic")+"<b>"+ABILITY_TEXT[id].name+"</b></div>");
+/** The ability's sign jumps out over my cards. */
+function popAbility(id){
+  popSign(state.myIndex, "<div class=\"ep-in ab-pop\">"+Art.icon("ab-"+id, "ep-ic")+"<b>"+ABILITY_TEXT[id].name+"</b></div>");
 }
 function showPeek(){
   var top = state.centerDeck.slice(0,2);
@@ -6347,7 +6280,6 @@ function aiTakeTurn(playerIdx){
   if(move.type==="capture") doEat(playerIdx, at(player.hand, move.hand), at(state.floor, move.floor));
   // Free actions: then it decides again.
   else if(move.type==="bomb") useResetCard(playerIdx, at(player.hand, move.id), next);
-  else if(move.type==="ability" && doAbility(playerIdx, move.id, next)) return;
   else if(move.type==="joker") bankJoker(playerIdx, move.id);
   else drawAndPass(playerIdx, seatBox(playerIdx));
 }
@@ -6370,7 +6302,10 @@ function cardEl(coin, opts){
   return d;
 }
 
+/** A play has drawn its own table over the game's (G.ownTable). */
+function ownTableOn(){ return !!$("own-table").firstChild; }
 function render(){
+  if(ownTableOn()) return;
   $("deck-count").textContent = state.centerDeck.length;
   renderMyTag();
   renderOpponents();
@@ -6672,7 +6607,7 @@ function onHandClick(hi){
     render();
     return;
   }
-  if(state.mode==="ability" && Rules.abilityNeeds(player.ab)==="hand"){ doAbility(state.myIndex, coin.id); return; }
+  if(state.mode==="ability" && Rules.abilityNeeds(player.ab)==="hand"){ doAbility(coin.id); return; }
   if(coin.isJoker) sfxJoker(); else sfxSelect();
   state.selectedHandIdx = hi;
   state.mode = coin.isJoker ? "joker-choice" : coin.isReset ? "reset-choice" : "eat-target";
@@ -6687,7 +6622,7 @@ function onScoreBodyClick(){
 
 function onFloorTargetClick(fi){
   if(state.animating || !isHumanTurn()) return;
-  if(state.mode==="ability"){ doAbility(state.myIndex, state.floor[fi].id); return; }
+  if(state.mode==="ability"){ doAbility(state.floor[fi].id); return; }
   var handIdx = state.selectedHandIdx;
   if(handIdx===null || handIdx===undefined) return;
   var player = state.players[state.myIndex];
@@ -7240,7 +7175,7 @@ function acceptInvite(i){
   leaveFinishedRoom().then(go);
 }
 function showInvitePopup(i){
-  var inGame = !$("screen-game").classList.contains("hidden") && !state.gameOver;
+  var inGame = !$("screen-game").classList.contains("hidden") && (!state.gameOver || ownTableOn());
   if(inGame) return;   // the 👥 badge keeps it until the game ends
   if(tooltipLayer.querySelector(".modal-backdrop,.ask-layer")){   // an open window stays; so does the badge
     coinToast("📨 <b>"+cleanText(i.data.fromNick,16)+"</b>님이 방에 초대했어요");
@@ -8258,7 +8193,6 @@ function buildRulebookPanel(){
   var jokers = R.jokers, bombs = n ? n-1 + R.bombs : 0;
   var own = (ev ? ["<b>"+ev.emo+" "+ev.name+"</b>: "+ev.desc] : [])
     .concat(n && state.team ? ["<b>2:2 팀전</b>: 두 편이 번갈아 두고, 같은 편은 모은 카드를 함께 씁니다."] : [])
-    .concat(n && !state.play && state.players.some(function(p){ return p && p.ab; }) ? ["<b>능력 대결</b>: 한 사람당 능력 하나를 한 게임에 한 번 쓸 수 있습니다. 턴은 소모하지 않습니다."] : [])
     .concat(play && play.rules ? play.rules : []);
   panel.innerHTML =
     "<h2>📖 게임 규칙 요약</h2>"+
@@ -9289,8 +9223,9 @@ $("coll-back-btn").addEventListener("click", function(){
 // quiet for a while). It gets G: what it may use of the game. docs/2026-12-28-plays.md
 var G = {
   Rules:Rules, Art:Art, state:state, $:$, el:el, COIN_SVG:COIN_SVG,
-  sounds:{ select:sfxSelect, invalid:sfxInvalid, capture:sfxCapture, joker:sfxJoker, win:sfxWin, lose:sfxLose, reveal:sfxReveal, ready:sfxReady },
-  /** The plays' own screen, emptied: returns its body. o: { title, cls, back(), bgm: whose songs (PLACE_BGM) } */
+  sounds:{ select:sfxSelect, invalid:sfxInvalid, capture:sfxCapture, joker:sfxJoker, win:sfxWin, lose:sfxLose, reveal:sfxReveal, ready:sfxReady, tick:sfxTick },
+  /** The plays' own screen, emptied: returns its body. o: { title, cls, back(), bgm: whose songs (PLACE_BGM),
+   *  main: { label, onClick } the button beside 뒤로 } */
   screen:function(o){
     $("play-title").textContent = o.title;
     playPlace = o.bgm || null;
@@ -9299,13 +9234,17 @@ var G = {
     body.innerHTML = "";
     body.scrollTop = 0;
     $("play-back-btn").onclick = function(){ sfxSelect(); o.back(); };
+    var main = $("play-main-btn");
+    main.classList.toggle("hidden", !o.main);
+    main.textContent = o.main ? o.main.label : "";
+    main.onclick = o.main ? function(){ sfxSelect(); o.main.onClick(); } : null;
     switchScreen("play");
     return body;
   },
   screenOpen:function(name){ return !$("screen-"+name).classList.contains("hidden"); },
   go:switchScreen,
   ask:askModal, say:sayModal, modal:coinModal, closeModal:closeModal, toast:coinToast,
-  card:cardEl, tag:playerTagHTML, rank:rankLabel, colorName:colorName, josa:josa, josaRo:josaRo, avatarLive:avatarLive,
+  card:cardEl, tag:playerTagHTML, fitTags:fitNameTags, rank:rankLabel, colorName:colorName, josa:josa, josaRo:josaRo, avatarLive:avatarLive,
   avatars:CHARACTERS, avatarHTML:avatarIconHTML, avatarById:function(id){ return CHARACTERS.filter(function(c){ return c.id===id; })[0] || null; },
   borders:BORDER_PRESETS,
   mySeat:function(){ return mySoloSeat(myCharacter()); },
@@ -9314,6 +9253,31 @@ var G = {
   /** Deals nothing: g comes from Rules.newGame (or is made by hand). play: see docs/2026-12-28-plays.md */
   startTable:function(g, play){ startLocalGame(g, { play:play }); },
   leaveTable:leaveTable, render:render, afterGame:afterGame,
+  settings:function(){ unlockAudio(); openSettingsModal(); },
+  /** The game's screen for a table the play draws itself: returns its box. play: { kind, quitNote?, onQuit() } */
+  ownTable:function(play){
+    leaveTable();
+    Object.assign(state, { gid:null, daily:null, watch:null, cup:null, variant:null, mpRoomCode:null, play:play });
+    $("screen-game").setAttribute("data-play", play.kind);
+    switchScreen("game");
+    return $("own-table");
+  },
+  /** The result screen after such a table. o: { kind, look, hero (a seat), plate, say, acts, cards, rows:[{ p, note, won }] }; leaveTable() puts it away. */
+  result:function(o){
+    leaveTable();
+    state.play = { kind:o.kind, alone:true, result:function(){ return o; } };
+    lastStamps = [];
+    showResult(o.look, o.hero, null, o.plate, o.say || "");
+    (o.cards || []).forEach(function(c, i){
+      var d = cardEl(c);
+      d.style.setProperty("--i", i);
+      $("win-five").appendChild(d);
+    });
+    o.rows.forEach(function(r){
+      $("win-rank").appendChild(el("li", r.won ? "one" : "", "<span class=\"wr-av\">"+r.p.avatar+"</span><b>"+r.p.name+"</b><em>"+r.note+"</em>"));
+    });
+  },
+  LOGO:WIN_LOGO,
   /** The end of a table that no straight decided. outcome: "win", "lose" or "draw". */
   finish:function(outcome){
     clearTurnTimer();
@@ -9359,7 +9323,7 @@ function refreshBookBadge(){
 refreshBookBadge();
 $("book-btn").addEventListener("click", function(){ sfxSelect(); withPlay("book", function(b){ b.open(); }); });
 setTimeout(function(){
-  if(!$("screen-start").classList.contains("hidden")) ["book","puzzle","tower","adventure","enter"].forEach(function(n){ loadPlay(n).catch(function(){}); });
+  if(!$("screen-start").classList.contains("hidden")) ["book","puzzle","tower","adventure","line","enter"].forEach(function(n){ loadPlay(n).catch(function(){}); });
 }, 6000);
 
 }

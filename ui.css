@@ -262,6 +262,7 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 #screen-game{gap:0;padding:calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 7px);}
 .game-wrap{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;gap:clamp(6px,calc(var(--vh)*1.1),11px);min-height:0;}
 .game-wrap > *:not(.board-row){margin-left:10px;margin-right:13px;}
+#own-table:empty,#own-table:not(:empty) ~ .game-wrap{display:none;}   /* a table a play draws itself (G.ownTable) */
 .topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;}
 .turn-chip{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;height:48px;}
 .tt-name{position:relative;z-index:0;display:flex;align-items:center;gap:7px;min-width:0;height:38px;padding:0 14px 0 9px;border:2.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:3px 3px 0 var(--shade);}
@@ -1105,21 +1106,13 @@ button.opt-row:active{transform:translate(2.5px,2.5px);box-shadow:none;}
 .opt-v small{font-size:12.5px;line-height:1.3;color:var(--muted);}
 .opt-go{flex:none;width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);}
 .rule-list{display:flex;flex-direction:column;gap:7px;max-height:min(calc(var(--vh)*60),520px);overflow-y:auto;padding:3px 4px 5px 3px;touch-action:pan-y;}
-.rule-row,.ability-card{display:flex;align-items:center;gap:11px;width:100%;padding:8px 11px;border:2px solid var(--line);border-radius:4px;background:var(--panel2);color:var(--text);text-align:left;}
+.rule-row{display:flex;align-items:center;gap:11px;width:100%;padding:8px 11px;border:2px solid var(--line);border-radius:4px;background:var(--panel2);color:var(--text);text-align:left;}
 .rule-ico .ic-t{width:28px;height:28px;margin:0;}
-.rule-text,.ab-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.rule-text b,.ab-text b{font:400 17px/1.2 var(--han);}
-.rule-text small,.ab-text small{font-size:13px;line-height:1.35;color:var(--muted);}
-.rule-row.selected,.ability-card.selected{background:var(--cta);color:var(--cta-text);}
-.rule-row.selected small,.ability-card.selected small{color:inherit;}
-.ability-list{display:flex;flex-direction:column;gap:10px;width:min(340px,100%);}
-.ability-card{padding:11px 13px;background:var(--panel);box-shadow:2.5px 2.5px 0 var(--shade);}
-.ab-ico .ic{width:44px;height:44px;}
-.lobby-ability{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(340px,100%);}
-.lobby-ability .setup-label{color:var(--on-bg);}
-.lobby-ability .ability-card{padding:7px 11px;}
-.lobby-ability .ab-ico .ic{width:34px;height:34px;}
-.lobby-ability .ability-list{gap:7px;}
+.rule-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.rule-text b{font:400 17px/1.2 var(--han);}
+.rule-text small{font-size:13px;line-height:1.35;color:var(--muted);}
+.rule-row.selected{background:var(--cta);color:var(--cta-text);}
+.rule-row.selected small{color:inherit;}
 .lobby-team-name{align-self:flex-start;font:400 17px/1 var(--han);color:var(--on-bg);}
 .lobby-team-name.team1{margin-top:6px;}
 #lobby-players.eight{gap:6px;}

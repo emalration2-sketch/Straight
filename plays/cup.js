@@ -231,7 +231,7 @@ async function openMatch(m) {
   const seats = [m.a, m.b].map((i) => Object.assign(G.online.freshSeat(C.players[i]), { ready: true }));
   await F.setDoc(F.doc(db, "rooms", code), {
     code, maxPlayers: 2, hostClientId: G.clientId, phase: "lobby", public: false, colors: [], players: seats, floor: [], centerDeck: [], turnOrder: [], currentTurnPos: 0,
-    gameOver: false, log: [], createdAt: now, updatedAt: now, uids: [G.account().uid], v: G.online.V, mode: "solo", variant: C.variant || null, ability: false, cup: C.code,
+    gameOver: false, log: [], createdAt: now, updatedAt: now, uids: [G.account().uid], v: G.online.V, mode: "solo", variant: C.variant || null, cup: C.code,
   });
   if (C !== run) return;
   await act((cup) => {
