@@ -51,28 +51,12 @@ html[lang=ja] .sh-panel h2{font-size:clamp(17px,5vw,21px);}
 .sh-crown{flex:none;display:grid;place-items:center;width:54px;height:54px;border:2.5px solid #1A1423;border-radius:50%;background:#FFD400;}
 .sh-crown .ic{width:36px;height:36px;}
 .sh-say p{text-wrap:balance;}
-html[lang=ja] :is(.sh-say p,.sh-rate p:first-child){font-size:13px;letter-spacing:-.04em;}
+html[lang=ja] .sh-say p{font-size:13px;letter-spacing:-.04em;}
 @media (max-width:374px){.sh-crown{width:44px;height:44px;}.sh-crown .ic{width:29px;height:29px;}.sh-season,.sh-member{gap:10px;padding:10px 11px;}}
 
 /* 확률 보기 */
-.sh-rate{text-align:center;}
-.sh-rate p{font-size:14px;line-height:1.4;color:var(--muted);text-wrap:balance;word-break:keep-all;}
-.sh-rate p:first-child{color:var(--text);font-weight:900;font-size:15px;}
-.sh-rate strong{display:block;margin:8px 0 2px;font:400 40px/1 var(--num);}
-.sh-rate small{display:block;margin-bottom:8px;font:400 16px/1 var(--num);color:var(--muted);}
-.sh-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;}
-.sh-list.l-border{grid-template-columns:repeat(3,minmax(0,1fr));}
-.sh-list > div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
-.sh-list b{font-size:12.5px;line-height:1.2;color:var(--on-bg);overflow-wrap:anywhere;text-wrap:balance;}
-.sh-shade{display:flex;align-items:center;justify-content:center;height:62px;filter:brightness(0);opacity:.34;}
-html:is(.board-skin-neon,.board-skin-ocean,.board-skin-nacre,.board-skin-galaxy) .sh-shade:not(.card-back){filter:brightness(0) invert(1);opacity:.3;}
-.sh-shade *{animation:none !important;}
-.sh-shade .av,.sh-shade > svg{width:56px;height:56px;}
-.sh-shade.card-back{filter:none;opacity:.5;}   /* a pattern has no outline of its own: the back of the box's cards stands for it */
-.sh-shade .sh-back{position:static;width:42px;height:58px;filter:none;}
-.l-border .sh-shade{height:46px;}
-.l-border .name-tag{min-width:84px;}
-.l-border .tag-plate{width:84px;}
+.sh-rate p{font-size:16px;line-height:1.4;text-wrap:balance;word-break:keep-all;}
+.sh-rate strong{display:block;margin:10px 0 8px;font:400 44px/1 var(--num);}
 
 /* the three cards */
 .scr-body.sh-cards,.scr-body.sh-got,.scr-body.sh-whole,.scr-body.sh-wait{justify-content:safe center;gap:14px;}

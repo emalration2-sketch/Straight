@@ -75,18 +75,11 @@ function home() {
 }
 function leave() { body = null; view = ""; S.leave(from); }
 
-/** Everything that can come, with its chance, before a coin is spent. */
+/** The chance, before a coin is spent. What can come is in 수집품, under 미보유. */
 function odds() {
-  const keys = left(), n = Math.min(S.Sets.DRAW_CARDS, keys.length), items = keys.map(S.item);
-  const list = Object.keys(S.LABELS).map((kind) => {
-    const some = items.filter((s) => s.kind === kind);
-    const pic = (s) => kind === "avatar" ? G.avatarHTML(s.p) : kind === "pattern" ? back() : `<span class="name-tag compact ${s.p.cls}"><span class="tag-plate"><i class="td-a"></i><i class="td-b"></i><i class="td-s"></i><i class="td-c"></i><span class="name-tag-label"><span class="name-tag-text">&nbsp;</span></span></span></span>`;
-    return some.length ? head(S.LABELS[kind], String(some.length)) + `<div class="sh-list l-${kind}">` + some.map((s) => `<div><span class="sh-shade${kind === "pattern" ? " card-back" : ""}">${pic(s)}</span><b>${s.name}</b></div>`).join("") + "</div>" : "";
-  }).join("");
-  show("odds", {
-    title: "확률 보기",
-    html: panel("sh-rate", `<p>세 장 안에 나올 확률은 모두 같아요.</p><strong>${(n / keys.length * 100).toFixed(2)}%</strong><small>${n} / ${keys.length}</small><p>보유한 아이템은 나오지 않아요. 보유한 아이템이 늘어나면 확률이 다시 계산돼요.</p>`) + list,
-  });
+  const n = left().length, rate = Math.min(S.Sets.DRAW_CARDS, n) / n * 100;
+  G.modal("확률 보기", `<div class="sh-rate"><p>나올 확률은 모두 같아요.</p><strong>${rate.toFixed(2)}%</strong><p>보유한 아이템은 나오지 않아요.</p></div>`, [
+    { label: "나오는 아이템 보기", onClick: () => { G.closeModal(); body = null; view = ""; S.missing(); } }, { label: "닫기" }]);
 }
 
 /* ---------------- 랜덤 상자 ---------------- */
