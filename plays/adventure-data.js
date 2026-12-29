@@ -59,7 +59,7 @@ export const REGIONS = [
   { id:4, name:"뜨거운 사막", stages:[
     [["lizard", N, "high"]],
     [["meerkat", H, "rest"]],
-    [["hopper", N, "careful"], ["lizard", N, "yellow"]],
+    [["rx", N, "careful"], ["lizard", N, "yellow"]],
     [["snake", H, "twin"]],
     [["sc", H, "hide"]],
     [["rhino", N, "bomb"], ["meerkat", N, "block"]],
@@ -77,13 +77,13 @@ export const REGIONS = [
     [["tg", H, "bomb"], ["fx", N, "careful"]],
   ] },
   { id:6, name:"구름 섬", stages:[
-    [["magpie", N, "prism"], ["butterfly", N, "green"], ["swan", E, "rest"]],
+    [["magpie", N, "prism"], ["butterfly", N, "green"], ["frog", E, "rest"]],
     [["butterfly", H, "pink"], ["magpie", N, "careful"]],
-    [["swan", H, "low"], ["bat", N, "random"]],
+    [["frog", H, "low"], ["bat", N, "random"]],
     [["bat", N, "block"], ["magpie", N, "green"], ["butterfly", E, "hide"]],
     [["ow", H, "count"]],
     [["kk", H, "high"], ["ow", N, "block"]],
-    [["peacock", H, "green"], ["swan", N, "twin"], ["bat", E, "random"]],
+    [["peacock", H, "green"], ["frog", N, "twin"], ["bat", E, "random"]],
     [["dr", H, "bomb"], ["peacock", N, "prism"], ["kk", N, "block"]],
   ] },
 ];

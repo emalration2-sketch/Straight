@@ -1,7 +1,7 @@
 // Avatars, bundle b.
 import { K, W, st, ln, sh, fl, ci, el, clip, circ, glint, cloud, star, mi, ol, pt, gr, spiral, lid } from "../av-lib.mjs";
 export const A = {};
-export const ORDER = ["snake", "deer", "croc", "chameleon", "alpaca", "parrot", "rooster", "bee", "meerkat", "seal", "rhino", "starfish", "hopper"];
+export const ORDER = ["snake", "deer", "croc", "chameleon", "alpaca", "parrot", "rooster", "bee", "meerkat", "seal", "rhino", "starfish"];
 const spark = (d, c) => ln(d, K, 18) + ln(d, c, 6.5); // short lines that show on a dark table too
 const hrt = (x, y, s) => { const p = (a, b) => `${+(x + a * s).toFixed(1)} ${+(y + b * s).toFixed(1)}`; return `M${p(0, .95)}C${p(-.5, .6)} ${p(-1.1, .2)} ${p(-1.1, -.35)}C${p(-1.1, -.78)} ${p(-.8, -.95)} ${p(-.55, -.95)}C${p(-.27, -.95)} ${p(-.08, -.75)} ${p(0, -.52)}C${p(.08, -.75)} ${p(.27, -.95)} ${p(.55, -.95)}C${p(.8, -.95)} ${p(1.1, -.78)} ${p(1.1, -.35)}C${p(1.1, .2)} ${p(.5, .6)} ${p(0, .95)}Z`; };
 
@@ -207,7 +207,7 @@ const hrt = (x, y, s) => { const p = (a, b) => `${+(x + a * s).toFixed(1)} ${+(y
     tur = "M84 48C72 24 88 -8 120 -12C152 -8 168 24 156 48C134 60 106 60 84 48Z", ft = "M120 4C102 -8 102 -28 124 -42C140 -28 138 -8 120 4Z", ball = circ(120, 200, 39), base = "M88 232L152 232L162 250L78 250Z";
   const dot = [[36, 80], [58, 74], [204, 80], [184, 74], [60, 196], [180, 196], [70, 172]].map(([x, y]) => ci(x, y, 5, "#FFC48A", 0)).join("");
   A.starfish = {
-    sil: [[bodyD, 8], [tur, 8], [ft, 8], [ball, 8], [base, 8]],
+    holo: true, sil: [[bodyD, 8], [tur, 8], [ft, 8], [ball, 8], [base, 8]],
     layers: [pt("b-starfish-b", bodyD, O, fl("M260 60L260 230L150 230C176 190 176 150 172 120C190 100 200 80 190 50Z", O2) + dot) + sh(ft, "#19C3B2") + pt("b-starfish-t", tur, V, fl("M170 -20L170 60L120 60C146 40 150 10 136 -20Z", V2) + ln("M92 34C110 30 134 12 140 -8", V2, 6) + ln("M88 14C104 14 118 4 122 -10", V2, 6)) + ln("M84 48C106 60 134 60 156 48", K, 18) + ln("M84 48C106 60 134 60 156 48", Y, 6) + sh("M120 32L134 48L120 64L106 48Z", "#FF4F93") +
       lid("b-starfish-1", 90, 102, 21, O, 1, 4, 6, 8, 9) + lid("b-starfish-2", 152, 102, 21, O2, -7, -4, -4, 5, 9) + ln("M66 78C76 72 90 72 100 78", K, 9) +
       ln("M121 130C109 122 94 124 88 136C84 143 75 141 74 134M121 130C133 122 148 124 154 136C158 143 167 141 168 134", K, 8) + ln("M112 143C117 147 125 147 130 143"),
@@ -216,24 +216,5 @@ const hrt = (x, y, s) => { const p = (a, b) => `${+(x + a * s).toFixed(1)} ${+(y
       { art: ln(spiral(120, 200, 24, 5), "#8B5BFF", 7.5), mv: { a: "spin", o: [120, 200], t: 4 } },
       `<circle cx="120" cy="200" r="39" fill="none" ${st}/>` + ln("M92 192C94 182 100 176 109 172", W, 7)],
     fx: [{ art: star(34, 26, 20, -10), mv: { a: "pop", o: [34, 26], r: 60, t: 4, d: .5 } }]
-  };
-}
-/* ---------- 한철 장사 : grasshopper minding its stall ---------- */
-{
-  const G = "#8FD14A", G2 = "#5C9E22", L = "#DDF3A0", Y = "#FFD66B",
-    head = "M120 34C150 34 170 52 168 84C166 112 152 152 120 154C88 152 74 112 72 84C70 52 90 34 120 34Z", e1 = "M80 40C58 34 40 52 42 80C44 104 62 116 76 108C92 98 96 50 80 40Z", hat = "M44 46C40 30 74 26 84 24C88 -2 102 -14 120 -14C138 -14 152 -2 156 24C166 26 200 30 196 46C180 60 60 60 44 46Z",
-    ant = "M96 0C84 -30 50 -44 24 -30", leg = "M80 190C50 170 30 130 24 78C10 104 -2 146 -6 184", body = "M74 226C68 184 84 150 104 138L136 138C156 150 172 184 166 226Z", ap = "M96 146L144 146C146 164 158 172 162 186L162 226L78 226L78 186C82 172 94 164 96 146Z",
-    tab = "M-20 188L260 188L252 236L-12 236Z", fan = "M206 84C182 80 172 100 176 122C180 142 196 152 210 150C228 148 242 130 240 110C238 92 224 84 206 84Z", arm = "M156 168C178 176 196 170 204 154";
-  const melon = (x) => sh(`M${x - 30} 164C${x - 26} 190 ${x + 26} 190 ${x + 30} 164Z`, "#1FA86B") + fl(`M${x - 24} 165C${x - 18} 182 ${x + 18} 182 ${x + 24} 165Z`, "#FF4F5E") + [-10, 2, 13].map((d) => ln(`M${x + d} 170L${x + d - 1} 173`, K, 5)).join("");
-  A.hopper = {
-    sil: [[head, 8], [e1, 8], [mi(e1), 8], [hat, 8], [ant, 19], [mi(ant), 19], [leg, 26], [mi(leg), 26], [body, 8], [tab, 8], [fan, 8], [arm, 22], ["M22 90L-4 210L244 210L218 90Z", 8]],
-    layers: [ln(leg, K, 26) + ln(leg, G2, 13) + ln(mi(leg), K, 26) + ln(mi(leg), G2, 13),
-      { art: [ant, mi(ant)].map((d) => ln(d, K, 18) + ln(d, G2, 5.5)).join(""), mv: { a: "tilt", o: [120, 4], r: 8, t: 3.8 } },
-      pt("b-hopper-b", body, G, "") + pt("b-hopper-a", ap, "#FF5A36", fl("M170 140L170 230L124 230C142 206 144 170 136 140Z", "#C93A1A") + `<rect x="100" y="172" width="40" height="8" fill="${W}"/>`) + pt("b-hopper-h", head, G, fl("M180 30L180 150L116 150C146 130 156 80 146 30Z", G2) + el(118, 130, 24, 20, L, 0)) +
-      sh(e1, W) + sh(mi(e1), W) + el(66, 78, 9, 13, K, 0) + el(174, 78, 9, 13, K, 0) + ci(63, 73, 3.5, W, 0) + ci(171, 73, 3.5, W, 0) + pt("b-hopper-m", "M96 104C96 130 108 138 120 138C132 138 144 130 144 104Z", "#8E1230", el(120, 136, 18, 12, "#FF7FA0", 0) + fl("M90 100L150 100L150 111L90 111Z", W)) +
-      pt("b-hopper-t", hat, Y, fl("M210 10L210 70L130 60C140 40 142 10 134 -20Z", "#E0A93A")) + ln("M84 24C104 34 136 34 156 24", "#FF3B30", 9) + ln("M84 22L84 24") + ln("M156 22L156 24"),
-      { art: ln(arm, K, 22) + ln(arm, G, 9) + ln("M207 144L202 176", K, 17) + ln("M207 144L202 176", "#C98A4B", 5) + pt("b-hopper-f", fan, W, fl("M170 122C190 108 222 134 246 112L246 160L170 160Z", "#2D7BFF") + fl("M170 122C190 108 222 134 246 112L246 80L170 80Z", "#FF3B30") + fl("M176 96C190 84 212 82 224 92C208 90 190 94 178 104Z", "#FF8A80")), mv: { a: "tap", o: [176, 172], r: -22, t: 3.8 } },
-      pt("b-hopper-s", tab, "#C98A4B", fl("M-20 208L260 208L260 240L-20 240Z", "#9C6230")) + ln("M70 192L68 234", K, 5) + ln("M170 192L172 234", K, 5) + melon(12) + melon(56) + melon(212)],
-    fx: [{ art: sh("M36 64C44 76 50 84 45 92C38 100 26 94 29 83C30 76 33 72 36 64Z", "#BFEFFF"), mv: { a: "fly", o: [38, 82], x: -28, y: 10, r: 30, t: 3.8 } }]
   };
 }

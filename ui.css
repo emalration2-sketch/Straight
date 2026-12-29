@@ -41,9 +41,16 @@ h1,h2,p{margin:0;}
 #app{position:fixed;inset:0;}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;color:var(--on-bg);
   padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px);}
-.scr-head{position:relative;flex:none;width:100%;max-width:520px;min-height:54px;display:flex;align-items:center;justify-content:space-between;}
+.scr-head{position:relative;flex:none;width:100%;max-width:520px;min-height:44px;display:flex;align-items:center;justify-content:space-between;}
 .scr-head h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%) rotate(-2.5deg);font:400 clamp(23px,7vw,30px)/1 var(--han);white-space:nowrap;}
-.scr-head .coin-pill{margin:0 0 16px auto;}
+.scr-head .coin-pill{margin:0 0 6px auto;}
+/* the bottom row: back where the thumb is, the way on beside it */
+.scr-foot{position:relative;z-index:1;flex:none;width:100%;max-width:520px;display:flex;align-items:center;gap:16px;padding:0 5px 0 2px;}
+.scr-foot .rd.s{flex:none;min-width:52px;gap:5px;font-size:13.5px;}
+.scr-foot .rd.s > b{width:50px;height:50px;}
+.scr-foot .rd.s .ic{width:32px;height:32px;}
+.scr-foot .rd.s::after{content:"";position:absolute;inset:-8px -10px -10px;}   /* a finger needs more than the button shows */
+.scr-foot > .btn{flex:1;min-width:0 !important;margin-bottom:14px;}
 .scr-body{flex:1;min-height:0;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 4px 10px;}
 .scr-body::-webkit-scrollbar{display:none;}
 p.sub{color:var(--on-bg-muted);font-size:14px;}
@@ -230,7 +237,6 @@ p.sub{color:var(--on-bg-muted);font-size:14px;}
 .avatar-btn.locked > *{opacity:.32;}
 .my-equip-summary{min-height:48px;display:flex;align-items:center;justify-content:center;}
 .my-equip-summary:empty{display:none;}
-.scr-cta{flex:none;margin:8px auto calc(env(safe-area-inset-bottom) + 10px);}
 
 /* rows: lobby seats, turn order, rankings */
 .order-list{display:flex;flex-direction:column;gap:11px;width:min(350px,100%);}
@@ -618,7 +624,7 @@ html[lang=en] #watch-out-btn span{font-size:.86em;letter-spacing:-.05em;}
 .coll-tab{flex:1;min-width:0;min-height:0;height:33px;padding:0 2px;border-bottom:0;border-radius:6px 6px 0 0;box-shadow:none;font:400 16px/1 var(--han);color:var(--muted);}
 .coll-tab.primary{height:40px;font-size:18px;color:var(--cta-text);}
 .coll-tab:active:not(:disabled){transform:none;}
-#screen-collection{gap:8px;padding-bottom:0;}   /* the shelf runs to the edge of the screen */
+#screen-collection{gap:8px;}
 .coll-grid{--col:4;flex:1 1 0;min-height:0;width:100%;max-width:480px;display:grid;grid-template-columns:repeat(var(--col),minmax(0,1fr));gap:10px 9px;grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:9px 9px calc(env(safe-area-inset-bottom) + 14px) 6px;}
 .coll-grid::-webkit-scrollbar{display:none;}
 .coll-grid.tab-border,.coll-grid.tab-title,.coll-grid.tab-cheer{--col:2;}
@@ -695,25 +701,17 @@ html:not([lang=ko]) .title-sub{display:none;}
 .month-say{flex:1;min-width:0;}
 .month-say p:last-child{margin-top:4px;font-size:12.5px;color:var(--muted);}
 .month-tag{position:absolute;left:-3px;top:-10px;padding:3px 8px;border:2px solid #1A1423;border-radius:4px;background:var(--hot);color:#fff;font-size:13px;line-height:1.1;}
-.month-strip{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:4px 4px 8px;}
-.month-strip::-webkit-scrollbar{display:none;}
-.month-tile{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:84px;padding:6px 4px 8px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);cursor:pointer;}
-.month-tile.set-border{width:132px;}
-.month-tile b{font-size:12.5px;line-height:1.1;color:var(--muted);}
-.month-tile .set-part{height:60px;}
-.month-tile .achv-preview{width:58px;height:58px;}
-.month-tile .card.coll-card{width:42px;height:58px;}
-.month-tile:not(.now):not(.have) .set-part{opacity:.55;}
-.month-tile.now b{color:inherit;}
-.month-tile.trying{box-shadow:0 0 0 3px var(--sel),0 0 0 4.5px var(--line);}
-.coll-event-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 8px;border:2.5px dashed var(--on-bg-muted);border-radius:4px;}
+.coll-event-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 5px;padding:12px 6px;border:2.5px dashed var(--on-bg-muted);border-radius:4px;}
 .tab-border .coll-event-strip,.tab-title .coll-event-strip{grid-template-columns:repeat(2,minmax(0,1fr));}
-.coll-event-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;cursor:pointer;font-size:12.5px;}
+.coll-event-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;cursor:pointer;font-size:12.5px;}
 .coll-event-item .achv-preview:not(.achv-title-chip){width:62px;height:62px;}
 .coll-event-item .coll-cards .card{width:36px;height:50px;}
+.coll-event-item p,.coll-item-name{word-break:normal;overflow-wrap:anywhere;text-wrap:balance;}   /* a long name breaks in halves, not one syllable alone */
+.coll-event-item p{max-width:100%;line-height:1.2;}
 .tab-border .coll-event-item p{display:none;}
-.coll-cta{flex:none;width:100%;max-width:480px;padding:0 10px 6px 6px;}
-.coll-cta .btn{width:100%;}
+.coll-event-item em{position:absolute;left:50%;top:-8px;z-index:1;transform:translateX(-50%);padding:2px 7px 3px;border:2px solid #1A1423;border-radius:4px;background:var(--hot);color:#fff;font-style:normal;font-weight:900;font-size:12px;line-height:1.15;white-space:nowrap;}
+.coll-cta{flex:1;min-width:0;margin-bottom:14px;}
+.coll-cta .btn{width:100%;min-width:0 !important;padding:8px 14px;font-size:clamp(18px,5.8vw,24px);}
 .coll-tip{position:fixed;z-index:99990;padding:8px 12px;border:2.5px solid #1A1423;border-radius:12px;background:#fff;color:#1A1423;font-weight:900;font-size:13.5px;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;box-shadow:3px 3px 0 #1A1423;}
 .coll-tip.show{opacity:1;transform:none;}
 .coll-item.just-unlocked{animation:reveal .4s .6s var(--pop) backwards;}
@@ -1075,6 +1073,19 @@ html.board-skin-nacre #screen-game{background:url("art/bg/nacre-calm.svg") cente
 .mode-tile small{max-width:100%;font-size:13px;line-height:1.25;color:var(--muted);}
 #screen-mode .mode-list{gap:13px;}
 #screen-mode .mode-btn{height:clamp(64px,calc(var(--vh)*10),84px);}
+@media (max-height:700px){   /* short phones: all eight plays above the bottom row */
+  .scr-head{min-height:38px;}
+  .scr-foot .rd.s{gap:3px;font-size:12.5px;}
+  .scr-foot .rd.s > b{width:42px;height:42px;}
+  .scr-foot .rd.s .ic{width:27px;height:27px;}
+  .scr-foot > .btn.big,.coll-cta .btn.big{min-height:50px;}
+  #screen-mode .scr-body{padding:4px 4px 6px;}
+  #screen-mode .mode-list,.mode-grid{gap:9px;}
+  #screen-mode .mode-btn{height:62px;}
+  .mode-tile{gap:2px;padding-bottom:6px;}
+  .mode-tile .mode-ico{height:40px;margin-bottom:4px;}
+  .mode-tile .mode-ico .ic{width:33px;height:33px;}
+}
 
 /* what is played: rules, abilities, a room's kind */
 .setup-hint.on-bg{max-width:340px;color:var(--on-bg-muted);}

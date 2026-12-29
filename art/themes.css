@@ -18,19 +18,6 @@ html.board-skin-midnight body{background:url("bg/midnight-calm.svg") center/cove
 html.board-skin-midnight .login-gate{background:url("bg/midnight-menu.svg") center/cover no-repeat,#FFF1D6}
 html.board-skin-midnight body:has(#screen-start:not(.hidden)){background:url("bg/midnight-menu.svg") center/cover no-repeat,#FFF1D6}
 html.board-skin-midnight #screen-game,html.board-skin-midnight .coll-stage-table,:root .coll-stage-table.board-skin-midnight,.theme-thumb.board-skin-midnight{background:url("bg/midnight-play.svg") center/cover no-repeat,#FFF1D6}
-.board-skin-marble,html.board-skin-marble{
-  --on-bg:#FFFFFF;--on-bg-muted:#CFC8DB;
-  --panel:#F7F5FA;--panel2:#E2DDEA;--text:#1A1423;--muted:#625B6E;
-  --line:#1A1423;--shade:#0B0810;
-  --cta:#FFD400;--cta-down:#F2B600;--cta-text:#1A1423;
-  --sel:#FFD400;--hot:#FF3B30;
-  --floor-bg:linear-gradient(117deg,transparent 0 21%,#B9B1C7 21% 21.7%,transparent 21.7% 70%,#B9B1C7 70% 71%,transparent 71%),linear-gradient(28deg,transparent 0 60%,#C8C1D4 60% 61%,transparent 61%),#D8D3E1;--floor-line:#1A1423;
-}
-html.board-skin-marble body{background:url("bg/marble-calm.svg") center/cover no-repeat,#2B2634}
-html.board-skin-marble .login-gate{background:url("bg/marble-menu.svg") center/cover no-repeat,#2B2634}
-html.board-skin-marble body:has(#screen-start:not(.hidden)){background:url("bg/marble-menu.svg") center/cover no-repeat,#2B2634}
-html.board-skin-marble #screen-game,html.board-skin-marble .coll-stage-table,:root .coll-stage-table.board-skin-marble,.theme-thumb.board-skin-marble{background:url("bg/marble-play.svg") center/cover no-repeat,#2B2634}
-html.board-skin-marble :is(#screen-start,#screen-game) .rd>span:not(.side-badge),html.board-skin-marble #screen-start :is(.coin-pill b,.title-sub,.start-foot){text-shadow:2px 0px 0 #2B2634,-2px 0px 0 #2B2634,0px 2px 0 #2B2634,0px -2px 0 #2B2634,1.4px 1.4px 0 #2B2634,-1.4px 1.4px 0 #2B2634,1.4px -1.4px 0 #2B2634,-1.4px -1.4px 0 #2B2634}
 .board-skin-neon,html.board-skin-neon{
   --on-bg:#FFFFFF;--on-bg-muted:#EDE6FF;
   --panel:#2A1466;--panel2:#1C0B4A;--text:#FFFFFF;--muted:#C6B6FA;

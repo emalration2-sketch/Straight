@@ -12,10 +12,10 @@ const borders = (how, ids) => Object.fromEntries(ids.split(" ").map((id) => [`bo
 const avatars = (how, list) => Object.fromEntries(Object.entries(list).map(([name, id]) => [name, item(how, `avatar:${id}`, `avatar:${name}`)]));
 export const LOOKS = {
   border: {
-    ...borders("paid", "owlmoon dragon foxfire bolt wind stars tiger hippo bear rabbit octopus crab shrimp whale sheep cow mouse snake deer croc chameleon alpaca parrot rooster bee spider toast"),
+    ...borders("paid", "dragon foxfire bolt wind mint shell tiger hippo bear rabbit octopus crab shrimp whale sheep cow mouse snake deer croc chameleon alpaca parrot rooster bee spider toast"),
     ...borders("member", "heart blackgold peacock camel"),
     ...borders("month", "choco carnation bingsu bungeo"),
-    ...borders("event", "candy mint wave shell"),
+    ...borders("event", "owlmoon stars candy wave"),
   },
   title: { "라떼는 말이야": item("event", "title:founder") },
   avatar: {
@@ -23,12 +23,12 @@ export const LOOKS = {
       "이거타": "tiger", "까악": "hawk", "하마터면": "hippo", "곰곰": "bear", "토끼자": "rabbit", "문어발": "octopus", "그러게": "crab", "새우잠": "shrimp",
       "고래고래": "whale", "양보 없음": "sheep", "알겠소": "cow", "쥐 났어": "mouse", "뱀파이어": "snake", "사슴이 뛰어": "deer", "악어금니": "croc",
       "눈치 백단": "chameleon", "알파카페": "alpaca", "앵콜": "parrot", "꼬끼오케이": "rooster", "벌 받는 중": "bee", "거미줄게": "spider", "식빵 굽는 중": "toast",
-      "메에롱": "goat", "돼지 뭐": "pig", "미어 터져": "meerkat", "물개박수": "seal", "코뿔났소": "rhino", "방귀 뀐 놈": "skunk", "집주인": "snail",
-      "오리무중": "duck", "백조": "swan", "도토리묵비권": "squirrel",
+      "돼지 뭐": "pig", "미어 터져": "meerkat", "코뿔났소": "rhino", "방귀 뀐 놈": "skunk", "오리무중": "duck",
+      "느려": "느려", "독한놈": "독한놈", "불가사의": "starfish", "도망뱀": "lizard",
     }),
-    ...avatars("member", { "뿔말": "뿔말", "뒹굴": "뒹굴", "공작 시간": "peacock", "혹시나": "camel" }),
+    ...avatars("member", { "뿔말": "뿔말", "뒹굴": "뒹굴", "방해공작": "peacock", "낙타임": "camel" }),
     ...avatars("month", { "복 터져": "puffer", "나비효과": "butterfly", "수박 겉핥기": "melon", "거꾸로 해": "bat" }),
-    ...avatars("event", { "밥": "밥", "느려": "느려", "이빨부자": "이빨부자", "독한놈": "독한놈", "까치발": "magpie", "불가사의": "starfish", "도망뱀": "lizard", "한철 장사": "hopper" }),
+    ...avatars("event", { "밥": "밥", "이빨부자": "이빨부자", "까치발": "magpie", "메에롱": "goat", "물개박수": "seal", "집주인": "snail", "개구쟁이": "swan", "도토리묵비권": "squirrel" }),
   },
   // the expressions and the win effect
   cheer: Object.fromEntries(["tiger", "panda", "crow", "unicorn", "duck", "rabbit"].map((id) => [id, item("paid", `cheer:${id}`)])),

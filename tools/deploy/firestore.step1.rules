@@ -225,9 +225,9 @@ service cloud.firestore {
     // One regular expression instead of a list: a wallet write has little room for expressions.
     function onSale(key){
       return key.matches('^((avatar|pattern|border):(tiger|hippo|bear|rabbit|octopus|crab|shrimp|whale|sheep|cow|mouse|snake|deer|croc|chameleon|alpaca|parrot|rooster|bee|spider|toast)'
-        + '|avatar:(hawk|goat|pig|meerkat|seal|rhino|skunk|snail|duck|swan|squirrel)'
-        + '|pattern:(onyx|stained|harlequin|neon|aurora|bone|bamboo)'
-        + '|border:(owlmoon|dragon|foxfire|bolt|wind|stars)'
+        + '|avatar:(hawk|pig|meerkat|rhino|skunk|duck|starfish|lizard|느려|독한놈)'
+        + '|pattern:(onyx|aurora|framecut|crystal|barcode)'
+        + '|border:(dragon|foxfire|bolt|wind|mint|shell)'
         + '|theme:(nacre|neon|ocean|felt)'
         + '|cheer:(tiger|panda|crow|unicorn|duck|rabbit))$');
     }

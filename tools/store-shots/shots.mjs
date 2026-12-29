@@ -62,7 +62,8 @@ const open = async () => { await send("Page.navigate", { url: `http://127.0.0.1:
 async function game(ai) {
   await open(); await g('switchScreen("mode")'); await click("#mode-solo-btn");
   await ev(`document.querySelectorAll("#difficulty-row button")[1].click();document.querySelectorAll("#count-row button")[${ai - 1}].click()`);
-  await click("#count-next-btn"); await click(".avatar-btn:not(.locked)"); await click("#avatar-next-btn");
+  await click("#count-next-btn"); 
+  if (await ev('!document.querySelector("#screen-avatar").classList.contains("hidden")')) { await click(".avatar-btn:not(.locked)"); await click("#avatar-next-btn"); }   // the first game only: the pick is remembered
   await until('!document.querySelector("#order-start-btn").classList.contains("hidden")'); await click("#order-start-btn", 700);
   await until('!document.querySelector(".prism-intro")'); await until('document.querySelector("#turn-timer .jag")', 40000);
 }
@@ -70,7 +71,7 @@ async function game(ai) {
 const table = ({ colors, prisms, seats, floor, hand, mine, log }) => g(`(function(){
   var C={b:"BLUE",p:"PINK",g:"GREEN",y:"YELLOW"}, me=state.myIndex, P=state.players;
   state.colors=${JSON.stringify(colors)}.map(function(k){return C[k]}); state.prismRanks=${JSON.stringify(prisms)};
-  var deck=shuffle(buildDeck(state.colors,state.prismRanks));
+  var deck=Rules.shuffle(Rules.buildDeck(state.colors,state.prismRanks),Math.random);
   function take(k){
     var i=deck.findIndex(function(c){ var v=k.slice(1)==="A"?ACE:+k.slice(1);
       return k==="J"?c.isJoker:k==="B"?c.isReset:k[0]==="*"?c.isPrism&&c.value===v:!c.isPrism&&c.color===C[k[0]]&&c.value===v; });
@@ -119,7 +120,7 @@ await g(`(function(){state.currentTurnPos=(state.currentTurnPos+1)%state.turnOrd
 await sleep(200); await shot("04-ready");
 await ev('document.querySelectorAll(".ready-band").forEach(e=>e.remove());document.getAnimations().forEach(a=>a.play())');
 
-await g(`(function(){var me=state.players[state.myIndex],i=state.centerDeck.findIndex(function(c){return c.color==="PINK"&&c.value===6});me.score.push(i<0?state.floor.splice(6,1)[0]:state.centerDeck.splice(i,1)[0]);state.gameOver=true;state.winnerIndex=state.myIndex;showWinScreen(me,findStraight(me.score,state.colors))})()`);
+await g(`(function(){var me=state.players[state.myIndex],i=state.centerDeck.findIndex(function(c){return c.color==="PINK"&&c.value===6});me.score.push(i<0?state.floor.splice(6,1)[0]:state.centerDeck.splice(i,1)[0]);state.gameOver=true;state.winnerIndex=state.myIndex;showWinScreen(me,Rules.findStraight(me.score,state.colors))})()`);
 await sleep(3000); await shot("05-victory");
 
 console.log(errors.length ? "ERRORS\n" + [...new Set(errors)].join("\n") : "clean");

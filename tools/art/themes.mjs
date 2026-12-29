@@ -1,4 +1,4 @@
-// Eight themes: one CSS class of variables each, plus a menu and a play background.
+// Seven themes: one CSS class of variables each, plus a menu and a play background.
 // node tools/art/themes.mjs  → art/themes.css, art/bg/<id>-menu.svg, art/bg/<id>-play.svg, art/bg/<id>-calm.svg,
 // art/bg/nacre-floor.svg, art/bg/nacre-moon.svg, and art/bg/fx-*.svg: the pieces that move on the main
 // screen (art/motion.css places and moves them)
@@ -61,34 +61,7 @@ const cloud = (x, y, s = 1, b = 0, flip = 0) => at(x, y, solid(b ? cloudB : clou
   css.midnight = { bg: "#FFF1D6", on: K, onm: "#494257", panel: W, panel2: "#FFF1D6", text: K, muted: "#6B6475", line: K, shade: K, cta: "#FFD400", down: "#F2B600", ctat: K, sel: "#FFD400", hot: "#FF3B30", floor: "#BFEFFF", fline: K };
 }
 
-/* ---------- 2. black marble: dark polished slab, grey veins that all flow the same way ---------- */
-// a vein follows a smooth curve through its points; the third number is its thickness there
-const curve = (pts, n = 5) => { const o = [], g = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))]; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < n; k++) { const t = k / n, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; o.push([0, 1, 2].map((m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t * t * t))); } return [...o, pts[pts.length - 1]]; };
-const vein = (pts, w, seed) => {
-  const r = rng(seed), q = curve(pts), L = [], R = [];
-  q.forEach((c, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, k = Math.max(0.05, c[2]) * w; const u = k * (0.55 + r() * 0.7), v = k * (0.45 + r() * 0.7); L.push([c[0] + nx * u, c[1] + ny * u]); R.unshift([c[0] - nx * v, c[1] - ny * v]); });
-  return poly([...L, ...R]);
-};
-{
-  const B = "#2B2634", F = "#3D374A", D = "#221E2B", V = "#7A7090", V2 = "#B3A9C4", T = "#4C455C", H = "#4A4359";
-  const crack = (pts, w, seed, c = V) => p(vein(pts, w, seed), c, ' stroke-width="2.4"'), hair = (list) => line(list.map((q) => "M" + curve(q.map((z) => [...z, 1]), 3).map((z) => `${f(z[0])} ${f(z[1])}`).join("L")).join(""), H, 2);
-  const a = [[140, -10, 1], [112, 42, 1.4], [76, 88, 0.8], [58, 140, 1.3], [22, 178, 0.9], [-12, 236, 1.4]];
-  const b = [[402, 226, 2], [360, 258, 2.3], [330, 306, 1.7], [276, 336, 0.8], [226, 388, 0.6], [180, 434, 0.6], [122, 480, 0.7], [84, 542, 1.3], [40, 574, 2.2], [-12, 642, 1.8]];
-  const s = [[-12, 452, 2], [20, 508, 1.6], [48, 542, 2.2], [82, 604, 1], [116, 650, 0.8], [150, 712, 0.9], [182, 756, 1.2], [214, 806, 2], [252, 858, 1.6]];
-  const m = [[-12, 792, 1.8], [40, 768, 1.1], [92, 766, 0.8], [150, 744, 1], [214, 742, 0.7], [286, 722, 1.1], [342, 720, 1.5], [402, 700, 2]];
-  const cloud1 = "M400 548C360 590 366 640 330 668C300 692 318 748 284 780C262 802 268 830 252 852H400Z";
-  put("marble",
-    comic(B, dots("#352F41"), ALL + flat(cloud1, D) + face(poly([...curve(a), ...curve(b).reverse(), [402, -10]]), F, tone(150, 0, 240, T, 90) + tone(-10, 400, 230, T, -90), 0) + hair([[[400, 30], [352, 78], [330, 150], [282, 196], [262, 262]], [[400, 62], [366, 100], [352, 160], [310, 206]], [[206, -10], [176, 58], [128, 104], [104, 176], [52, 226], [30, 300], [-10, 342]], [[300, 470], [240, 520], [212, 590], [150, 632], [128, 712], [70, 760], [48, 850]], [[400, 470], [352, 506], [336, 560], [290, 590]], [[230, 720], [200, 770], [150, 800], [136, 850]]]) +
-      crack(a, 3, 3) + crack(b, 3.4, 8) + crack([[360, 258, 1], [378, 316, 1.1], [366, 360, 0.7], [402, 414, 0.9]], 3, 4, V2) + crack([[58, 140, 0.7], [40, 210, 1.1], [44, 268, 0.8], [24, 330, 0.1]], 3, 6, V2) + crack([[402, 540, 1.6], [362, 590, 1.2], [348, 646, 1.4], [322, 684, 0.7], [318, 742, 0.8], [284, 786, 0.9], [262, 854, 1.3]], 3, 9) + crack([[348, 646, 0.9], [370, 700, 1], [360, 760, 0.8], [402, 800, 1]], 3, 7, V2) + crack([[40, 574, 1], [38, 640, 1.2], [16, 690, 0.9], [28, 756, 0.7], [-12, 812, 1.2]], 3, 12, V2) + crack([[76, 88, 0.6], [36, 70, 0.8], [18, 26, 0.7], [-10, 6, 0.9]], 2.6, 5) +
-      glint(350, 124, 1.8, "#8D839F") + glint(14, 742, 1.5, "#6B627C") + glint(16, 428, 1.5, "#8D839F")),
-    comic(B, dots("#352F41"), ALL + flat("M402 -10V226C366 190 350 150 334 118C318 84 340 40 292 -10Z", D) + face(poly([...curve(m), [402, 858], [-12, 858]]), F, low(T), 0) + hair([[[150, -10], [128, 40], [72, 84], [54, 150], [-10, 190]], [[400, 300], [352, 340], [330, 402], [272, 446], [252, 520], [196, 560]], [[270, 250], [222, 296], [204, 352], [150, 392]], [[400, 540], [346, 590], [332, 660], [282, 700], [262, 772], [240, 800]], [[-10, 540], [30, 590], [44, 660], [92, 712], [104, 780], [150, 850]]]) +
-      crack(m, 3, 8) + crack([[288, -10, 1.6], [330, 40, 1.2], [328, 104, 1.5], [360, 164, 0.9], [402, 218, 1.6]], 3, 3, V2) + crack([[328, 104, 0.8], [304, 122, 0.6], [292, 146, 0.1]], 3, 5) + crack([[-12, 46, 1.4], [28, 30, 0.8], [66, 40, 1.1], [96, 12, 0.7], [134, -10, 1.1]], 3, 9) + crack([[66, 40, 0.9], [74, 78, 0.8], [62, 112, 0.7], [84, 146, 0.1]], 3, 13, V2) +
-      crack([[150, 744, 0.8], [176, 790, 1.1], [168, 858, 1]], 3, 21, V2) + glint(20, 842, 1.6, "#8D839F") + glint(360, 32, 1.5, "#6B627C")));
-  quiet("marble", comic(B, dots("#322C3E"), ALL + flat(cloud1, D) + flat("M402 -10V226C366 190 350 150 334 118C318 84 340 40 292 -10Z", D) + flat(poly([...curve(s), [-12, 858]]), "#352F41") + hair([[[400, 30], [352, 78], [330, 150], [282, 196], [262, 262]], [[206, -10], [176, 58], [128, 104], [104, 176], [52, 226], [30, 300], [-10, 342]], [[400, 300], [352, 340], [330, 402], [272, 446], [252, 520], [196, 560], [150, 632], [128, 712], [70, 760], [48, 850]], [[400, 540], [346, 590], [332, 660], [282, 700], [262, 772], [240, 860]]]) + p(vein(s, 2.6, 8), T, ' stroke="none"')));
-  css.marble = { bg: B, on: W, onm: "#CFC8DB", panel: "#F7F5FA", panel2: "#E2DDEA", text: K, muted: "#625B6E", line: K, shade: "#0B0810", cta: "#FFD400", down: "#F2B600", ctat: K, sel: "#FFD400", hot: "#FF3B30", floor: "linear-gradient(117deg,transparent 0 21%,#B9B1C7 21% 21.7%,transparent 21.7% 70%,#B9B1C7 70% 71%,transparent 71%),linear-gradient(28deg,transparent 0 60%,#C8C1D4 60% 61%,transparent 61%),#D8D3E1", fline: K };
-}
-
-/* ---------- 3. neon arcade: violet hall, thick tube signs drawn flat, no glow ---------- */
+/* ---------- 2. neon arcade: violet hall, thick tube signs drawn flat, no glow ---------- */
 {
   const PK = "#FF5FB4", CY = "#35E0F0", YE = "#FFE03A", GR = "#4BE38A", B = "#5630D9";
   const sign = (d, c, w = 6) => tube(d, c, w, W), ring = (x, y, r, c, w) => sign(circ(x, y, r), c, w);
@@ -110,7 +83,7 @@ const vein = (pts, w, seed) => {
   css.neon = { bg: B, on: W, onm: "#EDE6FF", panel: "#2A1466", panel2: "#1C0B4A", text: W, muted: "#C6B6FA", line: CY, shade: K, cta: PK, down: "#E03C95", ctat: K, sel: YE, hot: "#FF4438", floor: "linear-gradient(#452691 2px,transparent 2px) 0 0/26px 26px,linear-gradient(90deg,#452691 2px,transparent 2px) 0 0/26px 26px,#2A1466", fline: PK };
 }
 
-/* ---------- 4. ocean deep: flat water layers, coral, fish, bubbles ---------- */
+/* ---------- 3. ocean deep: flat water layers, coral, fish, bubbles ---------- */
 {
   const B = "#0C65A8", L2 = "#094F8C", L3 = "#073E70";
   const waves = (y, n, r, dir = 1) => { let d = `M-10 ${y}`; const s = 420 / n; for (let i = 0; i < n; i++) d += `a${f(s * 0.56)} ${r} 0 0 ${dir} ${f(s)} 0`; return d; };
@@ -136,7 +109,7 @@ const vein = (pts, w, seed) => {
   css.ocean = { bg: B, on: W, onm: "#E2F6FF", panel: "#F4FCFF", panel2: "#CFF2FB", text: K, muted: "#4B6378", line: K, shade: K, cta: "#FF9A3D", down: "#E9771C", ctat: K, sel: "#FFD400", hot: "#FF3B30", floor: "radial-gradient(circle at 50% 100%,transparent 9px,#8ADFF0 9.5px 12px,transparent 12.5px) 0 0/32px 18px,#A5EBF6", fline: K };
 }
 
-/* ---------- 5. green felt: a sewing box, stitched patches, buttons, thread ---------- */
+/* ---------- 4. green felt: a sewing box, stitched patches, buttons, thread ---------- */
 {
   const B = "#7CCB93";
   const fibre = (() => { const r = rng(9), g = (c, n) => `<path stroke="${c}" stroke-width="1.6" stroke-linecap="round" d="${[...Array(n)].map(() => { const a = r() * 3.14; return `M${f(4 + r() * 52)} ${f(4 + r() * 52)}l${f(Math.cos(a) * 5)} ${f(Math.sin(a) * 5)}`; }).join("")}"/>`; return `<pattern id="d" patternUnits="userSpaceOnUse" width="60" height="60">${g("#66B87F", 11)}${g("#97DBA9", 8)}</pattern>`; })();
@@ -160,7 +133,7 @@ const vein = (pts, w, seed) => {
   css.felt = { bg: B, on: K, onm: "#2E3F3A", panel: "#FFFAEC", panel2: "#F6E6C3", text: K, muted: "#6A5F55", line: K, shade: K, cta: "#FF7A59", down: "#E4532F", ctat: K, sel: "#FFD400", hot: "#E3242B", floor: "linear-gradient(#F1D9A8 50%,transparent 50%) 0 0/22px 22px,linear-gradient(90deg,#F6E4BC 50%,#FCF1D8 50%) 0 0/22px 22px", fline: K };
 }
 
-/* ---------- 6. nacre: black lacquer, gold line, cut shell. No halftone here ---------- */
+/* ---------- 5. nacre: black lacquer, gold line, cut shell. No halftone here ---------- */
 {
   const LAC = "#14100E", hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { a = hex(a); b = hex(b); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
   const RING = ["#9FE6D4", "#A9C4FF", "#E9B4F0", "#FFD9B0", "#C9F2B8"], ring = (t) => { t = (((t % 1) + 1) % 1) * 5; const i = Math.floor(t); return mix(RING[i], RING[(i + 1) % 5], t - i); };
@@ -249,7 +222,7 @@ const vein = (pts, w, seed) => {
   css.nacre = { bg: LAC, on: "#F6EEDF", onm: "#C2B4A0", panel: "#211815", panel2: "#0E0B0A", text: "#F6EEDF", muted: "#B9AA95", line: "#D4AF6A", shade: "#050302", cta: "#A3262B", down: "#7E1B20", ctat: "#FFF8EC", sel: "#FFE9A8", hot: "#E5484D", floor: "#0E0B0A", floorPic: 'url("bg/nacre-floor.svg") 0 0/240px 9px repeat-x,url("bg/nacre-floor.svg") 0 100%/240px 9px repeat-x,#0E0B0A', fline: "#D4AF6A" };
 }
 
-/* ---------- 7. royal gold: foil paper, velvet drape, heraldic banners (no letters) ---------- */
+/* ---------- 6. royal gold: foil paper, velvet drape, heraldic banners (no letters) ---------- */
 {
   const B = "#FFD968", R1 = "#C2183A", R2 = "#8C0C28", G1 = "#FFC21A", G2 = "#E09A00", P1 = "#6A35C9", P2 = "#46209A", thin = ' stroke-width="2.6"';
   const crown = solid("M-30 18L-36 -12L-18 2L0 -24L18 2L36 -12L30 18Z", G1, G2) + solid("M-31 16H31V28H-31Z", G1, G2, { dx: -6, dy: -4 }) + p(circ(-36, -15, 5) + circ(36, -15, 5), W, thin) + p(circ(0, -28, 6), "#FF3B30", thin) + flat(circ(-16, 22, 2.6) + circ(0, 22, 2.6) + circ(16, 22, 2.6), K);
@@ -274,7 +247,7 @@ const vein = (pts, w, seed) => {
   css.gold = { bg: B, on: K, onm: "#4A3A33", panel: "#FFFBF0", panel2: "#FBEBC0", text: K, muted: "#6E5D4A", line: K, shade: K, cta: "#B8142F", down: "#8C0C22", ctat: "#FFF6D6", sel: "#7A3BE0", hot: "#E3242B", floor: "repeating-linear-gradient(120deg,#FFF1C2 0 18px,#FFE9A6 18px 36px)", fline: K };
 }
 
-/* ---------- 8. galaxy: ringed planet, rocket, cratered moon ---------- */
+/* ---------- 7. galaxy: ringed planet, rocket, cratered moon ---------- */
 {
   const B = "#30248A", N1 = "#4733A6", N2 = "#5F41BF", PK = "#FF8FD8", YE = "#FFD84A", CY = "#7CE0FF";
   // the ring goes behind the ball first, then its near half is drawn again in front
@@ -304,7 +277,7 @@ let sheet = `/* Themes. Made by tools/art/themes.mjs, do not edit by hand.
    html.board-skin-X is there to win over the :root defaults of a later stylesheet; a
    thumbnail or try-on table carries its own theme class and beats the one on <html>. */
 `;
-for (const id of ["midnight", "marble", "neon", "ocean", "felt", "nacre", "gold", "galaxy"]) {
+for (const id of ["midnight", "neon", "ocean", "felt", "nacre", "gold", "galaxy"]) {
   const c = css[id], me = ".board-skin-" + id, pic = (s) => `background:url("bg/${id}-${s}.svg") center/cover no-repeat,${c.bg}`;
   sheet += `${me},html${me}{
   --on-bg:${c.on};--on-bg-muted:${c.onm};

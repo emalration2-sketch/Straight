@@ -265,7 +265,7 @@ export const ORDER = ["hb", "bs", "dg", "kg", "ow", "dr", "fx", "cr", "pg", "rx"
     sp = "M104 60C104 44 102 36 98 28C92 36 78 36 74 24C72 12 84 4 94 10C98 -4 118 -4 122 10C132 4 144 12 142 24C138 36 124 36 118 28C116 36 118 46 118 60Z", spoon = "M22 86C36 86 44 100 42 118C40 132 34 140 30 144L36 226L16 226L16 144C10 140 2 130 2 116C2 98 10 86 22 86Z", fin = "M74 176C58 160 28 160 14 172C6 186 14 200 30 202C48 206 64 204 80 200Z",
     mo = "M66 142C96 152 140 152 168 138C172 176 150 200 116 200C84 200 64 176 66 142Z";
   A.bob = {
-    sil: [[body, 8], [sp, 8], [spoon, 8], [fin, 8]],
+    holo: true, sil: [[body, 8], [sp, 8], [spoon, 8], [fin, 8]],
     layers: [
       { art: sh(sp, "#BFEFFF"), mv: { a: "stretch", o: [110, 64], s: 1.22, r: 4, t: 3.8 } },
       pt("b-bob-b", body, B, fl("M240 90L240 230L100 230C180 220 200 170 176 60Z", B2) + fl("M40 160C80 210 160 214 214 150L220 240L40 240Z", L) + ln("M76 206L82 230", "#8FC4F2", 6) + ln("M116 212L116 232", "#8FC4F2", 6) + ln("M156 206L152 230", "#8FC4F2", 6)) +
@@ -282,7 +282,7 @@ export const ORDER = ["hb", "bs", "dg", "kg", "ow", "dr", "fx", "cr", "pg", "rx"
     T = "translate(-4 14)", head = "M96 98C138 98 162 122 162 156C162 190 134 212 94 212C54 212 28 190 28 156C28 122 54 98 96 98Z", f1 = "M178 196L226 192C234 206 230 222 218 226L176 226C168 216 170 204 178 196Z", stem = "M136 44C133 38 134 30 138 24",
     pet = [...Array(5)].map((_, i) => { const a = (i * 72 - 90) * Math.PI / 180; return circ(+(140 + 17 * Math.cos(a)).toFixed(1), +(8 + 17 * Math.sin(a)).toFixed(1), 12); });
   A.tt = {
-    sil: [[shell, 8], [rim, 8], [head, 8, T], [f1, 8], [stem, 8], ...pet.map((d) => [d, 8])],
+    holo: true, sil: [[shell, 8], [rim, 8], [head, 8, T], [f1, 8], [stem, 8], ...pet.map((d) => [d, 8])],
     layers: [
       { art: ln(stem, K, 18) + ln(stem, "#17B26A", 6) + pet.map((d) => sh(d, "#FF4F93")).join("") + pet.map((d) => fl(d, "#FF4F93")).join("") + ci(140, 8, 8, "#FFD400", 1), mv: { a: "sway", o: [136, 48], r: 22, t: 5 } },
       sh(f1, G2) +
@@ -301,7 +301,7 @@ export const ORDER = ["hb", "bs", "dg", "kg", "ow", "dr", "fx", "cr", "pg", "rx"
     mo = "M50 126C90 142 150 142 190 126C200 172 166 206 120 206C74 206 40 172 50 126Z", br = "M205 100C205 90 221 90 222 100L222 204L206 204Z", bh = "M188 98L206 98L206 136L188 136Z", finR = "M176 214C178 194 196 176 220 172C236 172 240 186 232 196C222 208 206 220 192 226Z";
   const up = [[48, 77], [77, 106], [106, 135], [135, 164], [164, 193]], lo = [[64, 92], [92, 120], [120, 148], [148, 176]];
   A.sk = {
-    sil: [[body, 8], [dor, 8], [finL, 8], [br, 8], [bh, 8], [finR, 8]],
+    holo: true, sil: [[body, 8], [dor, 8], [finL, 8], [br, 8], [bh, 8], [finR, 8]],
     layers: [
       sh(dor, G2) + sh(finL, G) + pt("b-sk-b", body, G, fl("M220 60L220 230L110 230C176 214 190 130 150 10Z", G2) + fl("M30 130C80 116 160 116 210 130L210 240L30 240Z", W) + fl("M210 130L210 240L130 240C170 226 186 190 184 124Z", "#DAD3E8")) +
       fl(mo, "#B5283C") + clip("b-sk-m", mo, up.map(([a, b], i) => fl(`M${a} 120L${b} 120L${b} 138L${(a + b) / 2} 172L${a} 138Z`, i === 3 ? "#FFC21A" : W) + ln(`M${a} 138L${(a + b) / 2} 172L${b} 138`, K, 5)).join("")),
@@ -320,7 +320,7 @@ export const ORDER = ["hb", "bs", "dg", "kg", "ow", "dr", "fx", "cr", "pg", "rx"
     seg = [[128, 78, 20], [154, 60, 20], [164, 33, 19], [147, 10, 18], [120, 5, 17]], sting = "M116 -12C92 -8 74 14 76 46C88 30 104 26 124 22Z", drop = "M77 42C84 55 89 61 86 70C80 79 67 75 66 64C66 55 72 51 77 42Z",
     legs = "M62 192L30 206L20 230M82 208L60 232M178 192L210 206L220 230M158 208L180 232";
   A.sc = {
-    sil: [[face, 8], [cl, 8], [cr, 8], ...seg.map((q) => [circ(...q), 8]), [sting, 8], ["M156 70L180 96L196 64Z", 8], ["M82 34L140 20L150 80L84 94Z", 8], [drop, 8], [arms, 30], [armr, 30], [legs, 18]],
+    holo: true, sil: [[face, 8], [cl, 8], [cr, 8], ...seg.map((q) => [circ(...q), 8]), [sting, 8], ["M156 70L180 96L196 64Z", 8], ["M82 34L140 20L150 80L84 94Z", 8], [drop, 8], [arms, 30], [armr, 30], [legs, 18]],
     layers: [
       ln(legs, K, 18) + ln(legs, P2, 5) + ln(arms, K, 30) + ln(arms, P, 14) + ln(armr, K, 30) + ln(armr, P2, 14),
       { art: sh(sting, "#FFC21A") + [...seg].reverse().map((q, i) => ci(...q, i > 3 ? P2 : P)).join("") + sh(drop, "#7CE04A"), mv: { a: "tap", o: [128, 82], r: -12, t: 4 } }, // the sting raps
