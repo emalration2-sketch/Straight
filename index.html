@@ -4,29 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>스트레이트!</title>
-<script src="i18n/i18n.js?v=20261229e"></script>
+<script src="i18n/i18n.js?v=20261229f"></script>
 <meta name="apple-mobile-web-app-title" content="스트레이트!">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261229e">
-<link rel="stylesheet" href="art/borders-a.css?v=20261229e">
-<link rel="stylesheet" href="art/borders-b.css?v=20261229e">
-<link rel="stylesheet" href="art/borders-play.css?v=20261229e">
-<link rel="stylesheet" href="art/themes.css?v=20261229e">
-<link rel="stylesheet" href="ui.css?v=20261229e">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261229e">
-<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229e">
-<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229e">
-<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229e">
-<link rel="stylesheet" href="art/avatar-motion.css?v=20261229e">
-<link rel="stylesheet" href="art/cheer-fx.css?v=20261229e">
-<link rel="stylesheet" href="art/motion.css?v=20261229e">
+<link rel="stylesheet" href="art/borders.css?v=20261229f">
+<link rel="stylesheet" href="art/borders-a.css?v=20261229f">
+<link rel="stylesheet" href="art/borders-b.css?v=20261229f">
+<link rel="stylesheet" href="art/borders-play.css?v=20261229f">
+<link rel="stylesheet" href="art/themes.css?v=20261229f">
+<link rel="stylesheet" href="ui.css?v=20261229f">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261229f">
+<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229f">
+<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229f">
+<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229f">
+<link rel="stylesheet" href="art/avatar-motion.css?v=20261229f">
+<link rel="stylesheet" href="art/cheer-fx.css?v=20261229f">
+<link rel="stylesheet" href="art/motion.css?v=20261229f">
 </head>
 <body>
-<script src="art/kit.js?v=20261229e"></script>
+<script src="art/kit.js?v=20261229f"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -328,21 +328,21 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261229e"></script>
-<script src="art/icons-play.js?v=20261229e"></script>
-<script src="art/avatars.js?v=20261229e"></script>
-<script src="art/avatars-a.js?v=20261229e"></script>
-<script src="art/avatars-b.js?v=20261229e"></script>
-<script src="art/avatars-c.js?v=20261229e"></script>
-<script src="art/patterns.js?v=20261229e"></script>
-<script src="art/patterns-a.js?v=20261229e"></script>
-<script src="art/patterns-b.js?v=20261229e"></script>
-<script src="art/pattern-fx.js?v=20261229e"></script>
-<script src="art/pattern-fx-old.js?v=20261229e"></script>
-<script src="art/pattern-fx-a.js?v=20261229e"></script>
-<script src="art/pattern-fx-b.js?v=20261229e"></script>
-<script src="art/cheers.js?v=20261229e"></script>
-<script src="art/cheer-fx.js?v=20261229e"></script>
+<script src="art/icons.js?v=20261229f"></script>
+<script src="art/icons-play.js?v=20261229f"></script>
+<script src="art/avatars.js?v=20261229f"></script>
+<script src="art/avatars-a.js?v=20261229f"></script>
+<script src="art/avatars-b.js?v=20261229f"></script>
+<script src="art/avatars-c.js?v=20261229f"></script>
+<script src="art/patterns.js?v=20261229f"></script>
+<script src="art/patterns-a.js?v=20261229f"></script>
+<script src="art/patterns-b.js?v=20261229f"></script>
+<script src="art/pattern-fx.js?v=20261229f"></script>
+<script src="art/pattern-fx-old.js?v=20261229f"></script>
+<script src="art/pattern-fx-a.js?v=20261229f"></script>
+<script src="art/pattern-fx-b.js?v=20261229f"></script>
+<script src="art/cheers.js?v=20261229f"></script>
+<script src="art/cheer-fx.js?v=20261229f"></script>
 <script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -960,9 +960,9 @@ function askWindow(o){
     }
     openAsks.push(close);
     var row = el("div","ask-actions");
-    var no = o.cancel ? button(o.art ? "primary big ask-no" : "ask-no", o.cancel, false) : null;
-    var yes = button("ask-yes"+(o.danger ? " danger" : no ? " primary" : " primary ask-only"), o.ok, true);
-    if(o.art) row.insertBefore(yes, no);   // giving up: the small one above, going on below
+    var no = o.cancel ? button("ask-no", o.cancel, false) : null;
+    var yes = button("ask-yes"+(o.art ? " primary big" : o.danger ? " danger" : no ? " primary" : " primary ask-only"), o.ok, true);
+    if(o.art) row.insertBefore(yes, no);   // giving up was already pressed once: it is the big one, on top
     box.appendChild(row);
     layer.appendChild(box);
     layer.addEventListener("click", function(e){ if(e.target===layer) press(e, false); });
@@ -2258,7 +2258,7 @@ var tooltipLayer = document.getElementById("tooltip-layer");
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
 
-var PLAY_V = "20261229e", playParts = {};
+var PLAY_V = "20261229f", playParts = {};
 /** plays/<name>.js with its styles; ready to use (it has been given G) when the promise is kept. */
 function loadPlay(name){
   if(playParts[name]) return playParts[name];
