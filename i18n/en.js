@@ -1090,7 +1090,6 @@ text: {
   "{0}{1}팀": "Team {0}{1}",
   "참가 {0}/{1}명": "Players {0}/{1}",
   "대회 시작": "Start cup",
-  "앱 버전이 다른 방입니다. 앱을 새로 고친 뒤 다시 시도해 주세요.": "This room uses a different app version. Please refresh the app and try again.",
   // powers
   "바닥 카드 한 장을 덱 맨 위 카드와 바꿔요.": "Swap a table card for the top card of the deck.",
   "바꿀 바닥 카드를 선택하세요": "Choose a table card to swap",
@@ -1381,7 +1380,6 @@ I18N.add({ names:{}, text:{
   "연결하지 못했어요. 잠시 후 다시 시도해 주세요.": "Couldn't connect. Please try again in a moment.",
   "서버에 연결하지 못했어요.": "Couldn't reach the server.",
   "{0}장을 뽑고": "drew {0} cards and",
-  "모두 새 버전이어야 시작할 수 있어요. 화면을 새로고침해 주세요.": "Everyone needs the new version to start. Please refresh the page.",
   "준비 중...": "Getting ready...",
   "{0}<br>이번 판은 레벨과 미션에 반영되지 않아요.": "{0}<br>This game won't count toward your level or quests.",
   "결과를 저장하는 중...": "Saving the result...",
@@ -1521,5 +1519,17 @@ I18N.add({ names:{}, text:{
   "게임을 시작할 때 등장 동작이 나와요.": "This character makes an entrance when a game starts.",
   "<0>{0}</0> 세트를 입었어요": "You're wearing the <0>{0}</0> set",
   "세 아이템을 모두 모았어요": "You have all three items",
-  "불러오는 중…": "Loading…"
+  "불러오는 중…": "Loading…",
+  "미션 보상": "Mission rewards",
+  "새로고침": "Refresh",
+  "업데이트": "Update",
+  "지금은 점검 중이에요. 잠시 후 다시 이용해 주세요.": "This is under maintenance. Please try again later.",
+  "{0} 점검 중": "{0}: under maintenance",
+  "점검이 끝나면 다시 이용할 수 있어요.": "You can use it again once maintenance is over.",
+  "새 버전이 나왔어요. 앱을 업데이트해 주세요.": "A new version is out. Please update the app.",
+  "새 버전이 나왔어요": "A new version is out",
+  "화면을 새로고침해 주세요.": "Please refresh the page.",
+  "앱을 업데이트해 주세요.": "Please update the app.",
+  "이전 버전에서 만든 방이에요. 방장이 업데이트하면 참가할 수 있어요.": "This room was made on an older version. You can join once the host updates.",
+  "점검 중": "Maintenance"
 } });

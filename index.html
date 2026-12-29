@@ -4,31 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>스트레이트!</title>
-<script src="i18n/i18n.js?v=20261229i"></script>
+<script src="i18n/i18n.js?v=20261229j"></script>
 <meta name="apple-mobile-web-app-title" content="스트레이트!">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet">
 <!-- Change ?v= whenever one of these files changes, so nobody gets a new page with old pictures. -->
-<link rel="stylesheet" href="art/borders.css?v=20261229i">
-<link rel="stylesheet" href="art/borders-a.css?v=20261229i">
-<link rel="stylesheet" href="art/borders-b.css?v=20261229i">
-<link rel="stylesheet" href="art/borders-c.css?v=20261229i">
-<link rel="stylesheet" href="art/borders-play.css?v=20261229i">
-<link rel="stylesheet" href="art/themes.css?v=20261229i">
-<link rel="stylesheet" href="ui.css?v=20261229i">
-<link rel="stylesheet" href="art/pattern-fx.css?v=20261229i">
-<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229i">
-<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229i">
-<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229i">
-<link rel="stylesheet" href="art/pattern-fx-c.css?v=20261229i">
-<link rel="stylesheet" href="art/avatar-motion.css?v=20261229i">
-<link rel="stylesheet" href="art/cheer-fx.css?v=20261229i">
-<link rel="stylesheet" href="art/motion.css?v=20261229i">
+<link rel="stylesheet" href="art/borders.css?v=20261229j">
+<link rel="stylesheet" href="art/borders-a.css?v=20261229j">
+<link rel="stylesheet" href="art/borders-b.css?v=20261229j">
+<link rel="stylesheet" href="art/borders-c.css?v=20261229j">
+<link rel="stylesheet" href="art/borders-play.css?v=20261229j">
+<link rel="stylesheet" href="art/themes.css?v=20261229j">
+<link rel="stylesheet" href="ui.css?v=20261229j">
+<link rel="stylesheet" href="art/pattern-fx.css?v=20261229j">
+<link rel="stylesheet" href="art/pattern-fx-old.css?v=20261229j">
+<link rel="stylesheet" href="art/pattern-fx-a.css?v=20261229j">
+<link rel="stylesheet" href="art/pattern-fx-b.css?v=20261229j">
+<link rel="stylesheet" href="art/pattern-fx-c.css?v=20261229j">
+<link rel="stylesheet" href="art/avatar-motion.css?v=20261229j">
+<link rel="stylesheet" href="art/cheer-fx.css?v=20261229j">
+<link rel="stylesheet" href="art/motion.css?v=20261229j">
 </head>
 <body>
-<script src="art/kit.js?v=20261229i"></script>
+<script src="art/kit.js?v=20261229j"></script>
 <div class="intro" id="intro" aria-hidden="true"><div class="intro-fan"></div><div class="intro-title"></div></div>
 <script>
 (function(){
@@ -292,6 +292,7 @@
       <button class="btn primary" id="login-open-external">다른 브라우저로 열기</button>
       <button class="btn" id="login-copy-link">링크 복사</button>
     </div>
+    <button class="btn primary big hidden" id="login-update-btn"></button>
     <button class="btn primary big hidden" id="login-google-btn">Google로 시작하기</button>
     <button class="btn big hidden" id="login-apple-btn"> Apple로 시작하기</button>
     <div class="login-guest hidden" id="login-guest">
@@ -322,24 +323,24 @@
 <div id="tooltip-layer"></div>
 <script>document.querySelectorAll("[data-logo]").forEach(function(e){ e.innerHTML = Art.logo(); });</script>
 
-<script src="art/icons.js?v=20261229i"></script>
-<script src="art/icons-play.js?v=20261229i"></script>
-<script src="art/avatars.js?v=20261229i"></script>
-<script src="art/avatars-a.js?v=20261229i"></script>
-<script src="art/avatars-b.js?v=20261229i"></script>
-<script src="art/avatars-c.js?v=20261229i"></script>
-<script src="art/avatars-d.js?v=20261229i"></script>
-<script src="art/patterns.js?v=20261229i"></script>
-<script src="art/patterns-a.js?v=20261229i"></script>
-<script src="art/patterns-b.js?v=20261229i"></script>
-<script src="art/patterns-c.js?v=20261229i"></script>
-<script src="art/pattern-fx.js?v=20261229i"></script>
-<script src="art/pattern-fx-old.js?v=20261229i"></script>
-<script src="art/pattern-fx-a.js?v=20261229i"></script>
-<script src="art/pattern-fx-b.js?v=20261229i"></script>
-<script src="art/pattern-fx-c.js?v=20261229i"></script>
-<script src="art/cheers.js?v=20261229i"></script>
-<script src="art/cheer-fx.js?v=20261229i"></script>
+<script src="art/icons.js?v=20261229j"></script>
+<script src="art/icons-play.js?v=20261229j"></script>
+<script src="art/avatars.js?v=20261229j"></script>
+<script src="art/avatars-a.js?v=20261229j"></script>
+<script src="art/avatars-b.js?v=20261229j"></script>
+<script src="art/avatars-c.js?v=20261229j"></script>
+<script src="art/avatars-d.js?v=20261229j"></script>
+<script src="art/patterns.js?v=20261229j"></script>
+<script src="art/patterns-a.js?v=20261229j"></script>
+<script src="art/patterns-b.js?v=20261229j"></script>
+<script src="art/patterns-c.js?v=20261229j"></script>
+<script src="art/pattern-fx.js?v=20261229j"></script>
+<script src="art/pattern-fx-old.js?v=20261229j"></script>
+<script src="art/pattern-fx-a.js?v=20261229j"></script>
+<script src="art/pattern-fx-b.js?v=20261229j"></script>
+<script src="art/pattern-fx-c.js?v=20261229j"></script>
+<script src="art/cheers.js?v=20261229j"></script>
+<script src="art/cheer-fx.js?v=20261229j"></script>
 <script>Art.watchEmoji(); if(I18N.watch) I18N.watch();</script>
 <script src="pixelroom-logo.js"></script>
 <script type="module">
@@ -348,6 +349,7 @@
 import * as Rules from "./functions/src/engine.js?v=3";
 import * as Progress from "./functions/src/progress.js?v=2";
 import * as Sets from "./functions/src/sets.js?v=1";
+import * as Switches from "./functions/src/switches.js?v=1";
 /* Firebase (app, auth, firestore) loads at startup. The account's progress lives in Firestore
    users/{uid}; without signing in, only AI matches are open and progress stays in this browser. */
 const firebaseConfig = {
@@ -376,6 +378,51 @@ try{
 try{ if(IS_LOCAL_DEV) LOCAL_APPCHECK_TOKEN = localStorage.getItem("straightAppCheckDebug"); }catch(e){}
 // Fraud Defense (reCAPTCHA Enterprise) site key — public; registered in Firebase App Check.
 var APP_CHECK_SITE_KEY = "6Lcq19wtAAAAALXhtiGYmavBSpqBaE5jI_XWDyEe";
+var PAGE_V = "20261229j";   // the ?v= of the files this page loads
+// The app's own number: raise it with every app sent to the stores. An older one than the operator's
+// "min" (functions/src/switches.js) is asked to update.
+var APP_V = 1;
+var APP_HOME = (function(){
+  try{ var p = window.Capacitor.getPlatform(); return p==="ios" || p==="android" ? p : "web"; }catch(e){ return "web"; }   // a web app always gets the newest page
+})();
+// The app's page in each store, once it has one; until then the update window only tells.
+var STORE_PAGES = { ios:"", android:"" };
+// Errors on players' screens go to errorLogs (a few per session, each message once). What goes wrong
+// before the account is there waits for it, so a start that fails is told too.
+var tellErrors = function(){};
+(function errorReporter(){
+  var sent = 0, seen = {}, waiting = [], origError = console.error;
+  function screenName(){
+    var sc = document.querySelector(".screen:not(.hidden)");
+    return sc ? sc.id.replace(/^screen-/,"") : "";
+  }
+  function report(msg, src, line){
+    var key = String(msg).slice(0,140);
+    if(sent >= 6 || seen[key]) return;
+    seen[key] = true; sent++;
+    waiting.push({ msg:String(msg).slice(0,300), src:String(src||"").slice(-120), line:Number(line)||0, screen:screenName(),
+      ua:navigator.userAgent.slice(0,160), app:(APP_HOME+" "+APP_V+" "+PAGE_V).slice(0,20) });
+    tellErrors();
+  }
+  tellErrors = function(){
+    if(!account || !fbDb) return;
+    waiting.splice(0).forEach(function(e){
+      try{
+        fbFs.addDoc(fbFs.collection(fbDb,"errorLogs"), Object.assign(e, { uid:account.uid, nick:String(localStorage.getItem("straightNickname")||"").slice(0,16), at:fbFs.serverTimestamp() })).catch(function(){});
+      }catch(x){}
+    });
+  };
+  window.addEventListener("error", function(e){ report(e.message, e.filename, e.lineno); });
+  window.addEventListener("unhandledrejection", function(e){ var r = e.reason; report("Promise: "+(r && r.message ? r.message : r), "", 0); });
+  // Failures the game already handles (logged as "… 실패") are worth seeing too.
+  console.error = function(){
+    try{
+      var a = arguments, first = String(a[0]||"");
+      if(/실패|오류|error/i.test(first)) report("[처리됨] "+first+(a[1] && a[1].message ? " — "+a[1].message : (a[1] && a[1].code ? " — "+a[1].code : "")), "", 0);
+    }catch(e){}
+    return origError.apply(console, arguments);
+  };
+})();
 var fbDb = null, fbDoc = null, fbSetDoc = null, fbUpdateDoc = null, fbGetDoc = null, fbOnSnapshot = null, fbRunTransaction = null;
 var fbApp = null, fbFs = null, fbAuth = null, fbAuthApi = null;
 var fbReadyPromise = null;
@@ -617,6 +664,7 @@ function gateEl(id){ return document.getElementById(id); }
 // (logo.finish) first. While it does, only the latest request is kept.
 var gateLogo = null, gateLeaving = false, gateNext = null;
 function showGate(mode, msg){
+  if(mustUpdate()){ mode = "update"; msg = updateLine(); }
   leaveLoading(mode, function(){ applyGate(mode, msg); });
 }
 function leaveLoading(mode, next){
@@ -656,7 +704,9 @@ function applyGate(mode, msg){
   gateEl("login-consent").classList.toggle("hidden", mode!=="consent");
   gateEl("login-inapp").classList.toggle("hidden", mode!=="inapp");
   gateEl("login-nick").classList.toggle("hidden", mode!=="nickname");
-  gateEl("login-help").classList.toggle("hidden", mode!=="banned");
+  gateEl("login-help").classList.toggle("hidden", mode!=="banned" && mode!=="update");
+  gateEl("login-update-btn").classList.toggle("hidden", mode!=="update" || !canGoUpdate());
+  gateEl("login-update-btn").textContent = APP_HOME==="web" ? "새로고침" : "업데이트";
   gateEl("login-cancel-btn").classList.toggle("hidden", mode!=="consent" && mode!=="nickname" && mode!=="banned");
   gateEl("login-cancel-btn").textContent = mode==="banned" ? "로그아웃" : "로그인 취소";
   gateEl("login-retry-btn").classList.toggle("hidden", mode!=="error");
@@ -729,6 +779,7 @@ function loadAccount(user){
       membershipUntil: toMillis(ent.membershipUntil),
       wallet: readWallet(walletSnap && walletSnap.exists() ? walletSnap.data() : null)
     };
+    tellErrors();
     var udata = userSnap.exists() ? userSnap.data() : null;
     account.consent = udata && udata.consent && udata.consent.version===POLICY_VERSION ? udata.consent : null;
     hydrateProgress(user.uid, udata);
@@ -780,7 +831,7 @@ function walletTx(change){
     return tx.get(ref).then(function(snap){
       var w = seen = snap.exists() ? readWallet(snap.data()) : null;
       var next = change(w, tx);
-      if(next) tx.set(ref, freeCoinsFirst(next));
+      if(next) tx.set(ref, Object.assign({}, snap.data(), freeCoinsFirst(next)));   // with whatever a newer app or the server keeps there
       return next;
     });
   }).then(function(next){
@@ -824,7 +875,10 @@ function callServer(name, data){
     var fns = mod.getFunctions(fbApp, "us-central1");
     return function(n, d){ return mod.httpsCallable(fns, n, { timeout:30000 })(d).then(function(r){ return r.data; }); };
   }).catch(function(e){ serverFns = null; throw e; });
-  return serverFns.then(function(call){ return call(name, data); });
+  return serverFns.then(function(call){ return call(name, data); }).catch(function(e){
+    if(failReason(e)==="old_app") oldApp = true;   // the main screen offers the update
+    throw e;
+  });
 }
 /** Why the server said no; "" when it could not be reached or stumbled itself: worth trying again. */
 function failReason(e){ var why = e && e.details && e.details.reason; return why && why!=="internal" ? why : ""; }
@@ -874,6 +928,7 @@ function enterGame(){
   leaveLoading(null, function(){
     gateEl("login-gate").classList.add("hidden");
     startGame();
+    askUpdate();
   });
 }
 // Playing without an account: AI matches only, progress stays in this browser. A signed-out
@@ -886,6 +941,45 @@ function playAsGuest(){
     }
   }catch(e){}
   enterGame();
+}
+/* ---------------- an app that is already out ---------------- */
+// config/app (functions/src/switches.js): parts that rest for a while, and the oldest app that still
+// works. If it can't be read nothing is closed here; the server looks at its own parts again.
+var appState = Switches.readApp(null), onAppState = null, oldApp = false;
+function setAppState(d){
+  appState = Switches.readApp(d);
+  askUpdate();
+  if(onAppState) onAppState();
+}
+function watchApp(){
+  fbFs.onSnapshot(fbFs.doc(fbDb,"config","app"), function(snap){ setAppState(snap.data()); }, function(e){ console.warn("점검 목록을 불러오지 못했어요", e); });
+}
+// Local only, with ?guest: ?off=shop,line closes parts, ?min=2 asks for an update.
+function testApp(){
+  var q = new URLSearchParams(location.search), off = {};
+  (q.get("off")||"").split(",").forEach(function(k){ off[k] = true; });
+  if(q.get("off") || q.get("min")) appState = Switches.readApp({ off:off, min:{ web:Number(q.get("min")), ios:Number(q.get("min")), android:Number(q.get("min")) } });
+}
+var REST_LINE = "지금은 점검 중이에요. 잠시 후 다시 이용해 주세요.";
+/** A part that rests: tells the player and returns true. What was begun or paid for goes on. */
+function resting(part){
+  if(!appState.off[part]) return false;
+  sayModal(Switches.PARTS.filter(function(p){ return p[0]===part; })[0][1]+" 점검 중", "점검이 끝나면 다시 이용할 수 있어요.");
+  return true;
+}
+function mustUpdate(){ return APP_V < appState.min[APP_HOME]; }
+function updateLine(){ return APP_HOME==="web" ? "새 버전이 나왔어요. 화면을 새로고침해 주세요." : "새 버전이 나왔어요. 앱을 업데이트해 주세요."; }
+function canGoUpdate(){ return APP_HOME==="web" || !!STORE_PAGES[APP_HOME]; }
+function goUpdate(){ if(APP_HOME==="web") location.reload(); else window.open(STORE_PAGES[APP_HOME], "_blank"); }
+// Never over a game: the way in, the main screen and the list of games ask. An app the server no longer
+// knows (oldApp) can go on with what works without it, so that window can be closed.
+function askUpdate(){
+  if(gameStarted && ["start","mode"].every(function(s){ return gateEl("screen-"+s).classList.contains("hidden"); })) return;
+  if(mustUpdate()){ showGate("update"); return; }
+  if(!oldApp || !gameStarted) return;
+  oldApp = false;
+  if(canGoUpdate()) askModal({ title:"새 버전이 나왔어요", body:APP_HOME==="web" ? "화면을 새로고침해 주세요." : "앱을 업데이트해 주세요.", ok:APP_HOME==="web" ? "새로고침" : "업데이트", cancel:"나중에" }).then(function(yes){ if(yes) goUpdate(); });
+  else sayModal("새 버전이 나왔어요", "앱을 업데이트해 주세요.");
 }
 // Features that need an account call this first: guests get the sign-in screen over the game
 // (signing in reloads the page, see bootAuth) and it returns true.
@@ -1004,7 +1098,7 @@ function askNickname(defaultName, notice){
       err.textContent = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
     };
     // The account has a name someone else holds: the server swaps it.
-    if(notice){ changeNickname(nick).then(function(){ enterGame(); }, failed); return; }
+    if(notice){ changeNickname(nick).then(function(){ enterGame(); }, function(e){ if(failReason(e)==="resting") enterGame(); else failed(e); }); return; }
     var F = fbFs;
     // nicknames/{key} is create-only in the rules, so the first account to claim a name keeps it.
     var ref = F.doc(fbDb,"nicknames",nickKey(nick));
@@ -1105,7 +1199,7 @@ function isLocalGuest(){
 function guestChosen(){ try{ return sessionStorage.getItem("straightGuest")==="1"; }catch(e){ return false; } }
 function rememberGuest(yes){ try{ if(yes) sessionStorage.setItem("straightGuest","1"); else sessionStorage.removeItem("straightGuest"); }catch(e){} }
 function bootAuth(){
-  if(isLocalGuest()){ enterGame(); return; }
+  if(isLocalGuest()){ testApp(); enterGame(); return; }
   if(isInAppBrowser()){
     showGate("inapp", "");
     if(/KAKAOTALK/i.test(navigator.userAgent)) openInExternalBrowser();
@@ -1113,6 +1207,7 @@ function bootAuth(){
   }
   showGate("loading", "불러오는 중...");
   ensureFirebase().then(function(){
+    watchApp();
     fbAuthApi.onAuthStateChanged(fbAuth, function(user){
       if(gameStarted){
         // A guest signed in from inside the game: start over with the account.
@@ -1164,6 +1259,7 @@ gateEl("login-guest-btn").addEventListener("click", function(){
   else playAsGuest();
 });
 gateEl("login-retry-btn").addEventListener("click", function(){ location.reload(); });
+gateEl("login-update-btn").addEventListener("click", goUpdate);
 gateEl("login-open-external").addEventListener("click", openInExternalBrowser);
 gateEl("login-copy-link").addEventListener("click", function(){
   var done = function(){ gateEl("login-msg").textContent = "링크를 복사했어요. Chrome/Safari 주소창에 붙여 넣어 주세요."; };
@@ -1647,7 +1743,7 @@ function judgeGame(){
 }
 /** Why the server didn't start a game, as a line for the player (other: when it isn't a known reason). */
 function startFailText(e, other){
-  return { old_app:"새 버전이 나왔어요. 화면을 새로고침해 주세요.", banned:"이용이 정지된 계정이에요.", played:"오늘은 이미 도전했어요." }[failReason(e)]
+  return { old_app:updateLine(), resting:REST_LINE, banned:"이용이 정지된 계정이에요.", played:"오늘은 이미 도전했어요." }[failReason(e)]
     || other || "연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
 }
 // The next solo game { gid, seed }, kept on this device for a day. It is gone once its cards were
@@ -2274,16 +2370,16 @@ var tooltipLayer = document.getElementById("tooltip-layer");
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
 
-var PLAY_V = "20261229i", playParts = {};
+var playParts = {};
 /** plays/<name>.js with its styles; ready to use (it has been given G) when the promise is kept. */
 function loadPlay(name){
   if(playParts[name]) return playParts[name];
   var css = el("link");
   css.rel = "stylesheet";
-  css.href = "plays/"+name+".css?v="+PLAY_V;
+  css.href = "plays/"+name+".css?v="+PAGE_V;
   var styled = new Promise(function(done){ css.onload = css.onerror = done; });
   document.head.appendChild(css);
-  var part = playParts[name] = Promise.all([import("./plays/"+name+".js?v="+PLAY_V), styled]).then(function(r){
+  var part = playParts[name] = Promise.all([import("./plays/"+name+".js?v="+PAGE_V), styled]).then(function(r){
     r[0].init(G);
     return part.ready = r[0];
   });
@@ -2295,6 +2391,7 @@ function withPlay(name, run){
 }
 function switchScreen(name){
   if(name==="game") state.lastRank = state.judging = null;
+  if(name==="start" || name==="mode") setTimeout(askUpdate, 0);
   if(name==="start" && typeof refreshMissionBadge==="function"){ refreshMissionBadge(); if(G) refreshBookBadge(); }
   if(name==="win" && typeof renderWinProgress==="function") setTimeout(renderWinProgress, 0);
   // 수집품 shows every effect live: lift idle rest and low-power while it is open.
@@ -3788,6 +3885,7 @@ function leaveUnwantedRoom(code){
 }
 function createRoom(maxPlayers, cb, opts){
   opts = opts || {};
+  if(appState.off.online){ cb(REST_LINE); return; }
   var ask = roomAsk;
   ensureFirebase().then(function(){
     var code = genRoomCode();
@@ -3827,7 +3925,8 @@ function joinRoom(code, cb){
       if(ask!==roomAsk) return;
       if(!snap.exists()){ cb("방을 찾을 수 없습니다. 코드를 확인해주세요."); return; }
       var data = snap.data();
-      if((data.v||1)!==ROOM_V){ cb("앱 버전이 다른 방입니다. 앱을 새로 고친 뒤 다시 시도해 주세요."); return; }
+      if((data.v||1)!==ROOM_V){ cb((data.v||1) > ROOM_V ? updateLine() : "이전 버전에서 만든 방이에요. 방장이 업데이트하면 참가할 수 있어요."); return; }
+      if(data.phase==="lobby" && appState.off.online){ cb(REST_LINE); return; }   // a game that is on takes its players back
       if(data.phase==="lobby" && !(data.players||[]).length){ cb("방이 닫혔습니다."); return; }
       if(data.phase!=="lobby"){
         var seat = -1;
@@ -3947,7 +4046,7 @@ function startOnlineGame(){
   dealRoom().catch(function(e){
     console.error("게임 시작 실패", e);
     if(failReason(e)==="not_ready") return;   // somebody came or went: the lobby shows it
-    coinToast(failReason(e)==="old_app" ? "모두 새 버전이어야 시작할 수 있어요. 화면을 새로고침해 주세요." : startFailText(e));
+    coinToast(startFailText(e));
   }).then(function(){
     startingOnline = false;
     btn.disabled = false;
@@ -4135,22 +4234,32 @@ function renderRoomOptions(host, o, change){
 
 (function(){ var v = weeklyVariant(); $("weekly-sub").textContent = v.emo+" "+v.name; })();
 ["solo","weekly"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); prepareSolo(); openSolo(m); }); });
-["puzzle","tower","adventure","line"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); withPlay(m, function(p){ p.open(); }); }); });
+["puzzle","tower","adventure","line"].forEach(function(m){ $("mode-"+m+"-btn").addEventListener("click", function(){ sfxSelect(); if(!resting(m)) withPlay(m, function(p){ p.open(); }); }); });
 $("mode-challenge-btn").addEventListener("click", function(){
   sfxSelect();
+  if(resting("daily")) return;
   if(!localTestFlag("dailytest") && needsLogin("챌린지는 로그인하면 도전할 수 있어요.")) return;
   dailyBoardTab = "season";
   openDaily();
 });
 $("mode-online-btn").addEventListener("click", function(){
   sfxSelect();
-  if(needsLogin("멀티플레이는 로그인하면 할 수 있어요.")) return;
+  if(resting("online") || needsLogin("멀티플레이는 로그인하면 할 수 있어요.")) return;
   switchScreen("online-choice");
 });
 $("online-back-btn").addEventListener("click", function(){
   sfxSelect();
   switchScreen("mode");
 });
+// The list of games shows what rests.
+onAppState = function(){
+  [["online","online"],["challenge","daily"],["puzzle","puzzle"],["tower","tower"],["adventure","adventure"],["line","line"]].forEach(function(x){
+    var b = $("mode-"+x[0]+"-btn"), off = !!appState.off[x[1]];
+    b.classList.toggle("rest", off);
+    if(off && !b.querySelector(".mode-rest")) b.querySelector("small").insertAdjacentElement("afterend", el("small","mode-rest","점검 중"));
+  });
+};
+onAppState();
 $("mode-back-btn").addEventListener("click", function(){
   sfxSelect();
   switchScreen("start");
@@ -4586,7 +4695,7 @@ function freshSeat(p){
 // 🔁 한 판 더: whoever presses first turns the room back into a lobby with the people
 // still here (AI seats and players who left are dropped) and becomes its host.
 function rematch(){
-  if(!state.mpRoomCode || !fbDb) return;
+  if(!state.mpRoomCode || !fbDb || resting("online")) return;
   var ref = fbDoc(fbDb,"rooms",state.mpRoomCode);
   $("rematch-btn").disabled = true;
   fbRunTransaction(fbDb, function(tx){
@@ -5435,6 +5544,7 @@ function renderMissionBody(){
   MISSION_PERIODS.forEach(function(x){ body.setAttribute("data-cur-"+x.id, x.cur()); });
   Array.prototype.forEach.call(body.querySelectorAll(".ms-claim"), function(btn){
     btn.addEventListener("click", function(){
+      if(resting("mission")) return;
       var key = btn.getAttribute("data-key");
       btn.disabled = true;
       var step = FIRST_STEPS.filter(function(f){ return f.id===key; })[0];
@@ -5681,6 +5791,7 @@ function startCoinStore(){
 // The server is asked first, so the store never takes money while the server can't give coins; the
 // packs open after that, because the payment sheet must open right on the tap.
 function openChargeModal(back){
+  if(resting("charge")) return;
   var leave = function(){ if(back) back(); else closeModal(); };
   var rows = COIN_PACKS.map(function(p){
     var id = STORE_PRODUCT_PREFIX+p.coins;
@@ -5701,7 +5812,7 @@ function openChargeModal(back){
   var shown = function(){ return document.body.contains(line); };
   callServer("storeCheck", { store:coinStore.kind }).then(function(){ open(true); }, function(e){
     console.warn("충전 준비 실패", failReason(e) || e);
-    open(false, failReason(e)==="pay_off" ? "지금은 충전을 쉬고 있어요." : "연결하지 못했어요. 잠시 후 다시 열어 주세요.");
+    open(false, /^(pay_off|resting)$/.test(failReason(e)) ? "지금은 충전을 쉬고 있어요." : "연결하지 못했어요. 잠시 후 다시 열어 주세요.");
   });
   Array.prototype.forEach.call(packs, function(b){
     b.addEventListener("click", function(){
@@ -5754,6 +5865,7 @@ function openWalletModal(){
 }
 // Confirm step for 구입/연장. Short on coins → offer charging instead.
 function openMembershipBuyModal(){
+  if(resting("shop")) return;
   var w = account.wallet, member = w.membershipUntil > serverNow();
   var verb = member ? "연장" : "구입";
   if(w.coins < MEMBERSHIP_COINS){
@@ -5822,6 +5934,7 @@ function showNickNotice(ref){
 }
 // 닉네임 변경: type → 중복 확인 → 변경하기 (only once the check passed for exactly that name).
 function openNicknameChangeModal(ticket){
+  if(resting("nick")) return;
   var w = account.wallet, free = !ticket && freeNick();
   if(!ticket && !free && w.coins < NICK_CHANGE_COINS){
     coinModal("코인이 부족해요",
@@ -5899,7 +6012,7 @@ function wearItem(kind, it){
 /** 시즌 한정: buying the item of the month. */
 function openBuyItemModal(kind, it, onDone){
   var w = account && account.wallet;
-  if(!w) return;
+  if(!w || resting("shop")) return;
   var price = SEASON_COINS;
   var enough = w.coins >= price;
   coinModal(it.name+"<div class=\"buy-kind\">"+PART_LABELS[kind]+"</div>",
@@ -5991,7 +6104,7 @@ if(guestLeftBehind) sayModal("저장된 기록을 불러왔어요", "로그인 �
 if(localTestFlag("attendtest")) setTimeout(function(){ openAttendanceModal({ streak:3, gain:2 }); }, 600);
 
 $("daily-back-btn").addEventListener("click", function(){ sfxSelect(); switchScreen("mode"); });
-$("daily-start-btn").addEventListener("click", function(){ sfxSelect(); startDailyChallenge(); });
+$("daily-start-btn").addEventListener("click", function(){ sfxSelect(); if(!resting("daily")) startDailyChallenge(); });
 $("daily-rank-btn").addEventListener("click", function(){
   sfxSelect();
   state.daily = null;
@@ -7483,6 +7596,50 @@ function renderOpNotice(body){
   }).catch(function(){});
 }
 
+// 🔧 기능: what rests, and the oldest app that still works (config/app). Every change leaves a line in appLog.
+// docs/2026-12-29-update-and-switch.md says when to use which.
+function renderOpSwitches(body){
+  var OP_HOMES = { ios:"아이폰", android:"안드로이드", web:"웹" };
+  var F = fbFs, off = Object.assign({}, appState.off), min = Object.assign({}, appState.min);
+  body.innerHTML = "<p class=\"coin-note muted\">급한 문제가 생긴 기능을 중지하고, 고친 뒤에 재개해요. 하던 게임과 이미 결제한 것은 그대로 이어져요. 혼자하기는 중지할 수 없어요.</p>";
+  var list = el("div","op-parts"), form = el("div","op-form");
+  Switches.PARTS.forEach(function(p){
+    var b = el("button","btn");
+    var paint = function(){ b.innerHTML = "<b>"+p[1]+"</b><small>"+(off[p[0]] ? "중지 중" : "사용 가능")+"</small>"; b.classList.toggle("off", !!off[p[0]]); b.setAttribute("aria-pressed", String(!!off[p[0]])); };
+    b.addEventListener("click", function(){ sfxSelect(); if(off[p[0]]) delete off[p[0]]; else off[p[0]] = true; paint(); });
+    paint();
+    list.appendChild(b);
+  });
+  form.innerHTML = "<div class=\"social-head\">최소 버전</div><div class=\"op-mins\">"+Switches.HOMES.map(function(h){ return "<label>"+OP_HOMES[h]+"<input class=\"nickname-input\" type=\"number\" min=\"0\" max=\""+APP_V+"\" id=\"op-min-"+h+"\" value=\""+min[h]+"\"></label>"; }).join("")+"</div>"+
+    "<p class=\"coin-note muted\">최소 버전보다 낮은 앱은 업데이트 창만 보여요. 0이면 모두 이용할 수 있어요. 지금 버전은 "+APP_V+"이고, 그 스토어에 전부 공개된 뒤에만 올려요.</p>"+
+    "<label>바꾸는 이유<input class=\"nickname-input\" id=\"op-why\" maxlength=\"100\" placeholder=\"예: 랜덤 상자 오류 확인\"></label>";
+  var save = el("div","coin-modal-actions"), log = el("div","op-table");
+  save.appendChild(smallBtn("저장", true, function(b){
+    var why = cleanText($("op-why").value, 100).trim(), bad = false;
+    Switches.HOMES.forEach(function(h){ var n = Number($("op-min-"+h).value); if(!(Number.isInteger(n) && n>=0 && n<=APP_V)) bad = true; min[h] = n; });
+    if(bad){ sayModal("최소 버전을 확인해 주세요", "0부터 "+APP_V+"까지 쓸 수 있어요."); return; }
+    if(!why){ sayModal("바꾸는 이유를 적어 주세요", "나중에 누가 왜 바꿨는지 볼 수 있어요."); return; }
+    var closed = Switches.PARTS.filter(function(p){ return off[p[0]]; }).map(function(p){ return p[1]; });
+    var raised = Switches.HOMES.filter(function(h){ return min[h] > appState.min[h]; }).map(function(h){ return OP_HOMES[h]+" "+min[h]; });
+    askModal({ title:"이대로 저장할까요?", body:"중지: "+(closed.join(", ") || "없음")+(raised.length ? "\n최소 버전 올림: "+raised.join(", ")+" (그 스토어에 전부 공개됐는지 확인)" : ""), ok:"저장", danger:!!(closed.length || raised.length) }).then(function(yes){
+      if(!yes) return;
+      b.disabled = true;
+      var batch = F.writeBatch(fbDb);
+      batch.set(F.doc(fbDb,"config","app"), { off:off, min:min, at:F.serverTimestamp() });
+      batch.set(F.doc(F.collection(fbDb,"appLog")), { by:account.uid, at:F.serverTimestamp(), off:off, min:min, why:why });
+      batch.commit().then(function(){ coinToast("🔧 저장했어요."); setAppState({ off:off, min:min }); if(body.isConnected) renderOpSwitches(body); })
+        .catch(function(e){ console.error("기능 저장 실패", e); b.disabled = false; sayModal("저장하지 못했어요", "잠시 후 다시 눌러 주세요."); });
+    });
+  }));
+  [list, form, save, log].forEach(function(x){ body.appendChild(x); });
+  F.getDocs(F.query(F.collection(fbDb,"appLog"), F.orderBy("at","desc"), F.limit(5))).then(function(snap){
+    log.innerHTML = snap.docs.map(function(d){
+      var x = Switches.readApp(d.data()), names = Switches.PARTS.filter(function(p){ return x.off[p[0]]; }).map(function(p){ return p[1]; });
+      return "<div class=\"op-tr\"><span>"+fmtWhen(tsMillis(d.data().at))+"</span><b>"+cleanText(d.data().why||"",100)+"</b><small class=\"ok\">중지: "+(names.join(", ") || "없음")+" · 최소 "+Switches.HOMES.map(function(h){ return OP_HOMES[h]+" "+x.min[h]; }).join(", ")+"</small></div>";
+    }).join("");
+  }).catch(function(e){ console.warn("기능 기록 조회 실패", e); });
+}
+
 // ---------- 🚩 Reports ----------
 var REPORT_REASONS = ["도배","불편한 닉네임","고의 탈주","버그 악용·조작 의심","기타"];
 function reportTargets(){   // also someone who left
@@ -7780,7 +7937,7 @@ function openOperatorModal(tab){
   box.setAttribute("data-ko", "");
   box.innerHTML = "<h2>🛠 운영자 도구</h2>";
   var tabs = el("div","op-tabs");
-  [["status","📊 현황"],["suspects","⚠️ 의심"],["player","🔎 플레이어"],["reports","🚩 신고"],["errors","🐞 오류"],["notice","📢 공지"],["events","🎁 보상"]].forEach(function(t){
+  [["status","📊 현황"],["suspects","⚠️ 의심"],["player","🔎 플레이어"],["reports","🚩 신고"],["errors","🐞 오류"],["notice","📢 공지"],["events","🎁 보상"],["switches","🔧 기능"]].forEach(function(t){
     var b = el("button","btn"+(opTab===t[0]?" primary":""), t[1]);
     b.addEventListener("click", function(){ sfxSelect(); openOperatorModal(t[0]); });
     tabs.appendChild(b);
@@ -7793,6 +7950,7 @@ function openOperatorModal(tab){
   else if(opTab==="reports") renderOpReports(body);
   else if(opTab==="notice") renderOpNotice(body);
   else if(opTab==="errors") renderOpErrors(body);
+  else if(opTab==="switches") renderOpSwitches(body);
   else if(opTab==="events") renderOpEvents(body);
   else renderOpStatus(body);
   if(opTab!=="events"){
@@ -8005,7 +8163,7 @@ function renderOpErrors(body){
       card.innerHTML = "<div class=\"op-err-top\"><b>"+g.refs.length+"회</b><small>"+fmtWhen(tsMillis(e.at))+" · "+cleanText(e.screen||"",20)+"</small></div>"+
         "<div class=\"op-err-msg\">"+cleanText(key,300)+"</div>"+
         "<small class=\"op-err-meta\">"+Object.keys(g.nicks).slice(0,5).map(function(n){ return cleanText(n,16); }).join(", ")+
-        (e.src ? " · "+cleanText(e.src,80)+(e.line?":"+e.line:"") : "")+" · "+cleanText(e.ua||"",60)+"</small>";
+        (e.src ? " · "+cleanText(e.src,80)+(e.line?":"+e.line:"") : "")+" · "+(e.app ? cleanText(e.app,20)+" · " : "")+cleanText(e.ua||"",60)+"</small>";
       var del = smallBtn("확인함(지우기)", false, function(b){
         b.disabled = true;
         var batch = F.writeBatch(fbDb);
@@ -8018,37 +8176,6 @@ function renderOpErrors(body){
   }).catch(function(e){ console.warn("오류 기록 실패", e); body.innerHTML = "<p class=\"coin-note muted\">불러오지 못했어요.</p>"; });
 }
 
-// Errors on players' screens are sent to errorLogs (a few per session, each message once).
-(function errorReporter(){
-  var sent = 0, seen = {}, origError = console.error;
-  function screenName(){
-    var sc = document.querySelector(".screen:not(.hidden)");
-    return sc ? sc.id.replace(/^screen-/,"") : "";
-  }
-  function report(msg, src, line){
-    if(!account || !fbDb || sent >= 6) return;
-    var key = String(msg).slice(0,140);
-    if(seen[key]) return;
-    seen[key] = true; sent++;
-    try{
-      fbFs.addDoc(fbFs.collection(fbDb,"errorLogs"), {
-        msg:String(msg).slice(0,300), src:String(src||"").slice(-120), line:Number(line)||0,
-        screen:screenName(), ua:navigator.userAgent.slice(0,160), uid:account.uid, nick:myNick().slice(0,16),
-        at:fbFs.serverTimestamp()
-      }).catch(function(){});
-    }catch(e){}
-  }
-  window.addEventListener("error", function(e){ report(e.message, e.filename, e.lineno); });
-  window.addEventListener("unhandledrejection", function(e){ var r = e.reason; report("Promise: "+(r && r.message ? r.message : r), "", 0); });
-  // Failures the game already handles (logged as "… 실패") are worth seeing too.
-  console.error = function(){
-    try{
-      var a = arguments, first = String(a[0]||"");
-      if(/실패|오류|error/i.test(first)) report("[처리됨] "+first+(a[1] && a[1].message ? " — "+a[1].message : (a[1] && a[1].code ? " — "+a[1].code : "")), "", 0);
-    }catch(e){}
-    return origError.apply(console, arguments);
-  };
-})();
 
 function renderOpEvents(box){
   box.innerHTML = "<div class=\"social-head\">보상 이벤트 목록</div><div id=\"op-list\"><p class=\"coin-note muted\">불러오는 중...</p></div>"+
@@ -9281,7 +9408,7 @@ var G = {
   },
   screenOpen:function(name){ return !$("screen-"+name).classList.contains("hidden"); },
   go:switchScreen,
-  ask:askModal, say:sayModal, modal:coinModal, closeModal:closeModal, toast:coinToast,
+  ask:askModal, say:sayModal, modal:coinModal, closeModal:closeModal, toast:coinToast, resting:resting, REST_LINE:REST_LINE,
   card:cardEl, tag:playerTagHTML, fitTags:fitNameTags, rank:rankLabel, colorName:colorName, josa:josa, josaRo:josaRo, avatarLive:avatarLive,
   avatars:CHARACTERS, avatarHTML:avatarIconHTML, /** The character of a set. */
   avatarOf:function(id){ var set = Sets.setById(id); return set ? setParts(set)[0].p : null; },

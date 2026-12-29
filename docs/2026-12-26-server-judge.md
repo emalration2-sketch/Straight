@@ -42,7 +42,7 @@
 
 | 자리 | 내용 |
 |---|---|
-| `functions/src/engine.js` | 게임 규칙 전부. **화면과 서버가 같은 파일을 쓴다.** 규칙을 바꾸면 `ENGINE_V`를 올리고 `index.html`의 `engine.js?v=`도 같이 올린 뒤 함수 → 화면 차례로 배포 |
+| `functions/src/engine.js` | 게임 규칙 전부. **화면과 서버가 같은 파일을 쓴다.** 규칙을 바꾸면 `ENGINE_V`를 올리고 `index.html`의 `engine.js?v=`도 같이 올린 뒤 함수 → 화면 차례로 배포. 앞 버전의 규칙을 며칠 남기는 법은 `docs/2026-12-29-update-and-switch.md` |
 | `functions/src/progress.js` | 레벨 점수 · 미션 · 시즌 날짜(화면도 씀. 바꾸면 `?v=`를 올림) |
 | `functions/src/judge.js` · `looks.js` · `missions.js` · `nick.js` | 판정 · 꾸미기 확인 · 미션 보상 · 닉네임 |
 | `firestore.rules` | 새 규칙(마지막에 올림) |

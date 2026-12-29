@@ -7,12 +7,13 @@
 //   games/{gid}    an online game: seats, seed and `log`, which the players append to
 //                  (firestore.rules: own seat only, never changed) · removed after 3 days
 // A game the page started without the server simply isn't judged.
-import { ABILITIES, abilityChoice, ACTION, currentSeat, ENGINE_V, hasLeft, LEVELS, newGame, outcomeOf, replayOnline, replaySolo, sameSide, turnLimit, VARIANTS } from "./engine.js";
+// R: the rules (engine.js) of the version a game is played on; for a while that can be the one before.
+import { ENGINES, rulesOfVersion } from "./engines.js";
 import { addCounts, addLp, CHALLENGE_LP, dayKey, kstDay, lastSeasonOf, RANK_MAX_LP, seasonOf, weeklyId, winLp } from "./progress.js";
 import { challengeSeed } from "./deals.js";
 import { gamePath, levelPath, ms, rankPath, seasonPath, scorePath, statsPath, userPath } from "./docs.js";
 import { fail } from "./fail.js";
-import { isRecord, needUid, readData } from "./input.js";
+import { isRecord, needOn, needUid, readData } from "./input.js";
 import { checkedLook, medalsOf, nickOf, STARTER } from "./looks.js";
 
 const DAY_MS = 86400000, MAX_MOVES = 800;
@@ -21,7 +22,12 @@ const TURN_MS = 300;
 // A solo game that may have been on when its player was banned still counts.
 const RUNNING_MS = 1800000;
 
-function needVersion(v) { if (v !== ENGINE_V) throw fail("old_app"); }
+/** now: for a new game; without it, for one that was dealt already. */
+function needRules(deps, v, now) {
+  const R = rulesOfVersion(v, now, deps.engines);
+  if (!R) throw fail("old_app");
+  return R;
+}
 const banPath = (uid) => `bans/${uid}`;
 const isBanned = (ban, now) => ms(ban?.until) > now;
 async function needNotBanned(deps, uid) {
@@ -47,20 +53,23 @@ export async function gameStartCall(deps, call) {
 const dealSolo = (deps, uid, v) => ({ kind: "solo", gid: deps.newId(), uid, v, seed: deps.newId(), at: deps.now(), done: null });
 async function startSolo(deps, uid, data) {
   const { v } = readData(data, ["kind", "v"]);
-  needVersion(v);
+  needRules(deps, v, deps.now());
   await needNotBanned(deps, uid);
   const game = dealSolo(deps, uid, v);
   await deps.store.tx(async (t) => { t.set(gamePath(`s_${uid}`), game); });
   return { gid: game.gid, seed: game.seed };
 }
 
-/** One try a day: starting leaves a "failed" score, finishing fills it in. */
+const dailyCards = (R, seed) => { const g = R.newGame({ seed, seats: [{}], daily: true }); return JSON.stringify([g.players[0].hand, g.floor, g.centerDeck, g.prismRanks]); };
+/** One try a day: starting leaves a "failed" score, finishing fills it in. Everybody gets the same
+ *  cards, so the version before plays it only if its rules deal them the same way. */
 async function startDaily(deps, uid, data) {
-  const { v } = readData(data, ["kind", "v"]);
-  needVersion(v);
+  const { v } = readData(data, ["kind", "v"]), now = deps.now(), day = dayKey(now), seed = challengeSeed(kstDay(now));
+  const R = needRules(deps, v, now), { rules } = deps.engines ?? ENGINES;
+  if (R !== rules && dailyCards(R, seed) !== dailyCards(rules, seed)) throw fail("old_app");
+  await needOn(deps, "daily");
   await needNotBanned(deps, uid);
-  const now = deps.now(), day = dayKey(now);
-  const game = { kind: "daily", gid: deps.newId(), uid, v, seed: challengeSeed(kstDay(now)), day, at: now, done: null };
+  const game = { kind: "daily", gid: deps.newId(), uid, v, seed, day, at: now, done: null };
   await deps.store.tx(async (t) => {
     const [score, user] = await Promise.all([t.get(scorePath(day, uid)), t.get(userPath(uid))]);
     if (score) throw fail("played");
@@ -72,18 +81,18 @@ async function startDaily(deps, uid, data) {
 
 /** The host starts the lobby's game: AI in the empty seats, the deal written into the room. */
 async function startOnline(deps, uid, data) {
-  const { v, room: code, difficulty, ai } = readData(data, ["kind", "v", "room", "difficulty", "ai"]);
-  needVersion(v);
-  if (typeof code !== "string" || !/^[A-HJ-NP-Z2-9]{5}$/.test(code) || !LEVELS.includes(difficulty)
+  const { v, room: code, difficulty, ai } = readData(data, ["kind", "v", "room", "difficulty", "ai"]), R = needRules(deps, v, deps.now());
+  if (typeof code !== "string" || !/^[A-HJ-NP-Z2-9]{5}$/.test(code) || !R.LEVELS.includes(difficulty)
     || !Array.isArray(ai) || ai.length > 3 || !ai.every((n) => typeof n === "string" && /^[\p{L}\p{N} ]{1,16}$/u.test(n))) throw fail("input");
+  await needOn(deps, "online");
   const lobbyOf = (room) => {
     const people = room && Array.isArray(room.players) ? room.players : [];
     const host = people.find((p) => p && p.clientId === room.hostClientId);
     if (!room || room.phase !== "lobby" || room.mode === "cup" || !host || host.uid !== uid) throw fail("not_ready");
     if (people.length > room.maxPlayers || ![2, 3, 4].includes(room.maxPlayers) || !people.every((p) => p && p.avatarPicked)
       || !(room.public || people.every((p) => p === host || p.ready))) throw fail("not_ready");
-    // Everyone signed in under their own account, on this version of the game.
-    if (!people.every((p) => p.v === ENGINE_V && typeof p.uid === "string" && (room.uids ?? []).includes(p.uid))) throw fail("old_app");
+    // Everyone signed in under their own account, on the same version of the game.
+    if (!people.every((p) => p.v === v && typeof p.uid === "string" && (room.uids ?? []).includes(p.uid))) throw fail("old_app");
     if (new Set(people.map((p) => p.uid)).size !== people.length) throw fail("not_ready");
     if (people.length + ai.length < room.maxPlayers) throw fail("input");
     return people;
@@ -98,17 +107,17 @@ async function startOnline(deps, uid, data) {
     const room = await t.get(`rooms/${code}`);
     if (who(lobbyOf(room)) !== who(people)) throw fail("not_ready");   // somebody came or went just now
     const now = deps.now();
-    const team = room.mode === "team", variant = VARIANTS.includes(room.variant) ? room.variant : null, round = (Number(room.game) || 0) + 1;
+    const team = room.mode === "team", variant = R.VARIANTS.includes(room.variant) ? room.variant : null, round = (Number(room.game) || 0) + 1;
     let seats = looks.map((p) => ({ ...p, isAI: false, ready: false, hand: [], score: [] }));
     for (let i = 0; seats.length < room.maxPlayers; i++) seats.push({ clientId: null, uid: null, name: ai[i], characterName: ai[i], isAI: true });
     if (team) seats = teamSeats(seats);
     // 능력 대결: one of the three the lobby offered, else the first of them.
     seats.forEach((p, i) => {
-      const offer = room.ability ? abilityChoice(p.isAI ? `${seed}:${i}` : `${code}:${room.game}:${p.clientId}`) : [null];
+      const offer = room.ability ? R.abilityChoice(p.isAI ? `${seed}:${i}` : `${code}:${room.game}:${p.clientId}`) : [null];
       p.ab = offer.includes(p.ab) ? p.ab : offer[0];
     });
-    const g = newGame({ seed, seats, difficulty, variant, team });
-    const first = g.players[currentSeat(g)];
+    const g = R.newGame({ seed, seats, difficulty, variant, team });
+    const first = g.players[R.currentSeat(g)];
     t.set(gamePath(gid), {
       kind: "online", gid, v, seed, difficulty, variant, team, room: code, at: now, turnAt: new Date(now), log: [], done: null, expireAt: now + 3 * DAY_MS,
       uids: seats.map((s) => s.uid), abs: seats.map((s) => s.ab),
@@ -118,7 +127,7 @@ async function startOnline(deps, uid, data) {
       ...room, phase: "playing", game: round, gid, seed, logN: 0, aiDifficulty: difficulty, public: room.public, variant, emote: {},
       players: g.players, floor: g.floor, centerDeck: g.centerDeck, colors: g.colors, prismRanks: g.prismRanks, turnOrder: g.turnOrder,
       currentTurnPos: 0, turnSeq: 0, stagnantTurns: 0, left: g.left, acted: false, again: false, balance: g.balance,
-      turnDeadline: now + 3000 + turnLimit(first, g), hostIndex: seats.findIndex((s) => s.clientId === room.hostClientId),
+      turnDeadline: now + 3000 + R.turnLimit(first, g), hostIndex: seats.findIndex((s) => s.clientId === room.hostClientId),
       gameOver: false, winnerIndex: null, winnerStraight: null, isDraw: false, fx: [],
       log: [`✨ 이번 게임의 프리즘 숫자: ${g.prismRanks.map((r) => (r === 11 ? "A" : r)).join(", ")}`, `게임을 시작합니다! 선공은 ${first.name}입니다.`],
       updatedAt: now,
@@ -186,18 +195,17 @@ function addRecord(rec, r, ssKey) {
   if (r.online) next.ss = { ...rec.ss, [ssKey]: plus(rec.ss?.[ssKey], r.left ? ["games", "leaves"] : ["games"]) };
   return next;
 }
-function countsOf(g, seat, tally) {
-  const won = outcomeOf(g, seat) === "win";
-  const hard = g.aiDifficulty === "hard" && g.players.some((p, i) => !sameSide(g, i, seat) && p.isAI && !p.aiTakeover);
+function countsOf(R, g, seat, tally) {
+  const won = R.outcomeOf(g, seat) === "win";
+  const hard = g.aiDifficulty === "hard" && g.players.some((p, i) => !R.sameSide(g, i, seat) && p.isAI && !p.aiTakeover);
   return { games: 1, wins: won ? 1 : 0, hardWins: won && hard ? 1 : 0, ...tally[seat] };
 }
 
 async function finishAlone(deps, uid, kind, data) {
   const daily = kind === "daily", now = deps.now();
-  const { v, gid, moves, ms: playMs, count, difficulty, variant, ability } = readData(data, ["kind", "v", "gid", "moves", ...(daily ? ["ms"] : ["count", "difficulty", "variant", "ability"])]);
-  needVersion(v);
-  if (typeof gid !== "string" || !Array.isArray(moves) || moves.length > MAX_MOVES || !moves.every((m) => typeof m === "string" && ACTION.test(m))) throw fail("input");
-  if (daily ? !Number.isSafeInteger(playMs) : ![2, 3, 4].includes(count) || !LEVELS.includes(difficulty) || !(ability === null || ABILITIES.includes(ability))) throw fail("input");
+  const { v, gid, moves, ms: playMs, count, difficulty, variant, ability } = readData(data, ["kind", "v", "gid", "moves", ...(daily ? ["ms"] : ["count", "difficulty", "variant", "ability"])]), R = needRules(deps, v);
+  if (typeof gid !== "string" || !Array.isArray(moves) || moves.length > MAX_MOVES || !moves.every((m) => typeof m === "string" && R.ACTION.test(m))) throw fail("input");
+  if (daily ? !Number.isSafeInteger(playMs) : ![2, 3, 4].includes(count) || !R.LEVELS.includes(difficulty) || !(ability === null || R.ABILITIES.includes(ability))) throw fail("input");
   const path = gamePath(`${daily ? "d" : "s"}_${uid}`);
   return deps.store.tx(async (t) => {
     const [game, ban, who] = await Promise.all([t.get(path), daily ? null : t.get(banPath(uid)), player(t, uid)]);
@@ -205,23 +213,23 @@ async function finishAlone(deps, uid, kind, data) {
     if (game?.last?.gid === gid) return { ...game.last.done, next: nextOf(game) };
     if (!game || game.gid !== gid) throw fail("no_game");
     if (game.done) return daily ? game.done : { ...game.done, next: null };
-    needVersion(game.v);
+    if (game.v !== v) throw fail("old_app");
     const banned = isBanned(ban, now);
     if (banned && now - ms(ban.at) > RUNNING_MS) throw fail("banned");
     // An event game: that of the week it was started or finished in.
     if (!daily && variant !== null && variant !== weeklyId(game.at) && variant !== weeklyId(now)) throw fail("input");
     // 능력 대결: the AI seats get theirs from the seed.
-    const seats = Array.from({ length: daily ? 1 : count }, (_, i) => ({ isAI: i > 0, ...(!daily && ability ? { ab: i ? abilityChoice(`${game.seed}:${i}`)[0] : ability } : {}) }));
-    const r = replaySolo({ seed: game.seed, seats, daily, variant: daily ? null : variant, difficulty }, moves);
+    const seats = Array.from({ length: daily ? 1 : count }, (_, i) => ({ isAI: i > 0, ...(!daily && ability ? { ab: i ? R.abilityChoice(`${game.seed}:${i}`)[0] : ability } : {}) }));
+    const r = R.replaySolo({ seed: game.seed, seats, daily, variant: daily ? null : variant, difficulty }, moves);
     if (!r || !r.g.gameOver) throw fail("bad_game");
     const { g } = r, turns = g.turnSeq + 1, took = now - game.at;
     if (took < turns * TURN_MS) throw fail("bad_game");
-    const outcome = outcomeOf(g, 0), won = outcome === "win";
+    const outcome = R.outcomeOf(g, 0), won = outcome === "win";
     if (!daily) {
       const gain = won ? winLp(g, 0) : 1;
       await playerMore(t, who, seasonOf(now), gain);
-      const done = award(t, who, now, { outcome, gain, counts: countsOf(g, 0, r.tally) });
-      const next = banned ? { ...game, done } : { ...dealSolo(deps, uid, v), last: { gid, done } };
+      const done = award(t, who, now, { outcome, gain, counts: countsOf(R, g, 0, r.tally) });
+      const next = banned || !rulesOfVersion(v, now, deps.engines) ? { ...game, done } : { ...dealSolo(deps, uid, v), last: { gid, done } };
       t.set(path, next);
       return { ...done, next: nextOf(next) };
     }
@@ -247,8 +255,7 @@ async function finishAlone(deps, uid, kind, data) {
 
 /** Whoever asks first settles the game for every seat; the others get their part of the result. */
 async function finishOnline(deps, uid, data) {
-  const { v, gid } = readData(data, ["kind", "v", "gid"]);
-  needVersion(v);
+  const { v, gid } = readData(data, ["kind", "v", "gid"]), R = needRules(deps, v);
   if (typeof gid !== "string" || !/^[0-9a-f-]{36}$/.test(gid)) throw fail("input");
   const now = deps.now();
   return deps.store.tx(async (t) => {
@@ -256,16 +263,17 @@ async function finishOnline(deps, uid, data) {
     const seat = game && game.kind === "online" ? game.uids.indexOf(uid) : -1;
     if (seat < 0) throw fail("no_game");
     if (game.done) return game.done[seat];
-    const { g, tally } = replayOnline({ seed: game.seed, seats: game.uids.map((u, i) => ({ isAI: u === null, ab: game.abs[i] })), difficulty: game.difficulty, variant: game.variant, team: game.team }, game.log);
+    if (game.v !== v) throw fail("old_app");
+    const { g, tally } = R.replayOnline({ seed: game.seed, seats: game.uids.map((u, i) => ({ isAI: u === null, ab: game.abs[i] })), difficulty: game.difficulty, variant: game.variant, team: game.team }, game.log);
     const people = game.uids.map((u, i) => ({ uid: u, seat: i })).filter((p) => p.uid !== null);
     // Everybody gave up: nobody is left to play it to the end.
     if (!g.gameOver && !people.every((p) => g.players[p.seat].quit)) throw fail("not_over");
     if (now - game.at < g.turnSeq * TURN_MS) throw fail("bad_game");
     const results = await Promise.all(people.map(async (p) => {
-      const left = hasLeft(g.players[p.seat]), outcome = left ? "loss" : outcomeOf(g, p.seat);
+      const left = R.hasLeft(g.players[p.seat]), outcome = left ? "loss" : R.outcomeOf(g, p.seat);
       const gain = left ? 0 : outcome === "win" ? winLp(g, p.seat) : 1, who = await player(t, p.uid);
       await playerMore(t, who, seasonOf(now), gain, true);
-      return { who, r: { outcome, left, online: true, gain, counts: left ? {} : countsOf(g, p.seat, tally) } };
+      return { who, r: { outcome, left, online: true, gain, counts: left ? {} : countsOf(R, g, p.seat, tally) } };
     }));
     const done = {};
     // No users doc: the account was deleted meanwhile.

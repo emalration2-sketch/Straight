@@ -38,6 +38,13 @@
 - 새 세트를 내기 전에는 날짜와 바뀌는 확률을 먼저 알린다.
 - 넣지 않기로 한 것: 캐릭터 · 패턴 · 테두리 탭의 세트 동그라미 셋, 묶음이 언제 다시 나오는지 알리는 글.
 
+## 업데이트와 급한 버그 (2026-12-29)
+
+기능 중지 · 업데이트 안내 창 · 옛 버전 허용. 언제 무엇을 쓰는지, 규칙이 바뀌는 업데이트의 차례, 출시 전에 할 것은 **`docs/2026-12-29-update-and-switch.md`** 하나에 있다.
+
+- 스토어에 새 앱을 낼 때마다 `index.html`의 `APP_V`를 올린다. 화면 파일을 고치면 `?v=`와 `PAGE_V`를 같이 올린다.
+- 새 놀이나 돈이 드는 기능을 넣으면 `functions/src/switches.js`의 `PARTS`에 넣고, 들어가는 자리에서 `resting()`을 부른다.
+
 ## 날마다 바뀌는 문제 (2026-12-29)
 
 오늘의 퍼즐과 챌린지는 **날마다 저절로 바뀌고, 같은 날에는 모두가 같은 문제**를 푼다(한국 시간 밤 12시).
@@ -81,7 +88,7 @@
 확장 기획안의 놀이(도감 · 특별 규칙 열 가지 · 오늘의 퍼즐 · 탑 오르기 · 2:2 팀전 · 모험 · 친구 대회 · 능력 대결(2026-12-29 삭제 → **한 줄 승부**))와 짝 세트 등장 동작을 모두 넣었다. 짜임 · 기록 · 코인 · 놀이마다의 규칙은 **`docs/2026-12-28-plays.md`** 하나에 있다. **2026-12-28 라이브.**
 
 - **규칙은 `functions/src/engine.js` 한 파일**이다. 게임 화면도 서버 판정도 이것을 쓴다. 고치면 `ENGINE_V`와 `index.html` · `plays/puzzle-maker.js`의 `engine.js?v=`를 같이 올린다. 버전이 다른 앱끼리는 같은 방에 못 들어간다.
-- **놀이 파일은 처음 열 때 불러온다**(`plays/*.js` · `.css`). 고치면 `PLAY_V`를 올린다.
+- **놀이 파일은 처음 열 때 불러온다**(`plays/*.js` · `.css`). 고치면 `PAGE_V`를 올린다.
 - **`plays/puzzle-maker.js`를 고치면 모든 날짜의 문제가 바뀐다.** 날짜로 갈라서 고친다.
 - 새 코인 보상은 `PLAY_COINS`(index.html)와 `firestore.rules`의 `firstStepRewards()`를 같이 고친다.
 - 시험: `cd functions && node --test tests/puzzle.test.js tests/tower.test.js tests/adventure.test.js tests/variants.test.js tests/line.test.js`(에뮬레이터 없이 돈다).

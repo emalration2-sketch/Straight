@@ -144,7 +144,11 @@ function waitingRoom(code, data) {
   const other = data.players[1], uids = data.uids || [];
   if (!other || !uids.includes(other.uid)) return;
   C.dealing = true;
-  G.online.deal().catch((e) => console.error("대회 게임 시작 실패", e)).then(() => { if (C) setTimeout(() => { if (C) C.dealing = false; }, 2000); });
+  let wait = 2000;
+  G.online.deal().catch((e) => {
+    console.error("대회 게임 시작 실패", e);
+    if (G.shop.reason(e) === "resting") { wait = 30000; G.toast(G.REST_LINE); }   // goes on by itself once it is over
+  }).then(() => { if (C) setTimeout(() => { if (C) C.dealing = false; }, wait); });
 }
 
 function begin(code, data) {

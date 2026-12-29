@@ -4,7 +4,7 @@ import {
   appleAccountToken, checkAppleTx, consumePlayPurchase, fetchPlayPurchase, isPlayToken, playAccountTag, RECEIPT_MAX, txKey, verifyAppleJws,
 } from "./billing.js";
 import { playApi, setting, storeOn } from "./deps.js";
-import { needUid, readData } from "./input.js";
+import { needOn, needUid, readData } from "./input.js";
 import { notePrice } from "./refund.js";
 import { newTx, shortagePath, shortDoc, txPath, walletPath } from "./docs.js";
 import { fail } from "./fail.js";
@@ -17,6 +17,7 @@ export async function storeCheckCall(deps, call) {
   if (!storeOn(deps.env)) throw fail("pay_off");
   if (store === "play") setting(deps.env.PLAY_PACKAGE, "PLAY_PACKAGE");
   else setting(deps.env.APPLE_BUNDLE_ID, "APPLE_BUNDLE_ID");
+  await needOn(deps, "charge");   // only here: storePurchase always gives what was paid
   return { ok: true };
 }
 

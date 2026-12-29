@@ -104,7 +104,7 @@ async function run(job) {
     const why = S.reason(e);
     G.sounds.invalid();
     if (!why) console.error("상점 요청 실패", e);
-    G.toast(why === "coins" ? "코인이 부족해요" : why === "off_sale" ? "판매 정보가 바뀌었어요. 다시 확인해 주세요" : why === "all_owned" ? "이미 보유한 아이템이에요" : why === "open_draw" ? "뽑은 카드를 먼저 골라 주세요" : "잠시 후 다시 시도해 주세요");
+    G.toast(why === "coins" ? "코인이 부족해요" : why === "off_sale" ? "판매 정보가 바뀌었어요. 다시 확인해 주세요" : why === "all_owned" ? "이미 보유한 아이템이에요" : why === "open_draw" ? "뽑은 카드를 먼저 골라 주세요" : why === "resting" ? G.REST_LINE : "잠시 후 다시 시도해 주세요");
     G.closeModal();
     await S.load(true).catch(() => {});
     busy = false;
@@ -224,5 +224,7 @@ export async function open(where) {
     await S.load().catch((e) => { console.warn("상자 확인 실패", e); });
     if (body !== here || view !== "wait" || !G.screenOpen("play")) return;
   } else S.load().then(S.redraw, () => {});
-  box().open ? cards() : home();
+  if (box().open) cards();   // a draw that is paid can be picked while the shop rests
+  else if (G.resting("shop")) leave();
+  else home();
 }

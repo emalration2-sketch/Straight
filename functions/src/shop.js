@@ -7,7 +7,7 @@
 //     free  { until, used } membership draws of the 30 days that end at `until`
 //   draws/{id}   what came and what was taken, kept as long as purchases are; closed to players
 import { fail } from "./fail.js";
-import { isRecord, needUid, readData } from "./input.js";
+import { isRecord, needOn, needUid, readData } from "./input.js";
 import { emptyWallet } from "./coins.js";
 import { boxPath, drawPath, keepUntil, ms, walletPath } from "./docs.js";
 import { LOOKS } from "./looks.js";
@@ -91,5 +91,6 @@ const ACTS = { draw: [draw, ["act", "free"]], pick: [pick, ["act", "id", "i"]], 
 export async function shopCall(deps, call) {
   const uid = needUid(call), act = isRecord(call.data) && Object.hasOwn(ACTS, call.data.act) ? ACTS[call.data.act] : null;
   if (!act) throw fail("input");
+  if (act[0] !== pick) await needOn(deps, "shop");   // a draw that is paid can always be picked
   return act[0](deps, uid, readData(call.data, act[1]));
 }

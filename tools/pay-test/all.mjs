@@ -13,6 +13,7 @@ try {
   await run("./game.test.mjs");
   await run("./nick.test.mjs");
   await run("./shop.test.mjs");
+  await run("./switches.test.mjs");   // last: it turns the shop off, and servers remember that for half a minute
 } catch (e) { fail(e); }
 real.kill();
 done();

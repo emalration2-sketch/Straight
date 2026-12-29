@@ -3,7 +3,7 @@
 //   Anything else: a warning the first time, a default name from the second (the server counts).
 //   The first sanction comes with one free change; there is never another. After that a change is paid.
 import { fail } from "./fail.js";
-import { isRecord, needUid, readData } from "./input.js";
+import { isRecord, needOn, needUid, readData } from "./input.js";
 import { lastSeasonOf, seasonOf } from "./progress.js";
 import { ms, nickPath, nickRecordPath, seasonPath, userPath, walletPath } from "./docs.js";
 import { nickOf } from "./looks.js";
@@ -33,6 +33,7 @@ function rename(t, now, uid, user, nick, old, block) {
 export async function nickChangeCall(deps, call) {
   const uid = needUid(call), { nick, ticket } = readData(call.data, ["nick", "ticket"]);
   if (!validNick(nick) || (ticket !== null && !/^[A-Za-z0-9]{1,40}$/.test(ticket))) throw fail("input");
+  await needOn(deps, "nick");
   return deps.store.tx(async (t) => {
     const now = deps.now(), get = (p) => (p ? t.get(p) : null);
     const user = await t.get(userPath(uid)), from = nickOf(user);

@@ -490,10 +490,18 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || devRole());
       allow write: if devRole();
     }
-    // Main-screen notice (config/notice): everyone reads, the developer role writes.
+    // Main-screen notice (config/notice) and what is switched off (config/app, functions/src/switches.js):
+    // the developer role writes. Guests read config/app too.
     match /config/{id} {
-      allow read: if signedIn();
+      allow read: if signedIn() || id == 'app';
       allow write: if devRole();
+    }
+    // Who changed config/app, when and why: never changed or erased.
+    match /appLog/{id} {
+      allow read: if devRole();
+      allow create: if devRole() && request.resource.data.keys().hasOnly(['by','at','off','min','why'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
     // Player reports: anyone signed in files one about someone else, once a day for the same player
     // (the document id says so); the developer role reads and clears.
@@ -524,7 +532,8 @@ service cloud.firestore {
     // Errors on players' screens (a few per session), read and cleared by the developer role.
     match /errorLogs/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['msg','src','line','screen','ua','uid','nick','at'])
+        && request.resource.data.keys().hasOnly(['msg','src','line','screen','ua','uid','nick','at','app'])
+        && (!('app' in request.resource.data) || shortStr(request.resource.data.app, 20))
         && request.resource.data.msg is string && request.resource.data.msg.size() <= 300
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 160
         && shortStr(request.resource.data.src, 200) && shortStr(request.resource.data.screen, 40) && shortStr(request.resource.data.nick, 32);
