@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { adminCall } from "../src/admin/admin.js";
-import { ITEM_NAMES, itemName } from "../src/admin/names.js";
+import { REWARDS } from "../src/admin/grants.js";
+import { ITEM_NAMES, itemName, rewardIdOf } from "../src/admin/names.js";
 import { ACTIONS } from "../src/admin/actions.js";
 import { VIOLATIONS } from "../src/admin/rules.js";
 import { VIEWS } from "../src/admin/views.js";
@@ -61,7 +62,7 @@ test("whoami: only what works", async () => {
   assert.deepEqual([me.audiences, me.features, me.role, me.account, me.app.id, me.serverTime], [["joined", "login", "before"], ["season", "event"], "admin", { name: "관리자" }, "straight", T0]);
   assert.deepEqual([other.can, me.can.filter((a) => other.can.includes(a))], [["job.approve", "job.reject", "stop.on", "stop.off"], []], "nobody both asks and agrees");
   assert.deepEqual([...me.can, ...other.can].sort(), Object.keys(ACTIONS).sort());
-  assert.deepEqual(me.rewards.map((x) => [x.id, x.unit, x.all, x.choices?.length ?? 0]), [["coin", "개", { free: 100, max: 300 }, 0], ["member", "일", null, 0], ["rename", "장", null, 0], ["deco", "개", null, 13]]);
+  assert.deepEqual(me.rewards.map((x) => [x.id, x.unit, x.all, x.choices?.length ?? 0]), [["coin", "개", { free: 100, max: 300 }, 0], ["member", "일", null, 0], ["rename", "장", null, 0], ["deco", "개", null, 199]]);
   assert.ok(["칭호 「라떼는 말이야」", "테두리 「달밤」", "캐릭터 「밥」"].every((x) => me.rewards[3].choices.includes(x)));
   assert.deepEqual(me.tabs.map((t) => t.id), ["status", "users", "reports", "issues", "suspects", "events", "notice", "audit"], "no sales while payments are off");
   assert.deepEqual([other.tabs.map((t) => t.id), other.userSections, other.features, other.violations, other.rewards], [["status", "audit"], [], [], [], []]);
@@ -203,17 +204,26 @@ test("last season's best three", async () => {
   assert.deepEqual([await r.see("job.list"), await r.see("inquiry.list")], [{ jobs: [] }, { inquiries: [] }]);
 });
 test("the same names and numbers as the page", () => {
-  const page = {};
-  for (const [kind, list] of [["pattern", "CARD_BACK_PRESETS"], ["border", "BORDER_PRESETS"], ["theme", "CARD_THEMES"], ["cheer", "CHEERS"]]) {
+  // Every item of the collection but the ones everybody starts with can be given, by a name of its own.
+  const page = {}, letter = {}, first = (list) => JSON.parse(new RegExp(`var UNLOCK_STARTER_${list} = (\\[.*?\\]);`).exec(html)[1]);
+  const starters = { avatar: first("AVATARS"), pattern: first("PATTERNS"), border: first("BORDERS"), theme: ["midnight"], title: [], cheer: [] };
+  for (const [kind, list] of [["avatar", "CHARACTERS"], ["pattern", "CARD_BACK_PRESETS"], ["border", "BORDER_PRESETS"], ["title", "TITLE_PRESETS"], ["theme", "CARD_THEMES"], ["cheer", "CHEERS"]]) {
     const from = html.indexOf(`var ${list} = [`);
     for (const l of html.slice(from, html.indexOf("\n];", from)).split("\n")) {
-      const m = /\bid:"([^"]+)", name:"([^"]+)"/.exec(l);
-      if (m && /paid:true|member:true|event:true/.test(l)) page[`${kind}:${m[1]}`] = m[2];
+      const name = /\bname:"([^"]+)"/.exec(l)?.[1], id = /\bid:"([^"]+)"/.exec(l)?.[1] ?? name;
+      if (!name || starters[kind].includes(id)) continue;
+      page[`${kind}:${id}`] = name; letter[`${kind}:${id}`] = `${kind}:${kind === "avatar" ? name : id}`;   // rewardItems in index.html
     }
   }
-  assert.deepEqual(Object.fromEntries(Object.entries(ITEM_NAMES).filter(([k]) => !k.startsWith("avatar:"))), page);
+  assert.deepEqual(ITEM_NAMES, page);
+  assert.deepEqual(Object.fromEntries(Object.keys(page).map((k) => [k, rewardIdOf(k)])), letter, "what a letter calls them");
+  const { choices } = REWARDS.find((x) => x.id === "deco");
+  assert.deepEqual([[...choices].sort(), new Set(choices).size], [Object.keys(page).map(itemName).sort(), choices.length]);
+  assert.ok(choices.every((c) => /^(캐릭터|패턴|테두리|테마|표현|칭호) 「[^」]+」$/.test(c)));
+  for (const kind of ["Avatar", "Pattern", "Title", "Border"]) assert.ok(new RegExp(`function is${kind}Unlocked[\\s\\S]{0,330}"mail:${kind.toLowerCase()}:"`).test(html), kind);
+  for (const [name, kind] of [["isThemeOwned", "theme"], ["isCheerUnlocked", "cheer"]]) assert.ok(new RegExp(`function ${name}[\\s\\S]{0,170}hasMailUnlock\\("${kind}"`).test(html), kind);
   for (const key of SETS.flatMap((s) => s.parts)) assert.ok(ITEM_NAMES[key], key);
-  assert.equal(itemName("title:founder"), "칭호 「founder」");
+  assert.deepEqual([itemName("title:founder"), itemName("x:new")], ["칭호 「라떼는 말이야」", "x 「new」"]);
   const steps = /var SANCTION_STEPS = (\{[\s\S]*?\n\});/.exec(html)[1], mine = Object.fromEntries(VIOLATIONS.map((v) => [v.id === "manner" ? "spam" : v.id, v]));
   for (const [id, v] of Object.entries(new Function(`return ${steps}`)())) assert.deepEqual([id === "nick" ? "불편한 닉네임" : mine[id].name, v.steps ?? mine[id].ladder], [v.name, mine[id].ladder.map((x) => (x === "permanent" ? "forever" : x))], id);
   assert.ok(html.includes("CHALLENGE_REWARDS = [30, 20, 10]") && html.includes("CHALLENGE_MIN_TURNS = 5;"));

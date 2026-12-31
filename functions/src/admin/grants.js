@@ -1,31 +1,32 @@
 // Rewards: letters to everybody or to certain players (campaigns/{id}, the mailbox of the game), their end and
 // their recall, and last season's prizes. One letter for each reward; its id is the job's and a letter behind it.
 import { ms, walletPath } from "../docs.js";
-import { LOOKS } from "../looks.js";
 import { lastSeasonOf } from "../progress.js";
 import { MEMBER_DRAWS } from "../sets.js";
 import { ID } from "../store.js";
 import { addJob, getJob, jobView, keepJob, kind, titleOf, WAIT } from "./jobs.js";
 import { userOf } from "./sanctions.js";
-import { sendLetter } from "./letters.js";
-import { ITEM_NAMES, KIND_NAMES } from "./names.js";
+import { RECALLED, sendLetter } from "./letters.js";
+import { isEarned, ITEM_NAMES, itemName, KIND_NAMES, rewardIdOf } from "./names.js";
 import { no } from "./refuse.js";
 import { clock, DAY, dayOf, dayStart, dayText, isNight, MIN, num, quote, reasonOf, words } from "./say.js";
 import { SERVER, work } from "./work.js";
 
 /* ---------------- what can be given ---------------- */
-// Only what is never sold: an item of a set in the mailbox would count as owned in the random box.
-const GIFTS = Object.fromEntries(["title", "border", "avatar"].flatMap((k) => Object.entries(LOOKS[k]).filter(([, it]) => it.how === "event").map(([name, it]) => {
-  const rewardName = k === "border" ? ITEM_NAMES[it.key] : name;
-  return [`${KIND_NAMES[k]} 「${rewardName}」`, { rewardKind: k, rewardId: it.mail, rewardName }];
-})));
+// Every item but the ones everybody has. A part of a set that came by mail counts as owned: it isn't drawn from
+// the random box any more, and the set's bundle costs less (shop.js).
+const GIFTS = Object.fromEntries(Object.keys(KIND_NAMES).flatMap((k) => Object.keys(ITEM_NAMES).filter((key) => key.startsWith(`${k}:`))).map((key) => [itemName(key), key]));
 export const REWARDS = [
   { id: "coin", name: "코인", unit: "개" }, { id: "member", name: "멤버십", unit: "일" }, { id: "rename", name: "닉네임 변경권", unit: "장" },
   { id: "deco", name: "꾸미기 아이템", unit: "개", choices: Object.keys(GIFTS) },
 ];
 // 전체 지급: `free` without the approver, `max` at most. A reward that isn't here always needs the approver.
 export const TO_ALL = { coin: { free: 100, max: 300 } };
-const MOST = { coin: 10000, member: 365, rename: 1, deco: 1 };   // for one player, whoever approves it (10,000: firestore.rules)
+// 지정 지급: the same for each player, and `day`: what goes out on one day without the approver, all players together.
+export const TO_ONE = { coin: { free: 500, max: 10000, day: 3000 } };   // max: firestore.rules knows it too
+const MOST = { coin: TO_ONE.coin.max, member: 365, rename: 1, deco: 1 };   // for one player, whoever approves it
+/** What was asked for today for certain players. What was called off is taken out again (clear). */
+export const sentToday = (state, id, now) => Object.values(state.gifts).filter((g) => g.made === dayOf(now)).reduce((n, g) => n + (g[id] ?? 0), 0);
 export const AUDIENCES = ["joined", "login", "before"], USERS = 20;
 const rewardOf = (id) => REWARDS.find((r) => r.id === id) ?? no("invalid", "이 앱에서 지급할 수 없는 보상입니다.");
 const nameOf = (i) => (i.choice ? i.choice : rewardOf(i.id).name), itemText = (i) => `${nameOf(i)} ${num(i.amount)}${rewardOf(i.id).unit}`;
@@ -48,8 +49,18 @@ function readItems(raw) {
 const audienceText = (j) => (j.target !== "all" ? null : j.audience === "before" ? `${clock(j.before)} 이전에 가입한 유저`
   : j.audience === "login" ? `${dayText(j.loginFrom)}${j.loginTo > j.loginFrom ? ` ~ ${dayText(j.loginTo)}` : ""}에 접속한 유저` : "전체 유저");
 
+/** Who of them has one of the items already: bought, given by hand or by mail. */
+async function hadNotes(w, players, keys) {
+  const lines = await Promise.all(players.map(async ({ uid, nick }) => {
+    const [wallet, ent, ...mail] = await Promise.all([w.get(walletPath(uid)), w.get(`entitlements/${uid}`), ...keys.map((key) => w.deps.store.find(`users/${uid}/mail`, "reward", rewardIdOf(key)))]);
+    const had = keys.filter((key, i) => [wallet, ent].some((d) => d?.items?.includes(key)) || mail[i].length);
+    return had.length ? `${quote(nick)} 유저는 이미 보유한 아이템입니다${keys.length > 1 ? `: ${had.map(itemName).join(", ")}` : "."}` : null;
+  }));
+  return [...lines.filter(Boolean), ...(keys.some(isEarned) ? ["업적으로 얻는 아이템은 유저가 이미 보유했는지 확인할 수 없습니다."] : [])];
+}
+
 /** What the request comes to, or why not. Nothing is written. */
-async function judge(w, req) {
+async function judge(w, req, dry) {
   const items = readItems(req.items), t = w.now, all = req.target === "all", reasons = [], limits = [], time = Number.isFinite;
   const { days } = req, wanted = req.startAt ?? 0;
   if (![1, 3, 7, 14, 30].includes(days)) no("invalid", "수령 기간을 선택해 주세요.");
@@ -57,8 +68,8 @@ async function judge(w, req) {
   if (wanted && wanted < t) no("invalid", "시작 시각이 이미 지났습니다.");
   if (wanted > t + 90 * DAY) no("invalid", "시작 시각은 90일 이내로 선택해 주세요.");
   if (!all && req.target !== "users") no("invalid", "지급 대상을 선택해 주세요.");
-  const subject = words(req.subject, "우편 제목", 30, true), body = words(req.body, "우편 내용", 200, false), startAt = Math.max(wanted, t + WAIT);
-  let audience = null, before = null, loginFrom = null, loginTo = null, uids = [], names = [], recipients;
+  const subject = words(req.subject, "우편 제목", 30, true), body = words(req.body, "우편 내용", 200, false), later = Math.max(wanted, t + WAIT);
+  let audience = null, before = null, loginFrom = null, loginTo = null, uids = [], names = [], had = [], recipients;
   if (all) {
     const { count } = w.deps.store;
     audience = req.audience || "joined";
@@ -76,34 +87,42 @@ async function judge(w, req) {
       loginFrom = dayStart(req.loginFrom); loginTo = dayStart(req.loginTo);
       if (loginFrom > loginTo) no("invalid", "접속 기간의 종료일이 시작일보다 빠릅니다.");
       if (loginFrom < dayStart(t)) no("invalid", "지난 접속 기록은 보관하지 않습니다. 오늘부터 선택할 수 있습니다.");
-      const last = dayStart(startAt + days * DAY) - DAY;
+      const last = dayStart(later + days * DAY) - DAY;
       if (loginTo > last) no("invalid", `선택한 「수령 기간」에서는 접속 기간을 ${dayText(last)}까지만 선택할 수 있습니다. 수령 기간을 늘리거나 접속 기간을 줄여 주세요.`);
-      if (loginTo + DAY <= startAt) no("invalid", "지급이 시작되기 전에 접속 기간이 끝납니다. 접속 기간을 늘려 주세요.");
+      if (loginTo + DAY <= later) no("invalid", "지급이 시작되기 전에 접속 기간이 끝납니다. 접속 기간을 늘려 주세요.");
     }
-    const made = Object.values(w.state.grants), used = Math.max(made.filter((g) => g.made === dayOf(t)).length, made.filter((g) => g.start === dayOf(startAt)).length);
+    const made = Object.values(w.state.grants), used = Math.max(made.filter((g) => g.made === dayOf(t)).length, made.filter((g) => g.start === dayOf(later)).length);
     limits.push({ label: "승인 없이 가능한 전체 지급", left: Math.max(0, 1 - used), max: 1, unit: "회" });
     if (used) reasons.push(`당일 ${num(used + 1)}번째 전체 지급`);
-    if (isNight(startAt) || isNight(t)) reasons.push("심야 시간대 (0시 ~ 8시)");
+    if (isNight(later) || isNight(t)) reasons.push("심야 시간대 (0시 ~ 8시)");
   } else {
     uids = [...new Set(Array.isArray(req.uids) ? req.uids : [])];
     if (!uids.length) no("invalid", "지급 대상을 선택해 주세요.");
     if (uids.length > USERS) no("invalid", `한 번에 ${USERS}명까지 선택할 수 있습니다.`);
-    names = (await Promise.all(uids.map((uid) => userOf(w, uid)))).map((u) => u.nick);
+    const players = await Promise.all(uids.map((uid) => userOf(w, uid))), keys = items.filter((i) => i.choice).map((i) => GIFTS[i.choice]);
+    names = players.map((u) => u.nick);
     recipients = uids.length;
+    if (dry && keys.length) had = await hadNotes(w, players, keys);
   }
   for (const i of items) {
-    const rule = all ? TO_ALL[i.id] : null, { name, unit } = rewardOf(i.id);
+    const rule = (all ? TO_ALL : TO_ONE)[i.id], { name, unit } = rewardOf(i.id);
     if (!rule) { reasons.push(`한도 미설정 보상: ${name}`); continue; }
     if (i.amount > rule.max) no("limit_amount", `${name}: 1인당 ${num(rule.max)}${unit}까지 지급할 수 있습니다.`);
     if (i.amount > rule.free) reasons.push(`1인당 ${name} ${num(rule.free)}${unit} 초과`);
+    if (rule.day) {
+      const used = sentToday(w.state, i.id, t), sum = used + i.amount * recipients;
+      if (sum > rule.day) reasons.push(`지정 유저 ${name} 하루 합계 ${num(rule.day)}${unit} 초과 (이번 지급 포함 ${num(sum)}${unit})`);
+      limits.push({ label: `승인 없이 가능한 ${name}`, left: Math.max(0, rule.day - used), max: rule.day, unit });
+    }
   }
-  const target = all ? "all" : "users";
+  const target = all ? "all" : "users", atOnce = !all && recipients === 1 && !reasons.length, startAt = atOnce ? Math.max(wanted, t) : later;
   return {
-    level: 3, needsApproval: reasons.length > 0, approvalReasons: [...new Set(reasons)], waitMinutes: WAIT / MIN, startAt, days, target, uids, names, recipients, items, limits, subject, body,
+    level: atOnce ? 2 : 3, needsApproval: reasons.length > 0, approvalReasons: [...new Set(reasons)], waitMinutes: atOnce ? 0 : WAIT / MIN, startAt, days, target, uids, names, recipients, items, limits, subject, body,
     audience, before, loginFrom, loginTo, audienceText: audienceText({ target, audience, before, loginFrom, loginTo }), totals: totalsOf(items, recipients),
     notes: [
       ...(audience === "login" ? ["접속 기간이 아직 끝나지 않아 인원과 총수량은 최대치로 표시합니다.", "지급이 시작된 뒤에 접속한 유저부터 받습니다."] : []),
       ...(items.some((i) => i.id === "member") ? [`멤버십은 며칠만 지급해도 랜덤 상자 무료 뽑기 ${MEMBER_DRAWS}회를 사용할 수 있습니다.`] : []),
+      ...had,
     ],
   };
 }
@@ -113,7 +132,7 @@ const rewardIn = {
   coin: (i) => ({ rewardKind: "coins", rewardId: `coins:${i.amount}`, rewardName: `${i.amount}코인`, rewardCoins: i.amount }),
   member: (i) => ({ rewardKind: "membership", rewardId: `membership:${i.amount}d`, rewardName: `멤버십 ${i.amount}일권`, rewardDays: i.amount }),
   rename: () => ({ rewardKind: "nickchange", rewardId: "nickchange:1", rewardName: "닉네임 변경권" }),
-  deco: (i) => GIFTS[i.choice],
+  deco: ({ choice }) => { const key = GIFTS[choice]; return { rewardKind: key.split(":")[0], rewardId: rewardIdOf(key), rewardName: ITEM_NAMES[key] }; },
 };
 const letterIds = (j, n) => Array.from({ length: n }, (_, i) => j.id + String.fromCharCode(97 + i));
 const eraseLetters = (w, ids, uids) => ids.forEach((id) => { w.del(`campaigns/${id}`); uids.forEach((uid) => w.del(`users/${uid}/letters/${id}`)); });
@@ -143,7 +162,7 @@ kind("grant", {
     });
   },
   clear(w, j) {
-    delete w.state.grants[j.id];
+    delete w.state.grants[j.id]; delete w.state.gifts[j.id];
     eraseLetters(w, letterIds(j, j.items.length), j.uids);
   },
   view(j, who, now) {
@@ -170,12 +189,14 @@ export const withReceived = (deps, jobs) => Promise.all(jobs.map(async (j) => {
 export async function createGrant(w, req, dry) {
   // Days that are over don't count towards anything any more.
   for (const [id, g] of Object.entries(w.state.grants)) if (Math.max(g.made, g.start) < dayOf(w.now)) delete w.state.grants[id];
-  const { names, ...p } = await judge(w, req);
+  for (const [id, g] of Object.entries(w.state.gifts)) if (g.made < dayOf(w.now)) delete w.state.gifts[id];
+  const { names, ...p } = await judge(w, req, dry);
   if (dry) return p;
-  const reason = reasonOf(req), { level, waitMinutes, limits, notes, totals, audienceText: _, ...kept } = p;
-  const j = await addJob(w, { kind: "grant", ...kept, names, reason });
+  const reason = reasonOf(req), { level, waitMinutes, limits, notes, totals, audienceText: _, ...kept } = p, draft = { kind: "grant", ...kept, names, reason };
+  w.log(`${p.needsApproval ? "승인 요청" : "지급 요청"}: ${titleOf(draft)}`, reason);   // before its start, which can be now
+  const j = await addJob(w, draft), counted = j.items.filter((i) => TO_ONE[i.id]?.day);
   if (j.target === "all") w.state.grants[j.id] = { made: dayOf(w.now), start: dayOf(j.startAt) };
-  w.log(`${p.needsApproval ? "승인 요청" : "지급 요청"}: ${titleOf(j)}`, reason);
+  else if (counted.length) w.state.gifts[j.id] = { made: dayOf(w.now), ...Object.fromEntries(counted.map((i) => [i.id, i.amount * j.recipients])) };
   return { job: jobView(j, w.who, w.now) };
 }
 export const grantBefore = async (deps, req) => {
@@ -236,8 +257,7 @@ const takeBack = (deps, cid, item, uid) => deps.store.tx(async (t) => {
     back = Math.max(0, Math.min(item.amount * DAY, ms(wallet.membershipUntil) - deps.now()));
     if (back) t.set(walletPath(uid), { ...wallet, membershipUntil: wallet.membershipUntil - back });
   } else if (item.id === "deco") back = 1;
-  // Still a receipt, so it can't be taken again, but one that gives nothing (syncMailRewards in index.html).
-  t.set(path, { ...receipt, back, ...(item.id === "deco" ? { reward: "notice:recalled" } : {}) });
+  t.set(path, { ...receipt, back, ...(item.id === "deco" ? { reward: RECALLED } : {}) });
   return back > 0;
 });
 const PAGE = 100, TOGETHER = 20;

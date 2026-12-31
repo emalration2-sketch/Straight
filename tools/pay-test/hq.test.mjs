@@ -36,6 +36,31 @@ export async function main() {
   is([await write(cat, set("config/events", {})), typeof await read(cat, "config/events")], [false, "object"], "events: everybody reads, nobody writes");
   await write(owner, del("config/events"));
 
+  // ---- a few coins for one player: there at once, and no more than the day's coins however fast it is pressed ----
+  const few = (amount) => ({ target: "users", uids: [eve.uid], items: [{ id: "coin", amount }], days: 7, subject: "선물", body: "", ...WHY });
+  await write(owner, set(user(eve), { progress: { straightNickname: "본부이브" } }), set(`wallets/${eve.uid}`, { coins: 0, items: [], membershipUntil: 0, attendDay: 0, streak: 0 }));
+  const quick = (await act(boss, "grant.create", few(500))).job, quickId = `${quick.id}a`;
+  is([quick.state, await write(eve, set(`campaigns/${quickId}/entries/${eve.uid}`, { at: NOW }))], ["started", true], "one player: at once");
+  is(await write(eve, set(`users/${eve.uid}/mail/${quickId}`, { reward: "coins:500", at: NOW }), set(`wallets/${eve.uid}`, { ...(await wallet(eve)), coins: 500, lastBuy: `mail:${quickId}` }), patch(`campaigns/${quickId}/entries/${eve.uid}`, { got: NOW })), true, "and taken");
+  for (let i = 0; i < 4; i++) await act(boss, "grant.create", few(500));
+  const three = (await Promise.all([1, 2, 3].map(() => act(boss, "grant.create", few(500))))).map((x) => x.job), asked = three.filter((j) => j.state === "approval"), used = async () => (await act(boss, "whoami")).rewards[0].one.usedToday;
+  is([three.length - asked.length, await used()], [1, 4000], "three at the same time, 500 coins left: one goes out");
+  for (const j of asked) await act(ok, "job.reject", { id: j.id, ...WHY });
+  is(await used(), 3000, "refused ones don't count");
+
+  // ---- items of the collection: by letter, on the player's page, and back ----
+  const deco = (await act(boss, "grant.create", { ...few(1), items: ["표현 「꽥꽥」", "캐릭터 「이거타」"].map((choice) => ({ id: "deco", amount: 1, choice })) })).job;
+  await act(ok, "job.approve", { id: deco.id });
+  await write(owner, patch(`hqJobs/${deco.id}`, { startAt: now - MIN }), ...["a", "b"].map((x) => patch(`campaigns/${deco.id}${x}`, { start: at(MIN) })));   // half an hour later
+  for (const [x, reward] of [["a", "cheer:duck"], ["b", "avatar:이거타"]]) {
+    const id = deco.id + x, open = () => write(eve, set(`campaigns/${id}/entries/${eve.uid}`, { at: NOW })), claim = (what) => write(eve, set(`users/${eve.uid}/mail/${id}`, { reward: what, at: NOW }), patch(`campaigns/${id}/entries/${eve.uid}`, { got: NOW }));
+    is([deco.state, await open(), await claim("theme:nacre"), await claim(reward)], ["approval", true, false, true], `a letter with ${reward}, and nothing else`);
+  }
+  const has = async () => (await act(boss, "user.get", { uid: eve.uid })).items.map((i) => i.id);
+  is([await has(), (await act(boss, "grant.create", { ...few(1), items: [{ id: "deco", amount: 1, choice: "캐릭터 「이거타」" }], dryRun: true })).notes], [["avatar:tiger", "cheer:duck"], ["'본부이브' 유저는 이미 보유한 아이템입니다."]], "the mailbox counts");
+  await act(boss, "item.recall", { uid: eve.uid, itemId: "avatar:tiger", ...WHY });
+  is([await has(), (await read(eve, `users/${eve.uid}/mail/${deco.id}b`)).reward], [["cheer:duck"], "notice:recalled"], "and back");
+
   // ---- a grant to certain players, from the request to the player's wallet and back ----
   const gift = { target: "users", uids: [cat.uid, dan.uid], items: [{ id: "coin", amount: 40 }, { id: "member", amount: 3 }], days: 7, subject: "선물", body: "고마워요", ...WHY };
   const { job } = await act(boss, "grant.create", gift);

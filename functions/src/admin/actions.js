@@ -5,7 +5,7 @@ import { approveJob, askMore, cancelJob, countWatched, rejectJob, stopOff, stopO
 import { errorRows, listSuspects } from "./desk.js";
 import { no } from "./refuse.js";
 import { DAY, MIN } from "./say.js";
-import { aboutPlayer, blockReports, clearReport, liftBan, nickname, recallItem, recallWallet, sendWarning, setBanOf } from "./sanctions.js";
+import { aboutPlayer, blockReports, clearReport, liftBan, nickname, recallItem, receiptsOf, recallWallet, sendWarning, setBanOf } from "./sanctions.js";
 import { ackError, ackSuspect, addNotice, setMaintenance, setSwitch, setVersion, toggleNotice } from "./system.js";
 import { countRate, isOver, WATCHED, work } from "./work.js";
 
@@ -24,7 +24,7 @@ export const ACTIONS = {
   "report.block": act(2, "sanction", blockReports, { ...DRY, ...ABOUT }),
   "suspect.ack": act(1, "sanction", ackSuspect, { before: listSuspects }),
   "wallet.recall": act(2, "grant", recallWallet, DRY),
-  "item.recall": act(2, "grant", recallItem, DRY),
+  "item.recall": act(2, "grant", recallItem, { ...DRY, before: receiptsOf }),
   "grant.create": act(2, "grant", createGrant, DRY),
   "grant.end": act(1, "grant", endGrant, { before: grantBefore }),
   "grant.recall": act(3, "grant", recallGrant, GOT),

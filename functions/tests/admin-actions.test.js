@@ -129,7 +129,54 @@ test("called off before it starts, stopped after; who took it is counted", async
   assert.equal(r.docs("campaigns")[0].claimUntil, new Date(r.now()).toISOString());
   assert.deepEqual((await r.boss("job.list")).jobs.map((j) => [j.endedEarly ?? null, j.canEnd]), [[true, false], [false, false]]);
 });
-test("for certain players: always the approver, letters only they see", async () => {
+test("coins for certain players: 500 each and 3,000 a day without the approver", async () => {
+  const r = site(), uids = ["u1", "u2", "u3", "u4"], left = async () => { const { one } = (await r.boss("whoami")).rewards[0]; return one.day - one.usedToday; };
+  uids.forEach((uid) => player(r, uid, uid.toUpperCase()));
+  const to = (n, amount, more) => toAll(coins(amount), { target: "users", uids: uids.slice(0, n), ...more }), give = async (...a) => (await r.boss("grant.create", to(...a))).job, plan = (...a) => r.boss("grant.create", { ...to(...a), dryRun: true });
+  assert.deepEqual((await r.boss("whoami")).rewards.map((x) => x.one), [{ free: 500, max: 10000, day: 3000, usedToday: 0 }, null, null, null]);
+
+  // One player: at once. Two or more: half an hour later.
+  const one = await plan(1, 500), two = await plan(2, 500), more = await plan(1, 501);
+  assert.deepEqual([one, two, more].map((p) => [p.level, p.needsApproval, p.waitMinutes, p.startAt - T0]), [[2, false, 0, 0], [3, false, 30, 30 * MIN], [3, true, 30, 30 * MIN]]);
+  assert.deepEqual([one.limits, more.approvalReasons], [[{ label: "승인 없이 가능한 코인", left: 3000, max: 3000, unit: "개" }], ["1인당 코인 500개 초과"]]);
+  assert.equal(await left(), 3000, "a dry run counts nothing");
+  const first = await give(1, 500), [c] = r.docs("campaigns");
+  assert.deepEqual([first.state, c.start, !!r.peek(`users/u1/letters/${c.id}`), first.canCancel, first.canEnd, await left()], ["started", new Date(T0).toISOString(), true, false, true, 2500]);
+  assert.deepEqual(r.lines(), ["관리자/grant: 지급 요청: 'U1'에게 코인 500개 지급", "서버/grant: 시작: 'U1'에게 코인 500개 지급"]);
+  assert.deepEqual([(await give(1, 100, { startAt: T0 + 5 * MIN })).state, (await give(4, 500)).state, await left()], ["waiting", "waiting", 400]);
+
+  // 400 are left for today. What needs the approver counts too, until it is called off, refused or too late.
+  const over = await plan(1, 401);
+  assert.deepEqual([over.approvalReasons, over.limits[0].left, over.startAt - T0, (await plan(1, 400)).needsApproval], [["지정 유저 코인 하루 합계 3,000개 초과 (이번 지급 포함 3,001개)"], 400, 30 * MIN, false]);
+  const big = await give(1, 600), left0 = await left(), late = await give(1, 700);
+  assert.deepEqual([big.approvalReasons, left0], [["1인당 코인 500개 초과", "지정 유저 코인 하루 합계 3,000개 초과 (이번 지급 포함 3,200개)"], -200]);
+  assert.deepEqual([(await plan(1, 1)).needsApproval, (await plan(1, 1)).limits[0].left], [true, 0]);
+  await r.ok("job.reject", { id: big.id, ...WHY }); await r.boss("job.cancel", { id: late.id });
+  assert.equal(await left(), 400);
+  assert.equal(await r.no("boss", "grant.create", to(1, 10001)), "limit_amount");
+  assert.equal((await r.ok("job.approve", { id: (await give(1, 10000)).id })).job.state, "waiting", "the most there is, with the approver");
+
+  // Everybody's grants are counted apart, and tomorrow is a new day.
+  assert.deepEqual([(await r.boss("grant.create", toAll(coins(50)))).job.state, (await r.boss("whoami")).limits.grantAll.usedToday, await left()], ["waiting", 1, -9600]);
+  r.tick(12 * HOUR);
+  assert.deepEqual([await left(), (await give(1, 1)).state, Object.keys(r.peek("hq/state").gifts).length], [3000, "started", 1]);
+  const old = await give(1, 900);
+  r.tick(6 * HOUR); assert.equal(await left(), 2099);
+  r.tick(5 * HOUR); await r.boss("job.cancel", { id: old.id }); assert.equal(await left(), 2999);
+  await give(1, 900); await r.ok("stop.on"); assert.equal((await r.boss("whoami")).rewards[0].one.usedToday, 1, "비상 정지 calls off what waits");
+});
+test("pressed at the same time, the day's coins are not passed", async () => {
+  const r = site();
+  player(r, "u1", "U1"); player(r, "u2", "U2");
+  const give = (uid, amount, reqId) => r.boss("grant.create", toAll(coins(amount), { target: "users", uids: [uid], reqId }));
+  for (let i = 0; i < 5; i++) await give("u1", 500);
+  const both = await Promise.all([give("u1", 500, "press-0001"), give("u2", 500, "press-0002"), give("u1", 1, "press-0003")]);
+  assert.deepEqual(both.map((x) => x.job.state), ["started", "approval", "approval"]);
+  const again = await Promise.all([give("u1", 500, "press-0001"), give("u2", 500, "press-0002")]);
+  assert.deepEqual([again.map((x) => x.job.id), r.docs("campaigns").length], [both.slice(0, 2).map((x) => x.job.id), 6], "the same press twice");
+  assert.equal((await r.boss("whoami")).rewards[0].one.usedToday, 3501);
+});
+test("other things for certain players: always the approver, letters only they see", async () => {
   const r = site();
   player(r, "u1", "U1"); player(r, "u2", "U2");
   const { job } = await r.boss("grant.create", toAll([{ id: "deco", amount: 1, choice: "캐릭터 「밥」" }, { id: "rename", amount: 1 }], { target: "users", uids: ["u1", "u2", "u1"], startAt: T0 + DAY }));
@@ -142,6 +189,28 @@ test("for certain players: always the approver, letters only they see", async ()
   assert.equal(await r.no("boss", "grant.create", toAll([{ id: "rename", amount: 2 }], { target: "users", uids: ["u1"] })), "limit_amount");
   await r.boss("job.cancel", { id: job.id });
   assert.deepEqual([r.docs("campaigns"), r.peek(`users/u1/letters/${letters[0].id}`)], [[], null]);
+});
+test("every item can be given; who has it already is said; taken back from the wallet and the mailbox alike", async () => {
+  const r = site(), item = (choice) => ({ id: "deco", amount: 1, choice }), to = (uids, ...choices) => toAll(choices.map(item), { target: "users", uids });
+  player(r, "u1", "하나", { items: ["avatar:tiger"] }); player(r, "u2", "둘", {}); player(r, "u3", "셋"); r.put("entitlements/u3", { items: ["theme:nacre"] });
+  r.put("users/u2/mail/old1", { reward: "avatar:이거타", at: new Date(T0 - DAY) }); r.put("users/u2/mail/old2", { reward: "coins:5", at: new Date(T0 - DAY) }); r.put("users/u2/mail/old3", { reward: "notice:recalled", at: new Date(T0 - DAY) });
+  const notes = async (...a) => (await r.boss("grant.create", { ...to(...a), dryRun: true })).notes;
+  assert.deepEqual(await notes(["u1", "u2", "u3"], "캐릭터 「이거타」"), ["'하나' 유저는 이미 보유한 아이템입니다.", "'둘' 유저는 이미 보유한 아이템입니다."]);
+  assert.deepEqual(await notes(["u1", "u3"], "캐릭터 「이거타」", "테마 「자개」", "칭호 「초보」"), ["'하나' 유저는 이미 보유한 아이템입니다: 캐릭터 「이거타」", "'셋' 유저는 이미 보유한 아이템입니다: 테마 「자개」", "업적으로 얻는 아이템은 유저가 이미 보유했는지 확인할 수 없습니다."]);
+  assert.deepEqual([await notes(["u2"], "패턴 「네온」"), await r.no("boss", "grant.create", to(["u2"], "패턴 「스트라이프」"))], [[], "invalid"], "what everybody has can't be given");
+
+  const { job } = await r.boss("grant.create", to(["u1"], "캐릭터 「이거타」", "패턴 「네온」", "표현 「꽥꽥」", "테마 「갤럭시」"));
+  assert.equal(job.state, "approval", "always the approver");
+  await r.ok("job.approve", { id: job.id }); r.tick(HOUR); await r.boss("todo");
+  const letters = r.docs("campaigns");
+  assert.deepEqual(letters.map((c) => [c.rewardKind, c.rewardId, c.rewardName]), [["avatar", "avatar:이거타", "이거타"], ["pattern", "pattern:neon", "네온"], ["cheer", "cheer:duck", "꽥꽥"], ["theme", "theme:galaxy", "갤럭시"]]);
+  letters.forEach((c) => r.put(`users/u1/mail/${c.id}`, { reward: c.rewardId, at: new Date(r.now()) }));
+  const items = async () => (await r.boss("user.get", { uid: "u1" })).items;
+  assert.deepEqual(await items(), [{ id: "avatar:tiger", name: "캐릭터 「이거타」" }, { id: "cheer:duck", name: "표현 「꽥꽥」" }, { id: "pattern:neon", name: "패턴 「네온」" }, { id: "theme:galaxy", name: "테마 「갤럭시」" }]);
+  await r.boss("item.recall", { uid: "u1", itemId: "avatar:tiger", ...WHY });
+  await r.boss("item.recall", { uid: "u1", itemId: "pattern:neon", ...WHY });
+  assert.deepEqual([(await items()).map((i) => i.id), r.peek("wallets/u1").items, r.peek(`users/u1/mail/${letters[0].id}`).reward, r.lines().at(-1)], [["cheer:duck", "theme:galaxy"], [], "notice:recalled", "관리자/grant: 꾸미기 아이템 회수: '하나' 패턴 「네온」"]);
+  assert.deepEqual([await r.no("boss", "item.recall", { uid: "u1", itemId: "pattern:neon", ...WHY }), await r.no("boss", "item.recall", { uid: "u2", itemId: "coins:5", ...WHY }), await r.no("boss", "item.recall", { uid: "u1/x", itemId: "a", ...WHY })], ["not_found", "not_found", "not_found"]);
 });
 test("the days somebody has to be there, and accounts from before a time", async () => {
   const r = site();

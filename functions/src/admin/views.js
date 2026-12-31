@@ -5,7 +5,7 @@ import { HOMES, PARTS, readApp } from "../switches.js";
 import { ACTIONS } from "./actions.js";
 import { listErrors, listReports, listSuspects, openReports } from "./desk.js";
 import { EVENT_KINDS, EVENT_LIMITS } from "./events.js";
-import { AUDIENCES, lastSeason, prizeLines, REWARDS, TO_ALL, USERS, withReceived } from "./grants.js";
+import { AUDIENCES, lastSeason, prizeLines, REWARDS, sentToday, TO_ALL, TO_ONE, USERS, withReceived } from "./grants.js";
 import { jobView, PENDING, recentJobs, WAIT, waitingItems } from "./jobs.js";
 import { readLog } from "./log.js";
 import { findPlayers, HERE, listPlayers, openPlayer } from "./players.js";
@@ -28,7 +28,7 @@ async function whoami(deps, who, req, state) {
     tabs: TABS.filter(([id]) => admin || APPROVER_TABS.includes(id)).map(([id, name]) => ({ id, name })),
     userSections: admin ? ["record", "wallet", "items", "mail", "sanction", "reporter", "nickname"] : [], features: admin ? ["season", "event"] : [],
     violations: admin ? rules.violations : [], banMeans: rules.banMeans, proof: admin ? rules.proof : [], audiences: admin ? AUDIENCES : [],
-    rewards: admin ? REWARDS.map((r) => ({ choices: null, grades: null, ...r, all: TO_ALL[r.id] ?? null, one: null })) : [],
+    rewards: admin ? REWARDS.map((r) => ({ choices: null, grades: null, ...r, all: TO_ALL[r.id] ?? null, one: TO_ONE[r.id] ? { ...TO_ONE[r.id], usedToday: sentToday(state, r.id, deps.now()) } : null })) : [],
     text: { subject: 30, body: 200, notice: 120, noticeEn: false },
     limits: {
       loginDays: 1, waitMinutes: WAIT / MIN, nightFrom: 0, nightTo: 8, pendingHours: PENDING / HOUR, usersPerGrant: USERS,

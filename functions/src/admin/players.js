@@ -6,7 +6,7 @@ import { rankIndex, seasonOf } from "../progress.js";
 import { ID } from "../store.js";
 import { jobView, openJobs } from "./jobs.js";
 import { logLook } from "./log.js";
-import { itemName } from "./names.js";
+import { itemName, mailedItems } from "./names.js";
 import { no } from "./refuse.js";
 import { allRules, banOf, sanctionsOf, stepsOf } from "./rules.js";
 import { banJobOf, blockPath } from "./sanctions.js";
@@ -78,9 +78,9 @@ export async function openPlayer(deps, who, uid, state) {
   const nickname = nickOf(user) ?? NO_NICK;
   await logLook(deps, who, uid, nickname);
 
-  const [docs, logins, mail, sanctionRows, about, sent, { violations }, jobs] = await Promise.all([
+  const [docs, logins, mail, mailed, sanctionRows, about, sent, { violations }, jobs] = await Promise.all([
     store.many([`presence/${uid}`, `bans/${uid}`, walletPath(uid), `entitlements/${uid}`, statsPath(uid), levelPath(uid), seasonPath(season, uid), nickRecordPath(uid), `suspicious/${uid}`, nickPath(nickKey(nickname)), blockPath(uid)]),
-    deps.loginsOf([uid]), mailOf(deps, uid, now),
+    deps.loginsOf([uid]), mailOf(deps, uid, now), mailedItems(deps, uid),
     store.rows("sanctions", { where: [["uid", "==", uid]], limit: 200 }), store.rows("reports", { where: [["target", "==", uid]], limit: 200 }), store.rows("reports", { where: [["from", "==", uid]], limit: 500 }),
     allRules(deps), openJobs({ get: store.read, state }),
   ]);
@@ -108,7 +108,7 @@ export async function openPlayer(deps, who, uid, state) {
       { id: "member", name: "멤버십", unit: "일", amount: Math.max(0, Math.ceil((Math.max(ms(wallet?.membershipUntil), ms(ent?.membershipUntil)) - now) / DAY)) },
       { id: "rename", name: "무료 닉네임 변경", unit: "회", amount: nickRecord?.free ? 1 : 0 },
     ],
-    items: [...new Set([...(wallet?.items ?? []), ...(ent?.items ?? [])])].map((key) => ({ id: key, name: itemName(key) })),
+    items: [...new Set([...(wallet?.items ?? []), ...(ent?.items ?? []), ...mailed])].map((key) => ({ id: key, name: itemName(key) })),
     steps: stepsOf(sanctions, nickRecord, now, violations), reporter: { cleared: sent.filter((r) => r.data.result === "무혐의").length, blockedUntil: ms(block?.until) > now ? ms(block.until) : null },
     mail, posts: [], ranks: [], saves: [], restoredTo: null, ban: banOf(ban, now), sanctions, pending: pending ? jobView(pending, who, now) : null,
   };

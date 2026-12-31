@@ -4,8 +4,8 @@ import { ms, nickRecordPath, userPath, walletPath } from "../docs.js";
 import { nickOf } from "../looks.js";
 import { nickKey, sanctionNick } from "../nick.js";
 import { addJob, callOff, jobView, kind, openJobs, titleOf } from "./jobs.js";
-import { sendLetter } from "./letters.js";
-import { itemName } from "./names.js";
+import { RECALLED, sendLetter } from "./letters.js";
+import { itemName, KIND_NAMES, rewardIdOf } from "./names.js";
 import { no } from "./refuse.js";
 import { allRules, banOf, catOfReason, toolCat } from "./rules.js";
 import { DAY, num, quote, reasonOf } from "./say.js";
@@ -187,14 +187,21 @@ export async function recallWallet(w, req, dry) {
   w.log(`회수: ${quote(u.nick)} ${coins.name} ${num(amount)}${coins.unit}${bought ? ` (구매한 코인 ${num(bought)}개 포함)` : ""}`, reason, { to: u.uid });
   return {};
 }
-export async function recallItem(w, req, dry) {
+/** Before the transaction: the receipts of the letters it came with. */
+export async function receiptsOf(deps, { uid, itemId }) {
+  if (typeof uid !== "string" || !/^[A-Za-z0-9]{1,128}$/.test(uid) || typeof itemId !== "string" || !Object.hasOwn(KIND_NAMES, itemId.split(":")[0])) return [];   // items only, no coins
+  return (await deps.store.rows(`users/${uid}/mail`, { where: [["reward", "==", rewardIdOf(itemId)]], limit: 100 })).map((r) => `users/${uid}/mail/${r.id}`);
+}
+/** Taken from everywhere it can be: bought and mailed, it would still be there. */
+export async function recallItem(w, req, dry, receipts) {
   const u = await userOf(w, req.uid);
   if (dry) return { level: 2, limits: [], notes: ["유저가 사용 중이면 기본 항목으로 변경됩니다."] };
   const paths = [walletPath(u.uid), entPath(u.uid)], docs = await Promise.all(paths.map((p) => w.get(p)));
-  const has = (d) => Array.isArray(d?.items) && d.items.includes(req.itemId);
-  if (!docs.some(has)) no("not_found", "꾸미기 아이템을 찾을 수 없습니다. 화면을 새로고침해 주세요.");
+  const has = (d) => Array.isArray(d?.items) && d.items.includes(req.itemId), mail = await Promise.all(receipts.map((p) => w.get(p)));
+  if (!docs.some(has) && !mail.some(Boolean)) no("not_found", "꾸미기 아이템을 찾을 수 없습니다. 화면을 새로고침해 주세요.");
   const reason = reasonOf(req);
   docs.forEach((d, i) => { if (has(d)) w.set(paths[i], { ...d, items: d.items.filter((x) => x !== req.itemId) }); });
+  mail.forEach((d, i) => { if (d) w.set(receipts[i], { ...d, back: 1, reward: RECALLED }); });
   w.log(`꾸미기 아이템 회수: ${quote(u.nick)} ${itemName(req.itemId)}`, reason, { to: u.uid });
   return {};
 }

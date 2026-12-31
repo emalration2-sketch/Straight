@@ -2,13 +2,14 @@
 // kept for a repeated request are all saved, or none of them.
 //   hq/state   { stopped: null | { at, by, reason }, open: [job ids that still wait or go on], season: { id, job },
 //                grants: { job: { made, start } } days on which 전체 지급 were made and start,
+//                gifts: { job: { made, coin } } the day a 지정 지급 was made and its coins for all its players,
 //                used: { action: { day: n } }, raise: { action: { day, n } }, rate: { uid: [times] } }
 //   hqOnce/{uid.action.request}  { data } the answer, for a day (TTL)
 import { DAY, dayOf, MIN, num } from "./say.js";
 
 export const STATE = "hq/state";
 export const SERVER = { uid: "server", name: "서버" };
-export const readState = (d) => ({ stopped: null, open: [], season: null, grants: {}, used: {}, raise: {}, rate: {}, ...d });
+export const readState = (d) => ({ stopped: null, open: [], season: null, grants: {}, gifts: {}, used: {}, raise: {}, rate: {}, ...d });
 
 /** Reads see what was written before them; everything is really written at the end. */
 function pen(t) {
