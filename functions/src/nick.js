@@ -47,7 +47,7 @@ export async function nickChangeCall(deps, call) {
     if (wanted && wanted.uid !== uid) throw fail("taken");
     let paid = "coins";
     if (letter) {
-      if (letter.event?.rewardKind !== "nickchange" || !letter.entry || letter.used || now > ms(letter.event.claimUntil ?? letter.event.keepUntil)) throw fail("input");
+      if (letter.event?.rewardKind !== "nickchange" || !letter.entry || letter.used || now < ms(letter.event.start) || now > ms(letter.event.claimUntil ?? letter.event.keepUntil)) throw fail("input");
       t.set(letter.receipt, { reward: letter.event.rewardId, at: new Date(now) });
       t.set(`campaigns/${ticket}/entries/${uid}`, { ...letter.entry, got: new Date(now) });
       paid = "ticket";

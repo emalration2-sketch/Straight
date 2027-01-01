@@ -41,6 +41,7 @@ export function memoryStore() {
           get: async (p) => { if (writes.size) throw new Error("read after write"); return dated(peek(p)); },
           set: (p, d) => { writes.set(p, JSON.stringify(d)); },
           del: (p) => { writes.set(p, null); },
+          add: (p, d) => { writes.set(p, JSON.stringify({ ...peek(p), ...d })); },
         });
         for (const [p, t] of writes) { if (t === null) docs.delete(p); else docs.set(p, t); }
         return out;

@@ -13,7 +13,7 @@ export const readState = (d) => ({ stopped: null, open: [], season: null, grants
 
 /** Reads see what was written before them; everything is really written at the end. */
 function pen(t) {
-  const kept = new Map(), changed = new Set();
+  const kept = new Map(), changed = new Set(), added = [];
   const put = (path, data) => { kept.set(path, data); changed.add(path); };
   return {
     get: async (path) => {
@@ -21,7 +21,12 @@ function pen(t) {
       return kept.get(path);
     },
     set: put, del: (path) => put(path, null),
-    save: () => changed.forEach((path) => (kept.get(path) === null ? t.del(path) : t.set(path, kept.get(path)))),
+    /** Only these fields, of a document that nobody reads here. */
+    add: (path, data) => { added.push([path, data]); },
+    save: () => {
+      changed.forEach((path) => (kept.get(path) === null ? t.del(path) : t.set(path, kept.get(path))));
+      added.forEach(([path, data]) => t.add(path, data));
+    },
   };
 }
 /** who = { uid, name, kind: of its lines in hqLog } · run(w) -> the answer · dry: nothing is saved */

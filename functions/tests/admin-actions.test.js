@@ -51,7 +51,7 @@ test("odd words and values are refused with a sentence", async () => {
   const bad = {
     "grant.create": [{}, toAll([]), toAll([{ id: "gold", amount: 1 }]), toAll(coins(0)), toAll(coins(1.5)), toAll(coins("5")), toAll(coins(5), { days: 2 }), toAll(coins(5), { subject: " " }), toAll(coins(5), { subject: "가".repeat(31) }),
       toAll(coins(5), { body: "https://bad.example.com" }), toAll(coins(5), { target: "some" }), toAll(coins(5), { startAt: T0 - 1 }), toAll(coins(5), { startAt: "x" }), toAll(coins(5), { audience: "newToo" }), toAll([{ id: "deco", amount: 1, choice: "x" }]),
-      toAll(coins(5), { target: "users", uids: [] }), toAll(coins(5), { target: "users", uids: Array.from({ length: 21 }, (_, i) => `x${i}`) }), toAll(coins(5), { audience: "before", before: T0 + 1 }), toAll(coins(5), { audience: "login", loginFrom: T0 - DAY, loginTo: T0 }), toAll(coins(5), { audience: "login", loginFrom: T0, loginTo: T0 + 30 * DAY })],
+      toAll(coins(5), { target: "users", uids: [] }), toAll(coins(5), { target: "users", uids: Array.from({ length: 21 }, (_, i) => `x${i}`) }), toAll(coins(5), { audience: "before", before: T0 + 1 }), toAll(coins(5), { audience: "login", loginFrom: T0 - 79 * DAY, loginTo: T0 }), toAll(coins(5), { audience: "login", loginFrom: T0 - 9 * DAY, loginTo: T0 - DAY }), toAll(coins(5), { audience: "login", loginFrom: T0, loginTo: T0 + 30 * DAY })],
     "notice.add": [{ text: "", hours: 6 }, { text: "안내", hours: 5 }, { text: "가".repeat(121), hours: 6 }, { text: "bit.ly 로 오세요", hours: 6 }],
     "event.add": [{}, { kind: "mission" }, { kind: "x", endAt: T0 + DAY }, { kind: "mission", endAt: T0 + HOUR }, { kind: "mission", endAt: T0 + 40 * DAY }, { kind: "stamp", endAt: T0 + 3 * DAY }, { kind: "stamp", endAt: T0 + 20 * DAY, weekend: true }, { kind: "mission", startAt: T0 + 2 * DAY, endAt: T0 + 3 * DAY, weekend: true, ...WHY }],
     "wallet.recall": [{ uid: "u1", id: "coin", amount: 0, ...WHY }, { uid: "u1", id: "gem", amount: 1, ...WHY }], "ban.set": [{ uid: "u1", days: 3, ...WHY }], "warn.send": [{ uid: "u1" }, { uid: "u1", category: "nick" }, { uid: "u1", category: "x" }],
@@ -227,6 +227,62 @@ test("the days somebody has to be there, and accounts from before a time", async
   assert.equal(await r.no("ok", "job.approve", { id: late.id }), "conflict", "those days are over");
   await r.ok("job.reject", { id: late.id, ...WHY });
   assert.deepEqual((await r.boss("job.list")).jobs.filter((j) => j.id === late.id).map((j) => [j.state, j.endNote]), [["rejected", "까닭"]]);
+});
+test("everybody who was there since a day that is over: listed at once, a page at a time", async () => {
+  const r = site(), since = T0 - 20 * DAY, n = 450, uid = (i) => `p${String(i).padStart(3, "0")}`, was = (id, at) => r.put(`presence/${id}`, { online: false, at: new Date(at) });
+  const day0 = Date.parse("2026-12-26T00:00:00+09:00"), entries = (id) => [...r.store.docs.keys()].filter((p) => p.startsWith(`campaigns/${id}/entries/`)).length;
+  for (let i = 0; i < n; i++) was(uid(i), day0 - 20 * DAY + i * 1000);
+  was("early", day0 - 20 * DAY - 1); r.put("users/never", {});
+  const ask = { ...toAll(coins(5).concat({ id: "coin", amount: 5 }, { id: "rename", amount: 1 })), audience: "login", loginFrom: since, loginTo: T0 }, limits = (await r.boss("whoami")).limits;
+  assert.deepEqual([limits.loginDays, limits.loginEndDays], [79, 1], "since the day the last visits are known");
+  const plan = await r.boss("grant.create", { ...ask, dryRun: true });
+  assert.deepEqual([plan.recipients, plan.audienceText, plan.notes], [n, "12월 6일 ~ 12월 26일에 접속한 유저", ["인원과 총수량은 시작일부터 지금까지 접속한 유저 기준입니다. 종료일까지 늘어날 수 있습니다.", "12월 26일 안에 승인되지 않으면 지급할 수 없습니다."]]);
+  const { job } = await r.boss("grant.create", ask);
+  assert.deepEqual([job.state, r.docs("campaigns")], ["approval", []]);
+  r.tick(HOUR); was("early", r.now() - MIN);   // back while it waited for the approver
+  await r.ok("job.approve", { id: job.id });
+  const [a, b] = r.docs("campaigns");
+  assert.deepEqual([a.enterFrom, a.start, a.end, a.claimUntil, "joinedBefore" in a], [new Date(T0 + HOUR), new Date(T0 + HOUR), new Date(day0 + DAY), new Date(T0 + HOUR + 7 * DAY), false].map((v) => v.toISOString?.() ?? v));
+  assert.deepEqual([entries(a.id), entries(b.id), r.peek(`campaigns/${a.id}/entries/${uid(7)}`).at, r.peek(`campaigns/${a.id}/entries/never`)], [n + 1, n + 1, new Date(T0 + HOUR).toISOString(), null]);
+  const kept = () => r.peek(`hqJobs/${job.id}`);
+  assert.deepEqual([kept().state, kept().busy, r.peek("hq/state").open], ["started", false, []]);
+
+  // a page that is done again takes nothing away from who has the reward already
+  const got = new Date(r.now()).toISOString();
+  r.put(`campaigns/${a.id}/entries/${uid(0)}`, { at: got, got });
+  r.put(`hqJobs/${job.id}`, { ...kept(), busy: true, list: { n: 0, after: null } }); r.put("hq/state", { ...r.peek("hq/state"), open: [job.id] });
+  for (let i = 0; i < 4; i++) await r.boss("todo");
+  assert.deepEqual([r.peek(`campaigns/${a.id}/entries/${uid(0)}`).got, kept().busy, kept().list.n, r.peek("hq/state").open], [got, false, n + 1, []]);
+  const shown = (await r.boss("job.list")).jobs[0];
+  assert.deepEqual([shown.received, shown.canEnd, shown.canRecall], [1, true, true]);
+  // ended or taken back while the list isn't done: it stays as it is
+  r.put(`hqJobs/${job.id}`, { ...kept(), busy: true, list: { n: 0, after: null } }); r.put("hq/state", { ...r.peek("hq/state"), open: [job.id] });
+  await r.boss("grant.end", { id: job.id });
+  assert.deepEqual([kept().busy, r.peek("hq/state").open, r.peek(`campaigns/${a.id}`).claimUntil], [false, [], new Date(r.now()).toISOString()]);
+});
+test("a list that is called off leaves nothing behind", async () => {
+  const r = site(), n = 900, entries = () => [...r.store.docs.keys()].filter((p) => p.includes("/entries/")).length;
+  for (let i = 0; i < n; i++) r.put(`presence/p${i}`, { at: new Date(T0 - DAY + i) });
+  const make = async () => (await r.boss("grant.create", { ...toAll(coins(5)), audience: "login", loginFrom: T0 - DAY, loginTo: T0 + DAY })).job;
+  const one = await make(), [c] = r.docs("campaigns");
+  assert.deepEqual([one.state, c.enterFrom, c.start, entries()], ["waiting", new Date(T0).toISOString(), new Date(T0 + 30 * MIN).toISOString(), n], "written now, open in half an hour");
+  await r.boss("job.cancel", { id: one.id });
+  assert.deepEqual([r.docs("campaigns"), r.peek("hq/state").open], [[], [one.id]]);
+  for (let i = 0; i < 3; i++) await r.boss("todo");
+  assert.deepEqual([entries(), r.peek("hq/state").open, r.peek(`hqJobs/${one.id}`).state, r.docs("hqJobs").length], [0, [], "canceled", 1]);
+  const two = await make();
+  await r.ok("stop.on");
+  assert.deepEqual([r.docs("campaigns"), r.peek(`hqJobs/${two.id}`).state, entries()], [[], "stopped", n]);
+  await r.boss("todo"); assert.equal(entries(), n, "nothing goes on during 비상 정지");
+  await r.ok("stop.off", WHY); for (let i = 0; i < 3; i++) await r.boss("todo");
+  assert.deepEqual([entries(), r.peek("hq/state").open], [0, []]);
+});
+test("the last of those days is over before it opens: who was there gets it all the same", async () => {
+  const r = site(), day0 = Date.parse("2026-12-26T00:00:00+09:00");
+  r.put("presence/u1", { at: new Date(T0 - MIN) }); r.put("presence/u2", { at: new Date(T0 - 3 * DAY) });
+  await r.boss("grant.create", { ...toAll(coins(5)), audience: "login", loginFrom: T0, loginTo: T0, startAt: T0 + 22 * HOUR });
+  const [c] = r.docs("campaigns");
+  assert.deepEqual([c.enterFrom, c.end, c.start, !!r.peek(`campaigns/${c.id}/entries/u1`), !!r.peek(`campaigns/${c.id}/entries/u2`)], [new Date(T0).toISOString(), new Date(day0 + DAY).toISOString(), new Date(T0 + 22 * HOUR).toISOString(), true, false]);
 });
 test("nobody agrees within a day: it's gone", async () => {
   const r = site(), { job } = await r.boss("grant.create", toAll(coins(150)));

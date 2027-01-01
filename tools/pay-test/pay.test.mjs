@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { makeJws, unpackChain } from "./appleCert.mjs";
-import { call, del, FN, is, list, owner, PORTS, query, read, set, signIn, write, NAME, fields } from "./client.mjs";
+import { call, del, FN, is, list, NOW, owner, PORTS, query, read, set, signIn, write, NAME, fields } from "./client.mjs";
 
 const certs = unpackChain(JSON.parse(readFileSync(process.env.PAY_CHAIN, "utf8")));
 const DAY = 86400000;
@@ -157,7 +157,7 @@ export async function main() {
   is(await move({ lastBuy: "mail:NOPE" }), false, "nor a stamp alone");
 
   // ---- how high in the tower a friend is, and rooms of up to eight for a cup ----
-  is([await write(cat, set(`presence/${cat.uid}`, { nick: "c", avatar: "a", online: true, tower: 12, at: t(0) })), await write(cat, set(`presence/${cat.uid}`, { nick: "c", avatar: "a", online: true, tower: "x", at: t(0) }))], [true, false], "presence");
+  is([await write(cat, set(`presence/${cat.uid}`, { nick: "c", avatar: "a", online: true, tower: 12, at: NOW })), await write(cat, set(`presence/${cat.uid}`, { nick: "c", avatar: "a", online: true, tower: "x", at: NOW }))], [true, false], "presence");
   const seats = (n) => Array.from({ length: n }, (_, i) => ({ clientId: "c" + i })), cupRoom = (mode, n) => ({ code: "ABCDH", mode, phase: "lobby", players: seats(n), uids: [cat.uid] });
   is([await write(cat, set("rooms/ABCDH", cupRoom("solo", 5))), await write(cat, set("rooms/ABCDH", cupRoom("cup", 9))), await write(cat, set("rooms/ABCDH", cupRoom("cup", 1)))], [false, false, true], "a room's seats");
   is([await write(cat, set("rooms/ABCDH", { ...cupRoom("cup", 8), phase: "playing" })), await write(cat, set("rooms/ABCDH", cupRoom("cup", 9)))], [true, false], "a cup's seats");

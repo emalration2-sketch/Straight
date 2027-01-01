@@ -90,6 +90,30 @@ export async function main() {
   await write(owner, set("campaigns/before", { ...letter, joinedBefore: at(DAY) }), set("campaigns/after", { ...letter, joinedBefore: at(-MIN) }));
   is([await write(cat, set(entry(cat, "before"), { at: NOW })), await write(dan, set(entry(dan, "before"), { at: NOW })), await write(cat, set(entry(cat, "after"), { at: NOW }))], [false, true, true], "accounts from before, and those without a date");
 
+  // ---- everybody who was there since yesterday, whether they come back in time or not ----
+  const here = (u, when) => set(`presence/${u.uid}`, { nick: "a", avatar: "", online: true, tower: 0, at: when });
+  is([await write(cat, here(cat, at(-DAY))), await write(cat, here(cat, NOW)), await write(cat, del(`presence/${cat.uid}`))], [false, true, true], "the last visit is the server's time");
+  await write(owner, here(dan, at(DAY)), here(eve, at(9 * DAY)));
+  const since = async () => {
+    const asked = (await act(boss, "grant.create", { target: "all", items: [{ id: "coin", amount: 5 }, { id: "rename", amount: 1 }], days: 7, subject: "선물", body: "", audience: "login", loginFrom: now - DAY, loginTo: now, ...WHY })).job;
+    return asked.state === "approval" ? (await act(ok, "job.approve", { id: asked.id })).job : asked;
+  };
+  const past = await since(), five = `${past.id}a`, name = `${past.id}b`, has5 = async (u) => typeof await read(owner, entry(u, five)) === "object";
+  is([await has5(dan), await has5(eve), await has5(cat), typeof await read(owner, entry(dan, name))], [true, false, false, "object"], "who was there yesterday is on the list");
+  const w5 = { coins: 0, items: [], membershipUntil: 0, attendDay: 0, streak: 0 };
+  await write(owner, set(`wallets/${dan.uid}`, w5), set(`wallets/${cat.uid}`, w5), set(`wallets/${eve.uid}`, w5));
+  is([await take(dan, five, "coins:5", { coins: 5 }), await write(cat, set(entry(cat, five), { at: NOW })), await take(cat, five, "coins:5", { coins: 5 })], [false, true, false], "a visit before it opens counts, and nobody takes it before");
+  await write(owner, ...[five, name].map((id) => patch(`campaigns/${id}`, { start: at(MIN), end: at(1000) })));   // open now, and the last day is over
+  is([await write(eve, set(entry(eve, five), { at: NOW })), await take(dan, five, "coins:5", { coins: 5 }), await take(cat, five, "coins:5", { coins: 5 }), await take(dan, five, "coins:5", { coins: 10 })], [false, true, true, false], "back too late; there in time; once each");
+  await write(owner, patch(`hqJobs/${past.id}`, { startAt: now - MIN }));
+  const taken = (await act(boss, "job.list")).jobs.find((j) => j.id === past.id);
+  is([taken.state, taken.received, taken.canRecall], ["started", 2, true], "two have taken it");
+  const off = await since(), left = async () => [typeof await read(owner, `campaigns/${off.id}a/entries/${dan.uid}`), await read(owner, `campaigns/${off.id}a`) === 404, (await read(owner, "hq/state")).open.includes(off.id)];
+  is(await left(), ["object", false, true], "another one, not open yet");
+  await act(boss, "job.cancel", { id: off.id });
+  for (let i = 0; i < 3; i++) await act(boss, "todo");
+  is(await left(), ["number", true, false], "called off: nothing is left of the list");
+
   // ---- sanctions ----
   const rid = (u, t) => `reports/${u.uid}_${t.uid}_${today}`, report = (u, t) => set(rid(u, t), { from: u.uid, fromNick: "a", target: t.uid, targetNick: "b", reason: "도배", memo: "", room: "", at: NOW });
   await act(boss, "report.block", { uid: cat.uid, on: true, ...WHY });

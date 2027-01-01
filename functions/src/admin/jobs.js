@@ -13,7 +13,8 @@ const jobPath = (id) => `hqJobs/${id}`;
 export const PEND = ["approval", "waiting"], LIVE = [...PEND, "started"];
 // kind -> { log: of its lines, quiet: its approval says it all, title(j), view(j, who, now): what more there is to show,
 //   place(w, j): only time is missing · clear(w, j): it never starts, whether it was placed or not · rejected(w, j, reason)
-//   start(w, j) · step(deps, j): the next part of one that goes on for a while (busy) }
+//   start(w, j) · step(deps, j): the next part of one that goes on for a while (busy): from its start on (long), or
+//   from place or clear on, if they answer { busy: true, … } }
 const KINDS = {};
 export const kind = (id, what) => { KINDS[id] = what; };
 export const titleOf = (j) => KINDS[j.kind].title(j);
@@ -24,7 +25,7 @@ export const getJob = async (w, id, label = "요청을") => (isId(id) && await w
 export const openJobs = async (w) => (await Promise.all(w.state.open.map((id) => w.get(jobPath(id))))).filter(Boolean);
 
 async function begin(w, j, at) {
-  const next = { ...j, state: "started", startAt: at, busy: !!KINDS[j.kind].step };
+  const next = { ...j, state: "started", startAt: at, busy: j.busy || !!KINDS[j.kind].long };
   put(w, next);
   if (!next.busy) w.state.open = w.state.open.filter((id) => id !== j.id);
   await KINDS[j.kind].start?.(w, next);
@@ -33,9 +34,8 @@ async function begin(w, j, at) {
 }
 /** Nothing but time is missing any more. */
 async function ready(w, j) {
-  const next = { ...j, state: "waiting", startAt: Math.max(j.startAt, w.now) };
+  const waiting = { ...j, state: "waiting", startAt: Math.max(j.startAt, w.now) }, next = { ...waiting, ...await KINDS[j.kind].place?.(w, waiting) };
   put(w, next);
-  await KINDS[j.kind].place?.(w, next);
   return next.startAt <= w.now ? begin(w, next, w.now) : next;
 }
 export async function addJob(w, draft) {
@@ -50,11 +50,7 @@ export async function addJob(w, draft) {
 }
 /** It never starts. */
 export async function callOff(w, j, state, endNote = null) {
-  await KINDS[j.kind].clear?.(w, j);
-  const next = { ...j, state, endNote };
-  put(w, next);
-  w.state.open = w.state.open.filter((id) => id !== j.id);
-  return next;
+  return keepJob(w, { ...j, state, endNote, busy: false, ...await KINDS[j.kind].clear?.(w, j) });
 }
 export const keepJob = (w, j) => { put(w, j); if (!j.busy && !PEND.includes(j.state)) w.state.open = w.state.open.filter((id) => id !== j.id); return j; };
 
@@ -73,12 +69,24 @@ export async function tick(deps) {
     }
   });
   const going = state.stopped ? null : jobs.find((j) => j.busy);
-  if (going) try {
-    await KINDS[going.kind].step(deps, going);
-  } catch (err) {
-    console.error("[admin step]", going.id, err?.code ?? err?.name, err?.message);   // the next request tries again; the site itself must go on
-  }
+  if (going) await goOn(deps, going);
   return readState(await deps.store.read(STATE));
+}
+/** -> did it work? */
+async function goOn(deps, j) {
+  try {
+    await KINDS[j.kind].step(deps, j);
+    return true;
+  } catch (err) {
+    console.error("[admin step]", j.id, err?.code ?? err?.name, err?.message);   // the next request tries again; the site itself must go on
+    return false;
+  }
+}
+const AT_ONCE = 20000;
+/** One that is already busy when it was asked for: as much of it as possible while somebody is there. */
+export async function finish(deps, id) {
+  const until = deps.now() + AT_ONCE, next = () => deps.store.read(jobPath(id));
+  for (let j = await next(); j?.busy && deps.now() < until; j = await next()) if (!await goOn(deps, j)) return;
 }
 /** What waits must not start -> what was called off. A letter or an event whose time has come is already out,
  *  whether anybody was here to see it or not: that one has begun. */

@@ -1,7 +1,7 @@
 // What the admin site can do. Each is one transaction (work.js); what has to be searched for is searched before it.
 import { addEvent, endEvent } from "./events.js";
 import { createGrant, endGrant, grantBefore, lastSeason, paySeason, recallGrant } from "./grants.js";
-import { approveJob, askMore, cancelJob, countWatched, rejectJob, stopOff, stopOn } from "./jobs.js";
+import { approveJob, askMore, cancelJob, countWatched, finish, rejectJob, stopOff, stopOn } from "./jobs.js";
 import { errorRows, listSuspects } from "./desk.js";
 import { no } from "./refuse.js";
 import { DAY, MIN } from "./say.js";
@@ -71,5 +71,6 @@ export async function runAction(deps, who, req, authTime, state) {
     return data;
   });
   if (out === TOO_MANY) no("limit_surge", "오늘 사용량이 평소보다 많아 승인을 요청했습니다. 승인 계정이 승인하면 계속할 수 있습니다.");
+  if (out.job?.id) await finish(deps, out.job.id);
   return out;
 }

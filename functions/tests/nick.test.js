@@ -37,6 +37,9 @@ test("an event ticket is used once, in time, by who has it", async () => {
   r.store.put("campaigns/ev1", { rewardKind: "nickchange", rewardId: "nickchange:1", claimUntil: r.now() + DAY });
   assert.equal(await reason(change(r, "u1", "나", "ev1")), "input", "not a participant");
   r.store.put("campaigns/ev1/entries/u1", { at: r.now() });
+  r.store.put("campaigns/ev1", { ...r.store.peek("campaigns/ev1"), start: r.now() + 1 });
+  assert.equal(await reason(change(r, "u1", "나", "ev1")), "input", "on the list, and not open yet");
+  r.store.put("campaigns/ev1", { ...r.store.peek("campaigns/ev1"), start: r.now() });
   assert.equal((await change(r, "u1", "나", "ev1")).paid, "ticket");
   assert.equal(r.store.peek("users/u1/mail/ev1").reward, "nickchange:1");
   assert.equal(await reason(change(r, "u1", "다", "ev1")), "input", "used");

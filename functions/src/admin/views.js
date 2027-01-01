@@ -5,7 +5,7 @@ import { HOMES, PARTS, readApp } from "../switches.js";
 import { ACTIONS } from "./actions.js";
 import { listErrors, listReports, listSuspects, openReports } from "./desk.js";
 import { EVENT_KINDS, EVENT_LIMITS } from "./events.js";
-import { AUDIENCES, lastSeason, prizeLines, REWARDS, sentToday, TO_ALL, TO_ONE, USERS, withReceived } from "./grants.js";
+import { AUDIENCES, lastSeason, LOGIN_END_DAYS, loginDays, prizeLines, REWARDS, sentToday, TO_ALL, TO_ONE, USERS, withReceived } from "./grants.js";
 import { jobView, PENDING, recentJobs, WAIT, waitingItems } from "./jobs.js";
 import { readLog } from "./log.js";
 import { findPlayers, HERE, listPlayers, openPlayer } from "./players.js";
@@ -31,7 +31,7 @@ async function whoami(deps, who, req, state) {
     rewards: admin ? REWARDS.map((r) => ({ choices: null, grades: null, ...r, all: TO_ALL[r.id] ?? null, one: TO_ONE[r.id] ? { ...TO_ONE[r.id], usedToday: sentToday(state, r.id, deps.now()) } : null })) : [],
     text: { subject: 30, body: 200, notice: 120, noticeEn: false },
     limits: {
-      loginDays: 1, waitMinutes: WAIT / MIN, nightFrom: 0, nightTo: 8, pendingHours: PENDING / HOUR, usersPerGrant: USERS,
+      loginDays: loginDays(deps.now()), loginEndDays: LOGIN_END_DAYS, waitMinutes: WAIT / MIN, nightFrom: 0, nightTo: 8, pendingHours: PENDING / HOUR, usersPerGrant: USERS,
       grantAll: { freePerDay: 1, usedToday: Math.max(grants.filter((g) => g.made === today).length, grants.filter((g) => g.start === today).length) },
     },
     stopped: state.stopped,

@@ -341,6 +341,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['nick','avatar','online','tower','at'])
         && request.resource.data.get('tower', 0) is int
+        && request.resource.data.at == request.time   // the last visit decides who gets some letters
         && shortStr(request.resource.data.nick, 32) && shortStr(request.resource.data.avatar, 32);
     }
     match /friendRequests/{id} {
@@ -392,7 +393,8 @@ service cloud.firestore {
         allow list: if devRole();
         allow create: if signedIn() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['at'])
-          && request.time >= campaign(cid).start && request.time <= campaign(cid).end
+          // enterFrom: a visit before the letter opens counts too
+          && request.time >= campaign(cid).get('enterFrom', campaign(cid).start) && request.time <= campaign(cid).end
           && (!('targets' in campaign(cid)) || request.auth.uid in campaign(cid).targets)
           // joinedBefore: only for accounts that were there by then (an old one has no createdAt)
           && (!('joinedBefore' in campaign(cid))
@@ -411,7 +413,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['reward','at'])
         && exists(/databases/$(database)/documents/campaigns/$(cid)/entries/$(uid))
-        && request.time <= claimEnd(campaign(cid))
+        && request.time >= campaign(cid).start && request.time <= claimEnd(campaign(cid))
         && request.resource.data.reward == campaign(cid).rewardId;
       // Receipts go only together with the wallet and the user document (account deletion),
       // so deleting one can't re-open an event reward on the same wallet.

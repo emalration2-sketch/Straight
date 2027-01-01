@@ -25,6 +25,8 @@ export function firestoreStore(db) {
       },
       set: (path, data) => { tr.set(db.doc(path), write(data)); },
       del: (path) => { tr.delete(db.doc(path)); },
+      /** Only these fields: whatever else the document has stays. */
+      add: (path, data) => { tr.set(db.doc(path), write(data), { merge: true }); },
     })),
     /** Documents with field >= min (and < max), in order; `after` = the previous page's last { value, id }. */
     list: async (col, q) => {

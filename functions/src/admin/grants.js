@@ -4,7 +4,7 @@ import { ms, walletPath } from "../docs.js";
 import { lastSeasonOf } from "../progress.js";
 import { MEMBER_DRAWS } from "../sets.js";
 import { ID } from "../store.js";
-import { addJob, getJob, jobView, keepJob, kind, titleOf, WAIT } from "./jobs.js";
+import { addJob, getJob, jobView, keepJob, kind, LIVE, PENDING, titleOf, WAIT } from "./jobs.js";
 import { userOf } from "./sanctions.js";
 import { RECALLED, sendLetter } from "./letters.js";
 import { isEarned, ITEM_NAMES, itemName, KIND_NAMES, rewardIdOf } from "./names.js";
@@ -28,6 +28,11 @@ const MOST = { coin: TO_ONE.coin.max, member: 365, rename: 1, deco: 1 };   // fo
 /** What was asked for today for certain players. What was called off is taken out again (clear). */
 export const sentToday = (state, id, now) => Object.values(state.gifts).filter((g) => g.made === dayOf(now)).reduce((n, g) => n + (g[id] ?? 0), 0);
 export const AUDIENCES = ["joined", "login", "before"], USERS = 20;
+// 접속 기간: presence keeps everybody's last visit, so those who were there since a day are known as long as the days
+// asked for aren't over. Who was there on days that are over isn't.
+const SEEN_SINCE = Date.parse("2026-10-09T00:00:00+09:00"), BACK = 90;   // the first whole day with presence
+/** How many days the first and the last of those days can lie back, today included. */
+export const loginDays = (now) => Math.min(BACK, dayOf(now) - dayOf(SEEN_SINCE) + 1), LOGIN_END_DAYS = 1;
 const rewardOf = (id) => REWARDS.find((r) => r.id === id) ?? no("invalid", "이 앱에서 지급할 수 없는 보상입니다.");
 const nameOf = (i) => (i.choice ? i.choice : rewardOf(i.id).name), itemText = (i) => `${nameOf(i)} ${num(i.amount)}${rewardOf(i.id).unit}`;
 const totalsOf = (items, n) => items.map((i) => ({ name: nameOf(i), unit: rewardOf(i.id).unit, each: i.amount, total: i.amount * n }));
@@ -69,7 +74,7 @@ async function judge(w, req, dry) {
   if (wanted > t + 90 * DAY) no("invalid", "시작 시각은 90일 이내로 선택해 주세요.");
   if (!all && req.target !== "users") no("invalid", "지급 대상을 선택해 주세요.");
   const subject = words(req.subject, "우편 제목", 30, true), body = words(req.body, "우편 내용", 200, false), later = Math.max(wanted, t + WAIT);
-  let audience = null, before = null, loginFrom = null, loginTo = null, uids = [], names = [], had = [], recipients;
+  let audience = null, before = null, loginFrom = null, loginTo = null, uids = [], names = [], had = [], seen = [], recipients;
   if (all) {
     const { count } = w.deps.store;
     audience = req.audience || "joined";
@@ -86,10 +91,14 @@ async function judge(w, req, dry) {
       if (!time(req.loginFrom) || !time(req.loginTo)) no("invalid", "접속 기간의 시작일과 종료일을 선택해 주세요.");
       loginFrom = dayStart(req.loginFrom); loginTo = dayStart(req.loginTo);
       if (loginFrom > loginTo) no("invalid", "접속 기간의 종료일이 시작일보다 빠릅니다.");
-      if (loginFrom < dayStart(t)) no("invalid", "지난 접속 기록은 보관하지 않습니다. 오늘부터 선택할 수 있습니다.");
-      const last = dayStart(later + days * DAY) - DAY;
+      if (loginTo < dayStart(t)) no("invalid", "이미 끝난 기간의 접속자는 확인할 수 없습니다. 종료일을 오늘 이후로 선택해 주세요.");
+      const first = dayStart(t) - (loginDays(t) - 1) * DAY, last = dayStart(later + days * DAY) - DAY;
+      if (loginFrom < first) no("invalid", `접속 기간의 시작일은 ${dayText(first)}부터 선택할 수 있습니다.`);
       if (loginTo > last) no("invalid", `선택한 「수령 기간」에서는 접속 기간을 ${dayText(last)}까지만 선택할 수 있습니다. 수령 기간을 늘리거나 접속 기간을 줄여 주세요.`);
-      if (loginTo + DAY <= later) no("invalid", "지급이 시작되기 전에 접속 기간이 끝납니다. 접속 기간을 늘려 주세요.");
+      if (loginFrom < dayStart(t)) {
+        recipients = await count("presence", [["at", ">=", new Date(loginFrom)]]);
+        seen = ["인원과 총수량은 시작일부터 지금까지 접속한 유저 기준입니다. 종료일까지 늘어날 수 있습니다."];
+      } else seen = ["접속 기간이 아직 끝나지 않아 인원과 총수량은 최대치로 표시합니다."];
     }
     const made = Object.values(w.state.grants), used = Math.max(made.filter((g) => g.made === dayOf(t)).length, made.filter((g) => g.start === dayOf(later)).length);
     limits.push({ label: "승인 없이 가능한 전체 지급", left: Math.max(0, 1 - used), max: 1, unit: "회" });
@@ -120,7 +129,7 @@ async function judge(w, req, dry) {
     level: atOnce ? 2 : 3, needsApproval: reasons.length > 0, approvalReasons: [...new Set(reasons)], waitMinutes: atOnce ? 0 : WAIT / MIN, startAt, days, target, uids, names, recipients, items, limits, subject, body,
     audience, before, loginFrom, loginTo, audienceText: audienceText({ target, audience, before, loginFrom, loginTo }), totals: totalsOf(items, recipients),
     notes: [
-      ...(audience === "login" ? ["접속 기간이 아직 끝나지 않아 인원과 총수량은 최대치로 표시합니다.", "지급이 시작된 뒤에 접속한 유저부터 받습니다."] : []),
+      ...seen, ...(audience === "login" && reasons.length && loginTo + DAY < t + PENDING ? [`${dayText(loginTo)} 안에 승인되지 않으면 지급할 수 없습니다.`] : []),
       ...(items.some((i) => i.id === "member") ? [`멤버십은 며칠만 지급해도 랜덤 상자 무료 뽑기 ${MEMBER_DRAWS}회를 사용할 수 있습니다.`] : []),
       ...had,
     ],
@@ -145,38 +154,71 @@ async function closeLetters(w, ids) {
 }
 const endOf = (j) => j.endedAt ?? j.startAt + j.days * DAY;
 
+/* ---------------- 접속 기간: who was there already ---------------- */
+// An entry (campaigns/{id}/entries/{uid}) says that a player gets a letter. The game writes its own on a visit from
+// enterFrom to end, and a letter opens at its start, whoever has an entry. Those whose last visit was before the
+// letter was written get theirs from here, a page at a time, right after it was written (finish in jobs.js).
+const A_PAGE = 400;
+const entriesOf = (id) => `campaigns/${id}/entries`;
+async function listPage(deps, j) {
+  const ids = letterIds(j, j.items.length), limit = Math.floor(A_PAGE / ids.length);
+  // Somebody seen after the last day only may not have been there on those days.
+  const rows = await deps.store.rows("presence", { where: [["at", ">=", new Date(j.loginFrom)], ["at", "<", new Date(j.loginTo + DAY)]], order: "at", limit, after: j.list.after });
+  await work(deps, SERVER, async (w) => {
+    const now = await getJob(w, j.id);
+    if (!now.busy || !LIVE.includes(now.state) || now.list?.n !== j.list.n) return;   // called off, or somebody else's request did this page
+    for (const { id: uid } of rows) for (const id of ids) w.add(`${entriesOf(id)}/${uid}`, { at: new Date(w.now) });   // not when they were there: that isn't kept anywhere else
+    const busy = rows.length === limit, last = rows.at(-1);
+    keepJob(w, { ...now, busy, list: { n: now.list.n + rows.length, after: busy ? { value: last.data.at, id: last.id } : null } });
+  });
+}
+/** Called off: its letters are gone, and now the entries. */
+async function sweepPage(deps, j) {
+  const ids = letterIds(j, j.items.length), col = entriesOf(ids[j.sweep]), rows = await deps.store.rows(col, { limit: A_PAGE });
+  await work(deps, SERVER, async (w) => {
+    const now = await getJob(w, j.id);
+    if (!now.busy || now.sweep !== j.sweep) return;
+    rows.forEach((r) => w.del(`${col}/${r.id}`));
+    const sweep = rows.length === A_PAGE ? now.sweep : now.sweep + 1;
+    keepJob(w, { ...now, sweep, busy: sweep < ids.length });
+  });
+}
+
 kind("grant", {
   log: "grant",
   title: (j) => `${j.target === "all" ? audienceText(j) : j.uids.length === 1 ? quote(j.names[0]) : `지정 유저 ${j.uids.length}명`}에게 ${j.items.map(itemText).join(", ")} 지급`,
   place(w, j) {
     const until = j.startAt + j.days * DAY, ids = letterIds(j, j.items.length), login = j.audience === "login";
-    if (login && j.loginTo + DAY <= j.startAt) no("conflict", "접속 기간이 이미 끝났습니다. 거절한 뒤 다시 등록해 주세요.");
+    if (login && j.loginTo + DAY <= w.now) no("conflict", "접속 기간이 이미 끝났습니다. 거절한 뒤 다시 등록해 주세요.");
     if (j.target === "all") w.state.grants[j.id] = { made: dayOf(j.createdAt), start: dayOf(j.startAt) };
     j.items.forEach((i, n) => {
       const letter = { title: j.subject, message: j.body, job: j.id, ...rewardIn[i.id](i) };
       if (j.target === "users") return sendLetter(w, ids[n], j.uids, letter, j.startAt, until);
       w.set(`campaigns/${ids[n]}`, {
         cond: "login", ...letter, start: new Date(login ? Math.max(j.startAt, j.loginFrom) : j.startAt), end: new Date(login ? Math.min(until, j.loginTo + DAY) : until),
-        claimUntil: new Date(until), createdAt: new Date(w.now), ...(login ? {} : { joinedBefore: new Date(j.before ?? j.startAt) }),
+        claimUntil: new Date(until), createdAt: new Date(w.now), ...(login ? { enterFrom: new Date(Math.max(w.now, j.loginFrom)) } : { joinedBefore: new Date(j.before ?? j.startAt) }),
       });
     });
+    return login && j.loginFrom < w.now ? { busy: true, list: { n: 0, after: null } } : {};
   },
   clear(w, j) {
     delete w.state.grants[j.id]; delete w.state.gifts[j.id];
     eraseLetters(w, letterIds(j, j.items.length), j.uids);
+    return j.audience === "login" && j.state === "waiting" ? { busy: true, sweep: 0 } : {};   // written already: some have an entry
   },
+  step: (deps, j) => (j.sweep === undefined ? listPage : sweepPage)(deps, j),
   view(j, who, now) {
     const going = j.state === "started" && now < endOf(j), admin = who.role === "admin";
     return {
       target: j.target, recipients: j.recipients, days: j.days, endAt: endOf(j), endedEarly: !!j.endedAt, subject: j.subject, body: j.body, audience: audienceText(j), totals: totalsOf(j.items, j.recipients),
-      canEnd: admin && going, received: j.received ?? 0, recalled: !!j.recalled, canRecall: admin && j.state === "started" && j.recipients > 1 && !j.recalled && !j.recalling,
+      canEnd: admin && going, received: j.received ?? 0, recalled: !!j.recalled, canRecall: admin && j.state === "started" && (j.recipients > 1 || j.audience === "login") && !j.recalled && !j.recalling,
     };
   },
 });
 /** How many have taken it: the one that most people took, as every letter goes to the same players. */
 async function receivedOf(deps, j) {
   if (j.received !== undefined) return j.received;
-  return Math.max(0, ...await Promise.all(letterIds(j, j.items.length).map((id) => deps.store.count(`campaigns/${id}/entries`, [["got", ">", new Date(0)]]))));
+  return Math.max(0, ...await Promise.all(letterIds(j, j.items.length).map((id) => deps.store.count(entriesOf(id), [["got", ">", new Date(0)]]))));
 }
 export const withReceived = (deps, jobs) => Promise.all(jobs.map(async (j) => {
   if (j.kind !== "grant" || j.state !== "started" || j.received !== undefined) return j;
@@ -207,18 +249,18 @@ export async function endGrant(w, req, dry, received) {
   const j = await getJob(w, req.id, "지급을"), reason = reasonOf(req, false);
   if (j.kind !== "grant" || !jobView(j, w.who, w.now).canEnd) no("conflict", "진행 중인 지급이 아닙니다.");
   await closeLetters(w, letterIds(j, j.items.length));
-  keepJob(w, { ...j, endedAt: w.now, received });
+  keepJob(w, { ...j, busy: false, endedAt: w.now, received });
   w.log(`지급 종료: ${titleOf(j)}`, reason);
   return { received };
 }
 
 /* ---------------- 일괄 회수 ---------------- */
 kind("recall", {
-  log: "grant", title: (j) => `${j.sourceTitle} 회수`,
+  log: "grant", title: (j) => `${j.sourceTitle} 회수`, long: true,
   async start(w, j) {
     const src = await getJob(w, j.sourceId);
     await closeLetters(w, j.letters);
-    w.set(`hqJobs/${src.id}`, { ...src, recalling: false, recalled: true, received: j.received, ...(w.now < endOf(src) ? { endedAt: w.now } : {}) });
+    keepJob(w, { ...src, busy: false, recalling: false, recalled: true, received: j.received, ...(w.now < endOf(src) ? { endedAt: w.now } : {}) });
   },
   async clear(w, j) {
     const src = await w.get(`hqJobs/${j.sourceId}`);
@@ -263,7 +305,7 @@ const takeBack = (deps, cid, item, uid) => deps.store.tx(async (t) => {
 const PAGE = 100, TOGETHER = 20;
 async function recallStep(deps, j) {
   const { letter, after } = j.page, cid = j.letters[letter];
-  const rows = await deps.store.rows(`campaigns/${cid}/entries`, { where: after ? [[ID, ">", after]] : [], limit: PAGE });
+  const rows = await deps.store.rows(entriesOf(cid), { where: after ? [[ID, ">", after]] : [], limit: PAGE });
   let taken = 0;
   for (let i = 0; i < rows.length; i += TOGETHER) taken += (await Promise.all(rows.slice(i, i + TOGETHER).map((r) => takeBack(deps, cid, j.items[letter], r.id)))).filter(Boolean).length;
   await work(deps, SERVER, async (w) => {
